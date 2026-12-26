@@ -49,12 +49,21 @@ header with the ESG seal, institute name and section navigation, plus:
 | Contact | Address, admissions office, how to reach |
 | Footer | Institute details, programmes, quick links, portal links and demo note |
 
+Public pages beyond the homepage:
+
+| Route | Page |
+| ----- | ---- |
+| `/faculty` | Faculty directory — HOD cards, then every faculty member grouped by programme with qualification, experience, subjects, weekly load and contact |
+| `/gallery` | Student work gallery — nine pieces with a medium filter (poster, packaging, editorial, 3D, motion, UI/UX, film) and a click-to-enlarge view |
+| `/admissions` | Admission information (eligibility, documents, dates) and an **online enquiry form** that saves the enquiry in the browser |
+| `/login` | Role-based login for the principal, faculty and students |
+
 ### Principal portal (`/admin`)
 
 | Page | What you can do |
 | ---- | --------------- |
 | Dashboard | Enrolment, faculty, fee collection, attendance KPIs, weekly trend, programme-wise table, low-attendance cases, notices |
-| **Students** | Search/filter, **add**, **edit**, **delete** (384 sample records) |
+| **Students** | Search/filter, **add**, **edit**, **delete** (384 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status |
 | **Faculty & Staff** | Search/filter, **add**, **edit**, **delete** (16 sample records) |
 | **Notices** | **Publish**, **edit**, **delete** and pin circulars |
 | Programmes & Sections | 4 programmes × 4 years × 2 sections, class teacher, studio and attendance |
@@ -140,6 +149,15 @@ The workbook is generated in the browser by `src/lib/xlsx.ts` (a small OOXML wri
 4. The seeded sample data is never modified. The dashboard banner has a
    **Reset local data** button before your next demo.
 
+Every student field is editable: programme (branch), year, section, roll number — with an **Auto**
+button that suggests the next free roll for that programme and admission year — plus email, phone,
+guardian details, gender, category, date of birth, blood group, address, admission year and status.
+Changing programme/year/section re-allots the class (`GD · Year 2 · Section B`), which drives
+attendance, time table and fee rows in the exports.
+
+Admission enquiries from the public form are saved under `esg.enquiries.v1` and show up in
+**Administration → Admission enquiries**.
+
 Newly added students and notices are marked with a **New** badge. Everything works offline and
 per browser — handy for a principal demo, no server setup required.
 
@@ -151,9 +169,12 @@ src/
 │   ├── page.tsx                # public website (graphics-rich landing page)
 │   ├── login/                  # login screen + server action
 │   ├── logout/route.ts         # clears the session cookie
+│   ├── faculty/                # public faculty directory
+│   ├── gallery/                # public student gallery
+│   ├── admissions/             # public admissions page + enquiry form
 │   └── (portal)/
 │       ├── layout.tsx          # authenticated shell (sidebar, top bar)
-│       ├── admin/…             # 11 principal pages
+│       ├── admin/…             # 12 principal pages
 │       ├── staff/…             # 6 faculty pages
 │       └── student/…           # 7 student pages
 ├── components/
@@ -165,12 +186,17 @@ src/
 │   ├── marks-entry.tsx         # faculty marks entry
 │   ├── fee-payment.tsx         # student payment simulation
 │   ├── download-buttons.tsx    # PDF buttons (marksheet, receipt, time table)
-│   └── master-export.tsx       # "Export master data (Excel)" button
+│   ├── master-export.tsx       # "Export master data (Excel)" button
+│   ├── site-chrome.tsx         # public header, seal, footer, page hero
+│   ├── gallery-grid.tsx        # gallery filter + lightbox
+│   └── admission-form.tsx      # public enquiry form
 └── lib/
     ├── data.ts                 # deterministic demo dataset + aggregates
     ├── records.ts              # localStorage overlay for added/edited/deleted records
     ├── auth.ts                 # demo accounts, session cookie, role guards
     ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables, certificate, ID card
+    ├── gallery.ts              # student-work gallery catalogue
+    ├── enquiries.ts            # public admission enquiries (localStorage)
     ├── excel.ts                # master workbook: one sheet per data set
     ├── xlsx.ts                 # tiny OOXML writer (styled headers, filters, formats)
     ├── demo-store.ts           # attendance + marks persistence
@@ -182,9 +208,11 @@ src/
 
 - Palette: deep violet → fuchsia → amber brand gradient; the portal itself uses a calm
   violet-on-white institutional theme with clear tables.
-- The public site is a formal college homepage — serif display headings (Georgia), a violet
-  utility strip and header, alternating white/lilac bands, bordered stat cards and a
-  three-column footer — while the portal stays dense and table-first for daily use.
+- The public site is a modern institutional website: soft gradient-mesh hero with a
+  gradient-clipped headline, image-first studio card, glass demo-sign-in panel, a divided stat
+  strip, gradient-topped programme cards, icon facility grid, asymmetric gallery collage, a deep
+  violet placements band, rounded-pill filters and buttons, and a four-column footer. Serif
+  display type (Georgia) keeps it academic; the portal stays dense and table-first for daily use.
 - Responsive: sidebar collapses into a drawer under `lg`; every table scrolls horizontally on
   phones; forms are single-column on small screens.
 - Printed time tables and grade sheets use a `print` stylesheet; the PDF versions are built by
