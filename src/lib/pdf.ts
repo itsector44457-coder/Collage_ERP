@@ -15,6 +15,7 @@ const INSTITUTE = {
   address: "Zone-II, Maharana Pratap Nagar, Bhopal, Madhya Pradesh 462011",
   contact: "hello@esgraphics.in · +91 755 4003 200",
   affiliation: "Affiliated to Barkatullah University, Bhopal",
+  academicYear: "2026–27",
 };
 
 const ACCENT: [number, number, number] = [76, 29, 149];
@@ -695,4 +696,593 @@ export async function downloadFacultySchedule({
     ],
     signatures: ["Faculty", "Head of Programme"],
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Identity documents: bonafide certificate, hall ticket, ID card     */
+/* ------------------------------------------------------------------ */
+
+export interface PdfIdentityStudent extends PdfStudent {
+  gender?: "Male" | "Female";
+  email?: string;
+  phone?: string;
+  dob?: string;
+  bloodGroup?: string;
+  address?: string;
+  guardianPhone?: string;
+  admissionYear?: number;
+  category?: string;
+}
+
+export interface PdfPaper {
+  date: string;
+  day: string;
+  time: string;
+  code: string;
+  name: string;
+  room: string;
+}
+
+async function newDocument(orientation: "portrait" | "landscape" = "portrait"): Promise<DocWithTable> {
+  const { jsPDF } = await import("jspdf");
+  return new jsPDF({ orientation, unit: "mm", format: "a4" }) as DocWithTable;
+}
+
+function saveDocument(doc: DocWithTable, filename: string) {
+  drawFooter(doc);
+  doc.save(filename);
+}
+
+function slug(value: string): string {
+  return value.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase();
+}
+
+function longDate(value: Date): string {
+  return value.toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+}
+
+/** Soft monogram watermark used on certificates. */
+function drawWatermark(doc: jsPDFType, text: string, centerX: number, centerY: number) {
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(92);
+  doc.setTextColor(244, 242, 251);
+  doc.text(text, centerX, centerY, { align: "center" });
+}
+
+/** Writes wrapped paragraphs and returns the next free baseline. */
+function drawParagraphs(
+  doc: jsPDFType,
+  paragraphs: string[],
+  x: number,
+  y: number,
+  width: number,
+  options: { size?: number; leading?: number; gap?: number; color?: [number, number, number] } = {},
+): number {
+  const size = options.size ?? 10.5;
+  const leading = options.leading ?? 6.2;
+  const gap = options.gap ?? 4.5;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(size);
+  doc.setTextColor(...(options.color ?? INK));
+
+  let cursor = y;
+  for (const paragraph of paragraphs) {
+    const lines = doc.splitTextToSize(paragraph, width) as string[];
+    doc.text(lines, x, cursor);
+    cursor += lines.length * leading + gap;
+  }
+  return cursor;
+}
+
+export async function downloadBonafide({
+  student,
+  purpose,
+}: {
+  student: PdfIdentityStudent;
+  purpose?: string;
+}): Promise<void> {
+  const doc = await newDocument("portrait");
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const contentWidth = pageWidth - MARGIN * 2 - 12;
+  const left = MARGIN + 8;
+  const today = new Date();
+
+  drawLetterhead(doc);
+
+  const frameTop = 36;
+  const frameBottom = pageHeight - 26;
+  doc.setDrawColor(...ACCENT);
+  doc.setLineWidth(0.6);
+  doc.roundedRect(MARGIN, frameTop, pageWidth - MARGIN * 2, frameBottom - frameTop, 2, 2, "S");
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.2);
+  doc.roundedRect(MARGIN + 1.6, frameTop + 1.6, pageWidth - MARGIN * 2 - 3.2, frameBottom - frameTop - 3.2, 1.6, 1.6, "S");
+
+  drawWatermark(doc, "ESG", pageWidth / 2, 176);
+
+  let y = frameTop + 18;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(17);
+  doc.setTextColor(...ACCENT);
+  doc.text("BONAFIDE CERTIFICATE", pageWidth / 2, y, { align: "center" });
+
+  doc.setDrawColor(...ACCENT);
+  doc.setLineWidth(0.7);
+  doc.line(pageWidth / 2 - 32, y + 3.4, pageWidth / 2 + 32, y + 3.4);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.2);
+  doc.setTextColor(...MUTED);
+  doc.text(`Academic Year ${INSTITUTE.academicYear.replace(/–/g, "-")}`, pageWidth / 2, y + 8.6, {
+    align: "center",
+  });
+
+  y += 26;
+  const relation = student.gender === "Female" ? "daughter" : "son";
+  const guardian = student.guardian
+    ? `, ${relation} of ${student.guardian},`
+    : "";
+
+  y = drawParagraphs(
+    doc,
+    [
+      `This is to certify that ${student.name}${guardian} bearing Roll No. ${student.roll}, is a bona fide student of ES Graphics Institute, Bhopal.`,
+      `The student is presently studying in Year ${student.year}, Section ${student.section} of the ${student.programme} programme (${INSTITUTE.affiliation.replace("Affiliated to ", "affiliated to ")}).`,
+      `As per the records of the institute, the student is enrolled for the academic year ${INSTITUTE.academicYear}, and their conduct and character during the period of study have been found satisfactory.`,
+      `This certificate is issued on ${longDate(today)} at the request of the student for the purpose of ${
+        purpose?.trim() ? purpose.trim() : "general verification"
+      }.`,
+    ],
+    left,
+    y,
+    contentWidth,
+    { size: 10.5, leading: 6.4, gap: 5.5 },
+  );
+
+  // Place and date
+  y = Math.max(y + 4, frameBottom - 66);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9.5);
+  doc.setTextColor(...MUTED);
+  doc.text("Place: Bhopal", left, y);
+  doc.text(`Date: ${longDate(today)}`, left, y + 6);
+
+  // Round seal
+  const sealX = pageWidth - MARGIN - 34;
+  const sealY = frameBottom - 46;
+  doc.setDrawColor(...ACCENT);
+  doc.setLineWidth(0.8);
+  doc.circle(sealX, sealY, 15, "S");
+  doc.setLineWidth(0.3);
+  doc.circle(sealX, sealY, 13, "S");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(11);
+  doc.setTextColor(...ACCENT);
+  doc.text("ESG", sealX, sealY - 1, { align: "center" });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.6);
+  doc.text("ES GRAPHICS", sealX, sealY + 3.4, { align: "center" });
+  doc.text("INSTITUTE", sealX, sealY + 5.6, { align: "center" });
+  doc.text("BHOPAL", sealX, sealY + 9.4, { align: "center" });
+
+  // Signature
+  const signX = pageWidth - MARGIN - 52;
+  const signY = frameBottom - 18;
+  doc.setDrawColor(...MUTED);
+  doc.setLineWidth(0.25);
+  doc.line(signX - 22, signY, signX + 22, signY);
+  doc.setFontSize(8);
+  doc.setTextColor(...MUTED);
+  doc.text("Principal", signX, signY + 5, { align: "center" });
+  doc.setFontSize(6.8);
+  doc.text("ES Graphics Institute, Bhopal", signX, signY + 8.6, { align: "center" });
+
+  doc.setFontSize(6.6);
+  doc.setTextColor(...MUTED);
+  doc.text(
+    "Computer-generated certificate · verify with the academic office at hello@esgraphics.in",
+    pageWidth / 2,
+    frameBottom + 7,
+    { align: "center" },
+  );
+
+  saveDocument(doc, `bonafide-${slug(student.roll)}.pdf`);
+}
+
+export async function downloadHallTicket({
+  student,
+  examTitle,
+  examType,
+  seatNo,
+  papers,
+  eligibility,
+}: {
+  student: PdfIdentityStudent;
+  examTitle: string;
+  examType: string;
+  seatNo: string;
+  papers: PdfPaper[];
+  eligibility?: string;
+}): Promise<void> {
+  const doc = await newDocument("portrait");
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const autoTable = (await import("jspdf-autotable")).default;
+
+  drawLetterhead(doc);
+
+  let y = 36;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(15);
+  doc.setTextColor(...ACCENT);
+  doc.text("Examination Hall Ticket", pageWidth / 2, y, { align: "center" });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.4);
+  doc.setTextColor(...MUTED);
+  doc.text(`${examTitle} · Academic Year ${INSTITUTE.academicYear}`, pageWidth / 2, y + 5.2, {
+    align: "center",
+  });
+
+  const typeIsRedundant = examTitle.toLowerCase().includes(examType.toLowerCase());
+  if (!typeIsRedundant) {
+    doc.setFontSize(7);
+    doc.text(examType.toUpperCase(), pageWidth / 2, y + 9.6, { align: "center" });
+  }
+  y += typeIsRedundant ? 13 : 17;
+
+  // Candidate block
+  doc.setFillColor(...ACCENT_SOFT);
+  const blockHeight = 32;
+  doc.roundedRect(MARGIN, y - 2, pageWidth - MARGIN * 2, blockHeight, 2, 2, "F");
+
+  const left = MARGIN + 5;
+  const right = pageWidth / 2 + 4;
+  const fields: [string, string, number, number][] = [
+    ["Candidate", student.name, left, y + 7],
+    ["Roll number", student.roll, left, y + 15],
+    ["Programme", student.programme, left, y + 23],
+    ["Seat number", seatNo, right, y + 7],
+    ["Year / Section", `Year ${student.year} · Section ${student.section}`, right, y + 15],
+    ["Examination centre", "ES Graphics Institute, Bhopal", right, y + 23],
+  ];
+
+  fields.forEach(([label, value, x, ly]) => {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(6.6);
+    doc.setTextColor(...MUTED);
+    doc.text(label.toUpperCase(), x, ly - 3.6);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.4);
+    doc.setTextColor(...INK);
+    doc.text(value, x, ly);
+  });
+
+  // Photo box
+  const photoX = pageWidth - MARGIN - 29;
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(photoX, y + 1, 24, 28, 1.5, 1.5, "FD");
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(5.6);
+  doc.setTextColor(...MUTED);
+  doc.text("AFFIX RECENT", photoX + 12, y + 14, { align: "center" });
+  doc.text("PHOTOGRAPH", photoX + 12, y + 17, { align: "center" });
+
+  y += blockHeight + 8;
+
+  autoTable(doc, {
+    head: [["Date", "Day", "Time", "Code", "Paper", "Room"]],
+    body: papers.map((paper) => [paper.date, paper.day, paper.time, paper.code, paper.name, paper.room]),
+    startY: y,
+    margin: { left: MARGIN, right: MARGIN, top: 18, bottom: 26 },
+    theme: "grid",
+    styles: {
+      font: "helvetica",
+      fontSize: 8.2,
+      cellPadding: 2.2,
+      textColor: INK,
+      lineColor: LINE,
+      lineWidth: 0.15,
+      overflow: "linebreak",
+    },
+    headStyles: {
+      fillColor: ACCENT,
+      textColor: [255, 255, 255],
+      fontStyle: "bold",
+      fontSize: 7.8,
+    },
+    alternateRowStyles: { fillColor: [250, 249, 253] },
+    columnStyles: {
+      0: { cellWidth: 27 },
+      1: { cellWidth: 22 },
+      2: { cellWidth: 30 },
+      3: { cellWidth: 20 },
+      5: { cellWidth: 22 },
+    },
+  });
+
+  y = (doc.lastAutoTable?.finalY ?? y) + 8;
+
+  doc.setFillColor(255, 251, 235);
+  doc.setDrawColor(245, 158, 11);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(MARGIN, y - 4, pageWidth - MARGIN * 2, eligibility ? 15 : 11, 1.5, 1.5, "FD");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.6);
+  doc.setTextColor(146, 64, 14);
+  doc.text("IMPORTANT", MARGIN + 4, y + 0.6);
+  doc.setFont("helvetica", "normal");
+  doc.text(
+    "Carry this hall ticket and your identity card to every paper. Entry closes 15 minutes after the reporting time.",
+    MARGIN + 24,
+    y + 0.6,
+  );
+  if (eligibility) {
+    doc.setFontSize(7.2);
+    doc.setTextColor(120, 70, 20);
+    doc.text(eligibility, MARGIN + 24, y + 5.4);
+  }
+
+  y += eligibility ? 22 : 18;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.4);
+  doc.setTextColor(...MUTED);
+  [
+    "• Reach the examination centre 30 minutes before the reporting time; late entry is not permitted.",
+    "• Mobile phones, smart watches and study material are not allowed inside the examination hall.",
+    "• Use of unfair means will lead to cancellation of the paper as per institute rules.",
+    "• The hall ticket is not transferable and is valid only for the papers listed above.",
+  ].forEach((line) => {
+    doc.text(line, MARGIN, y);
+    y += 4.4;
+  });
+
+  // Signatures
+  const signY = pageHeight - 34;
+  doc.setDrawColor(...MUTED);
+  doc.setLineWidth(0.25);
+  doc.line(MARGIN + 6, signY, MARGIN + 50, signY);
+  doc.line(pageWidth - MARGIN - 50, signY, pageWidth - MARGIN - 6, signY);
+  doc.setFontSize(7.8);
+  doc.setTextColor(...MUTED);
+  doc.text("Candidate signature", MARGIN + 28, signY + 4.6, { align: "center" });
+  doc.text("Controller of Examinations", pageWidth - MARGIN - 28, signY + 4.6, { align: "center" });
+
+  saveDocument(doc, `hall-ticket-${slug(student.roll)}.pdf`);
+}
+
+/** Fills a rectangle with a left-to-right gradient (used on the ID card header). */
+function drawGradient(
+  doc: jsPDFType,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  from: [number, number, number],
+  to: [number, number, number],
+  steps = 90,
+) {
+  const stripe = width / steps;
+  for (let index = 0; index < steps; index += 1) {
+    const t = index / (steps - 1);
+    doc.setFillColor(
+      Math.round(from[0] + (to[0] - from[0]) * t),
+      Math.round(from[1] + (to[1] - from[1]) * t),
+      Math.round(from[2] + (to[2] - from[2]) * t),
+    );
+    doc.rect(x + stripe * index, y, stripe + 0.2, height, "F");
+  }
+}
+
+export async function downloadIdCard({ student }: { student: PdfIdentityStudent }): Promise<void> {
+  const doc = await newDocument("portrait");
+  const pageWidth = doc.internal.pageSize.getWidth();
+
+  const cardWidth = 92;
+  const cardHeight = 58;
+  const cardX = (pageWidth - cardWidth) / 2;
+  const frontY = 42;
+  const backY = frontY + cardHeight + 16;
+
+  drawLetterhead(doc);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.6);
+  doc.setTextColor(...MUTED);
+  doc.text(
+    "Student identity card · print on 300 gsm card stock and cut along the dashed border",
+    pageWidth / 2,
+    34,
+    { align: "center" },
+  );
+
+  const drawCutGuide = (y: number) => {
+    doc.setDrawColor(190, 184, 210);
+    doc.setLineWidth(0.2);
+    doc.setLineDashPattern([1.6, 1.4], 0);
+    doc.roundedRect(cardX - 2.5, y - 2.5, cardWidth + 5, cardHeight + 5, 2.5, 2.5, "S");
+    doc.setLineDashPattern([], 0);
+  };
+
+  /* ---------------- front ---------------- */
+  drawCutGuide(frontY);
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.25);
+  doc.roundedRect(cardX, frontY, cardWidth, cardHeight, 3, 3, "FD");
+
+  doc.setFillColor(...ACCENT);
+  doc.roundedRect(cardX, frontY, cardWidth, 15, 3, 3, "F");
+  doc.rect(cardX, frontY + 11, cardWidth, 4, "F");
+  drawGradient(doc, cardX, frontY, cardWidth, 15, [76, 29, 149], [168, 85, 247]);
+
+  // monogram tile
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(cardX + 4, frontY + 2.6, 9.6, 9.6, 1.4, 1.4, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(6.4);
+  doc.setTextColor(...ACCENT);
+  doc.text("ESG", cardX + 8.8, frontY + 8.6, { align: "center" });
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(9.2);
+  doc.text("ES Graphics Institute", cardX + 16.4, frontY + 7.4);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.9);
+  doc.text("DESIGN · ANIMATION · DIGITAL MEDIA", cardX + 16.4, frontY + 11.1);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(5.2);
+  doc.text("STUDENT IDENTITY CARD", cardX + cardWidth - 4, frontY + 7.4, { align: "right" });
+  doc.setFont("helvetica", "normal");
+  doc.text("2026-27", cardX + cardWidth - 4, frontY + 11.1, { align: "right" });
+
+  // photo box
+  doc.setFillColor(...ACCENT_SOFT);
+  doc.setDrawColor(...LINE);
+  doc.roundedRect(cardX + 5, frontY + 19, 21, 26, 1.4, 1.4, "FD");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(15);
+  doc.setTextColor(...ACCENT);
+  const initials = student.name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+  doc.text(initials || "ES", cardX + 15.5, frontY + 32.4, { align: "center" });
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.6);
+  doc.setTextColor(...MUTED);
+  doc.text("PHOTOGRAPH", cardX + 15.5, frontY + 40.4, { align: "center" });
+
+  // details
+  const detailX = cardX + 30;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.8);
+  doc.setTextColor(...MUTED);
+  doc.text("NAME", detailX, frontY + 22.4);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9.2);
+  doc.setTextColor(...INK);
+  doc.text(student.name, detailX, frontY + 26.6);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.8);
+  doc.setTextColor(...MUTED);
+  doc.text("PROGRAMME", detailX, frontY + 31.4);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7);
+  doc.setTextColor(...INK);
+  doc.text(`${student.programme} · Year ${student.year} · Sec ${student.section}`, detailX, frontY + 35.2);
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.8);
+  doc.setTextColor(...MUTED);
+  doc.text("ROLL NUMBER", detailX, frontY + 40);
+  doc.setFont("courier", "bold");
+  doc.setFontSize(9.6);
+  doc.setTextColor(...ACCENT);
+  doc.text(student.roll, detailX, frontY + 44.6);
+
+  // blood group chip
+  if (student.bloodGroup) {
+    doc.setFillColor(255, 241, 242);
+    doc.roundedRect(cardX + cardWidth - 26, frontY + 38.4, 21, 7, 1.4, 1.4, "F");
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(4.4);
+    doc.setTextColor(159, 18, 57);
+    doc.text("BLOOD GROUP", cardX + cardWidth - 15.5, frontY + 41.4, { align: "center" });
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.6);
+    doc.text(student.bloodGroup, cardX + cardWidth - 15.5, frontY + 44.4, { align: "center" });
+  }
+
+  // footer strip
+  doc.setFillColor(250, 249, 253);
+  doc.rect(cardX + 0.3, frontY + cardHeight - 9.4, cardWidth - 0.6, 9.1, "F");
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.8);
+  doc.setTextColor(...MUTED);
+  doc.text("VALID TILL", cardX + 5, frontY + cardHeight - 5.2);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(6);
+  doc.setTextColor(...INK);
+  doc.text("31 May 2027", cardX + 5, frontY + cardHeight - 2.2);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.8);
+  doc.setTextColor(...MUTED);
+  doc.text("ADMITTED", cardX + 33, frontY + cardHeight - 5.2);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(6);
+  doc.setTextColor(...INK);
+  doc.text(`${student.admissionYear ?? 2024}`, cardX + 33, frontY + cardHeight - 2.2);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.6);
+  doc.setTextColor(...MUTED);
+  doc.text("hello@esgraphics.in · +91 755 4003 200", cardX + cardWidth - 5, frontY + cardHeight - 3.4, {
+    align: "right",
+  });
+
+  /* ---------------- back ---------------- */
+  drawCutGuide(backY);
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(...LINE);
+  doc.roundedRect(cardX, backY, cardWidth, cardHeight, 3, 3, "FD");
+
+  doc.setFillColor(...ACCENT);
+  doc.roundedRect(cardX, backY, cardWidth, 11, 3, 3, "F");
+  doc.rect(cardX, backY + 8, cardWidth, 3, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.4);
+  doc.setTextColor(255, 255, 255);
+  doc.text("ES Graphics Institute", cardX + 5, backY + 6.4);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.6);
+  doc.text("Zone-II, Maharana Pratap Nagar, Bhopal, MP 462011", cardX + 5, backY + 9.4);
+
+  const backFields: [string, string][] = [
+    ["Email", student.email ?? "—"],
+    ["Mobile", student.phone ?? "—"],
+    ["Date of birth", student.dob ?? "—"],
+    ["Guardian", student.guardian ?? "—"],
+    ["Emergency contact", student.guardianPhone ?? "—"],
+    ["Category", student.category ?? "—"],
+  ];
+
+  backFields.forEach(([label, value], index) => {
+    const column = index % 2;
+    const row = Math.floor(index / 2);
+    const x = cardX + 5 + column * 42;
+    const y = backY + 18 + row * 9.4;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(4.6);
+    doc.setTextColor(...MUTED);
+    doc.text(label.toUpperCase(), x, y);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(label === "Email" ? 5.2 : 6.4);
+    doc.setTextColor(...INK);
+    doc.text(doc.splitTextToSize(value, 39)[0] ?? value, x, y + 3.2);
+  });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(4.4);
+  doc.setTextColor(...MUTED);
+  doc.text(
+    "This card is the property of ES Graphics Institute. If found, please return it to the academic office.",
+    cardX + 5,
+    backY + 48,
+  );
+
+  doc.setDrawColor(...MUTED);
+  doc.setLineWidth(0.2);
+  doc.line(cardX + 6, backY + 54, cardX + 34, backY + 54);
+  doc.line(cardX + cardWidth - 34, backY + 54, cardX + cardWidth - 6, backY + 54);
+  doc.setFontSize(4.6);
+  doc.text("Student signature", cardX + 20, backY + 56.6, { align: "center" });
+  doc.text("Registrar", cardX + cardWidth - 20, backY + 56.6, { align: "center" });
+
+  saveDocument(doc, `id-card-${slug(student.roll)}.pdf`);
 }

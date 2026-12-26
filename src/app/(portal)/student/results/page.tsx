@@ -1,4 +1,4 @@
-import { MarksheetButton } from "@/components/download-buttons";
+import { HallTicketButton, MarksheetButton } from "@/components/download-buttons";
 import { PrintButton } from "@/components/print-button";
 import {
   Badge,
@@ -8,7 +8,15 @@ import {
   StatCard,
 } from "@/components/ui";
 import { currentStudent } from "@/lib/current-student";
-import { getResults, INSTITUTION } from "@/lib/data";
+import {
+  EXAMS,
+  getClass,
+  getFee,
+  getResults,
+  getStudentAttendance,
+  INSTITUTION,
+  subjectsFor,
+} from "@/lib/data";
 
 export default async function StudentResultsPage() {
   const { student } = await currentStudent();
@@ -18,6 +26,51 @@ export default async function StudentResultsPage() {
       ? 0
       : Math.round((results.reduce((sum, r) => sum + r.sgpa, 0) / results.length) * 100) / 100;
   const totalCredits = results.at(-1)?.subjects.reduce((sum, s) => sum + s.credits, 0) ?? 0;
+
+  const cls = getClass(student.classId);
+  const exam = EXAMS.find((item) => item.deptId === student.deptId && item.type === "End Semester");
+  const papers = (() => {
+    if (!exam) return [];
+    const subjects = subjectsFor(student.deptId, student.year);
+    const slots = ["09:30 – 12:30", "14:00 – 17:00"];
+    const rows: { date: string; day: string; time: string; code: string; name: string; room: string }[] = [];
+    const cursor = new Date(`${exam.startDate}T09:00:00`);
+    while (rows.length < subjects.length) {
+      if (cursor.getDay() !== 0) {
+        const subject = subjects[rows.length];
+        rows.push({
+          date: cursor.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
+          day: cursor.toLocaleDateString("en-IN", { weekday: "short" }),
+          time: slots[rows.length % 2],
+          code: subject.code,
+          name: subject.name,
+          room: cls?.room ?? "—",
+        });
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    return rows;
+  })();
+  const seatNo = `EX-${(Number(student.roll.replace(/\D/g, "").slice(-3)) % 280) + 101}`;
+  const attendance = getStudentAttendance(student.id);
+  const fee = getFee(student.id);
+  const identity = {
+    name: student.name,
+    roll: student.roll,
+    programme: student.deptName,
+    year: student.year,
+    section: student.section,
+    guardian: student.guardian,
+    email: student.email,
+    phone: student.phone,
+    dob: new Date(student.dob).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }),
+    bloodGroup: student.bloodGroup,
+    address: student.address,
+  };
 
   return (
     <>
@@ -40,6 +93,18 @@ export default async function StudentResultsPage() {
                   guardian: student.guardian,
                 }}
                 semester={results[results.length - 1]}
+              />
+            ) : null}
+            {exam && papers.length > 0 ? (
+              <HallTicketButton
+                student={identity}
+                examTitle={exam.title}
+                examType={exam.type}
+                seatNo={seatNo}
+                papers={papers}
+                eligibility={`Eligibility: attendance ${attendance.percent}% · semester fee due ${
+                  fee ? `Rs. ${fee.due.toLocaleString("en-IN")}` : "-"
+                }`}
               />
             ) : null}
           </div>

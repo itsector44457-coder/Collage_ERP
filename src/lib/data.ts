@@ -310,7 +310,7 @@ for (const dept of DEPARTMENTS) {
           classId,
           email: `${first.toLowerCase()}.${last.toLowerCase()}${deptSequence}@student.esgraphics.in`,
           phone: `+91 8${between(100000000, 999999999)}`,
-          guardian: `${isMale ? "Mr." : "Mrs."} ${pick(MALE_NAMES)} ${last}`,
+          guardian: `Mr. ${pick(MALE_NAMES)} ${last}`,
           guardianPhone: `+91 7${between(100000000, 999999999)}`,
           gender: isMale ? "Male" : "Female",
           category: pick(CATEGORIES),
