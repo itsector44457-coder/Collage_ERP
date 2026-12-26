@@ -2,7 +2,34 @@
 
 import Link from "next/link";
 import { Badge } from "@/components/ui";
+import { resetAcademicStore } from "@/lib/academic";
+import { resetCertificates } from "@/lib/certificates";
+import { clearEnquiries } from "@/lib/enquiries";
+import { resetFeeStore } from "@/lib/fees";
+import { resetLeave } from "@/lib/leave";
+import { resetLibrary } from "@/lib/library";
+import { resetProgrammes } from "@/lib/programmes";
 import { localChangeSummary, resetLocalRecords, useRecords } from "@/lib/records";
+import { resetRooms } from "@/lib/rooms";
+import { resetTimetableStore } from "@/lib/timetable-store";
+
+/**
+ * One button, one clean demo: every store this browser holds is cleared —
+ * student edits, fees, session + promotion history, time-table edits,
+ * certificates, enquiries, room allotment, programmes, library and leave.
+ */
+function resetEverything(): void {
+  resetLocalRecords();
+  resetFeeStore();
+  resetAcademicStore();
+  resetTimetableStore();
+  resetCertificates();
+  clearEnquiries();
+  resetRooms();
+  resetProgrammes();
+  resetLibrary();
+  resetLeave();
+}
 
 export function LocalEditsBanner() {
   const records = useRecords();
@@ -52,8 +79,12 @@ export function LocalEditsBanner() {
           <button
             type="button"
             onClick={() => {
-              if (window.confirm("Reset all local additions, edits and deletions?")) {
-                resetLocalRecords();
+              if (
+                window.confirm(
+                  "Reset every local change — students, fees, session and promotion, time-table edits, certificates, enquiries and labs?",
+                )
+              ) {
+                resetEverything();
               }
             }}
             className="rounded border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"

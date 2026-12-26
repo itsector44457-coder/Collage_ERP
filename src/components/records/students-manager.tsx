@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Badge, DataTable, Progress, cn, statusTone } from "@/components/ui";
 import { attendanceTone, number } from "@/lib/format";
+import { useProgrammes } from "@/lib/programmes";
 import { addStudent, deleteStudent, mergeList, updateStudent, useRecords } from "@/lib/records";
 import type { Student } from "@/lib/types";
 import {
@@ -69,6 +70,11 @@ interface FormState {
   status: string;
 }
 
+/** Kept outside the component so no impure call happens during render. */
+function newStudentId(): string {
+  return `local-stu-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
 function blankForm(deptId: string, admissionYear = 2026): FormState {
   return {
     name: "",
@@ -91,14 +97,16 @@ function blankForm(deptId: string, admissionYear = 2026): FormState {
   };
 }
 
-export function StudentsManager({
-  base,
-  departments,
-}: {
-  base: StudentRow[];
-  departments: DepartmentOption[];
-}) {
+export function StudentsManager({ base }: { base: StudentRow[] }) {
   const records = useRecords();
+  // Live programme list — a programme added on Programs & Sections can be allotted here.
+  const { programmes } = useProgrammes();
+  const departments: DepartmentOption[] = programmes.map((dept) => ({
+    id: dept.id,
+    code: dept.code,
+    name: dept.name,
+    semesters: dept.semesters,
+  }));
   const students = useMemo(() => {
     const byId = new Map(base.map((student) => [student.id, student]));
     return mergeList<Student>(base, records.students).map((student) => ({
@@ -112,6 +120,7 @@ export function StudentsManager({
   const [dept, setDept] = useState("");
   const [year, setYear] = useState("");
   const [section, setSection] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
   const [form, setForm] = useState<FormState | null>(null);
   const [error, setError] = useState("");
@@ -126,10 +135,11 @@ export function StudentsManager({
         if (dept && student.deptId !== dept) return false;
         if (year && String(student.year) !== year) return false;
         if (section && student.section !== section) return false;
+        if (statusFilter && student.status !== statusFilter) return false;
         return true;
       })
       .sort((a, b) => a.roll.localeCompare(b.roll));
-  }, [students, query, dept, year, section]);
+  }, [students, query, dept, year, section, statusFilter]);
 
   const semesterOptions = (() => {
     const dept = departments.find((item) => item.id === form?.deptId);
@@ -208,7 +218,7 @@ export function StudentsManager({
     const baseStudent: Student =
       existing ??
       ({
-        id: `local-stu-${Date.now()}`,
+        id: newStudentId(),
         roll: form.roll,
         name: form.name,
         deptId: department.id,
@@ -335,6 +345,24 @@ export function StudentsManager({
                 {item.label}
               </option>
             ))}
+          </SelectInput>
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+            Status
+          </span>
+          <SelectInput
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">Active · detained · alumni</option>
+            <option value="Active">Active</option>
+            <option value="Detained">Detained</option>
+            <option value="Passed out">Passed out (alumni)</option>
           </SelectInput>
         </label>
 

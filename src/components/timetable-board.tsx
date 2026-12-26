@@ -13,6 +13,7 @@ import {
   SelectInput,
   TextInput,
 } from "@/components/records/form-kit";
+import { useProgrammes, mergeClasses } from "@/lib/programmes";
 import { useSubjects } from "@/lib/records";
 import { allottedRoomFor, useRooms } from "@/lib/rooms";
 import {
@@ -64,23 +65,26 @@ export function TimetableBoard({
 }) {
   const subjects = useSubjects(baseSubjects);
   const { rooms } = useRooms();
+  const { programmes } = useProgrammes();
+  // A programme added on Programs & Sections gets a time-table of its own.
+  const allClasses = useMemo(() => mergeClasses(classes, programmes), [classes, programmes]);
   const { classes: overrides, setCell, revertCell, resetClass } = useTimetable();
 
   const departments = useMemo(() => {
     const seen = new Map<string, { id: string; code: string; name: string }>();
-    for (const cls of classes) {
+    for (const cls of allClasses) {
       if (!seen.has(cls.deptId)) {
         seen.set(cls.deptId, { id: cls.deptId, code: cls.deptCode, name: cls.deptName });
       }
     }
     return [...seen.values()];
-  }, [classes]);
+  }, [allClasses]);
 
-  const [classId, setClassId] = useState(initialClassId ?? classes[0]?.id ?? "");
+  const [classId, setClassId] = useState(initialClassId ?? allClasses[0]?.id ?? "");
   const [editing, setEditing] = useState<Editing | null>(null);
   const [error, setError] = useState("");
 
-  const current = classes.find((cls) => cls.id === classId) ?? classes[0];
+  const current = allClasses.find((cls) => cls.id === classId) ?? allClasses[0];
 
   // The Labs & Classrooms allotment wins over the seeded room number, so a
   // re-allotted lab shows up on the time table (and its PDF) immediately.
@@ -120,14 +124,14 @@ export function TimetableBoard({
     );
   }
 
-  const years = [...new Set(classes.map((cls) => cls.year))].sort((a, b) => a - b);
-  const sections = [...new Set(classes.map((cls) => cls.section))].sort();
+  const years = [...new Set(allClasses.map((cls) => cls.year))].sort((a, b) => a - b);
+  const sections = [...new Set(allClasses.map((cls) => cls.section))].sort();
 
   function select(nextDept: string, nextYear: number, nextSection: string) {
     const match =
-      classes.find(
+      allClasses.find(
         (cls) => cls.deptId === nextDept && cls.year === nextYear && cls.section === nextSection,
-      ) ?? classes.find((cls) => cls.deptId === nextDept && cls.year === nextYear);
+      ) ?? allClasses.find((cls) => cls.deptId === nextDept && cls.year === nextYear);
     if (match) setClassId(match.id);
   }
 

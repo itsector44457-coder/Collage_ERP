@@ -352,6 +352,11 @@ export function useRooms() {
   return { rooms, add, update, remove, allot, release, setStatus, reset };
 }
 
+/** Clear every room change (called by the dashboard "Reset local data" button). */
+export function resetRooms(): void {
+  persist({ added: [], edited: {}, deleted: [] });
+}
+
 /** Room number allotted to a section, used by the time table. */
 export function allottedRoomFor(rooms: Room[], classId: string, kind: "lab" | "classroom" = "lab"): string | undefined {
   const match = rooms.find(

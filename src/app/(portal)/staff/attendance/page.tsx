@@ -16,7 +16,9 @@ export default async function StaffAttendancePage() {
 
   const studentsByClass: Record<string, { id: string; name: string; roll: string }[]> = {};
   for (const cls of classes) {
-    studentsByClass[cls.id] = STUDENTS.filter((student) => student.classId === cls.id)
+    studentsByClass[cls.id] = STUDENTS.filter(
+      (student) => student.classId === cls.id && student.status !== "Passed out",
+    )
       .sort((a, b) => a.roll.localeCompare(b.roll))
       .map((student) => ({ id: student.id, name: student.name, roll: student.roll }));
   }

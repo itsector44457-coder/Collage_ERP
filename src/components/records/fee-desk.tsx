@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Badge, SectionCard, StatCard, statusTone } from "@/components/ui";
 import {
@@ -23,6 +24,7 @@ import {
   type FeePayment,
 } from "@/lib/fees";
 import { inr, number, prettyDate } from "@/lib/format";
+import { useProgrammes } from "@/lib/programmes";
 import { mergeList, useRecords } from "@/lib/records";
 import type { FeeRecord, Student } from "@/lib/types";
 
@@ -33,15 +35,10 @@ export interface FeeDeskRow {
 
 const PAGE_SIZE = 25;
 
-export function FeeDesk({
-  baseRows,
-  departments,
-  actor,
-}: {
-  baseRows: FeeDeskRow[];
-  departments: { id: string; code: string }[];
-  actor: string;
-}) {
+export function FeeDesk({ baseRows, actor }: { baseRows: FeeDeskRow[]; actor: string }) {
+  // Live programme list so a newly added programme is billable too.
+  const { programmes } = useProgrammes();
+  const departments = programmes.map((dept) => ({ id: dept.id, code: dept.code }));
   const records = useRecords();
   const { state: academic } = useAcademic();
   const session = academic.currentSession;
@@ -61,7 +58,17 @@ export function FeeDesk({
   const baseById = useMemo(() => new Map(baseRows.map((row) => [row.base.studentId, row.base])), [baseRows]);
   const studentBase = useMemo(() => baseRows.map((row) => row.student), [baseRows]);
 
-  const students = useMemo(() => mergeList<Student>(studentBase, records.students), [studentBase, records.students]);
+  const allStudents = useMemo(
+    () => mergeList<Student>(studentBase, records.students),
+    [studentBase, records.students],
+  );
+  // Passed-out students are alumni: their receipts stay on record, but the new
+  // session opens no demand for them.
+  const alumniCount = allStudents.filter((student) => student.status === "Passed out").length;
+  const students = useMemo(
+    () => allStudents.filter((student) => student.status !== "Passed out"),
+    [allStudents],
+  );
 
   const accounts = useMemo(
     () =>
@@ -170,6 +177,16 @@ export function FeeDesk({
             : `Session ${session} — fresh all-inclusive demand of ${inr(billed / Math.max(1, accounts.length))} per student. Receipts from ${SEED_SESSION} stay in history but are not counted.`
         }
         bodyClassName="px-0 py-0"
+        action={
+          alumniCount > 0 ? (
+            <Link
+              href="/admin/alumni"
+              className="rounded border border-line bg-surface px-2 py-1 text-[11px] font-semibold text-navy hover:bg-page"
+            >
+              {number(alumniCount)} alumni · no current demand
+            </Link>
+          ) : undefined
+        }
       >
         <div className="grid gap-3 border-b border-line bg-page px-4 py-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Search">

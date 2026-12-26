@@ -1,3 +1,4 @@
+import { getLiveSession } from "@/lib/session-server";
 import Link from "next/link";
 import { FeeDeskLink } from "@/components/records/fee-desk-link";
 import { FeeStatementButton } from "@/components/download-buttons";
@@ -21,7 +22,6 @@ import {
   getClass,
   getDepartment,
   getStudent,
-  INSTITUTION,
 } from "@/lib/data";
 import { compactInr, inr, number, prettyDate } from "@/lib/format";
 import { first, pageHref, pageNumber, paginate, type SearchParams } from "@/lib/query";
@@ -34,6 +34,7 @@ export default async function AdminFeesPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
+  const session = await getLiveSession();
   const q = first(params.q).trim().toLowerCase();
   const status = first(params.status);
   const dept = first(params.dept);
@@ -72,7 +73,7 @@ export default async function AdminFeesPage({
       <FeeDeskLink />
       <PageHeader
         title="Fees & Accounts"
-        subtitle={`Semester fee demand and collection · Academic Year ${INSTITUTION.academicYear}`}
+        subtitle={`Semester fee demand and collection · Academic Year ${session.label}`}
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Fees & Accounts" }]}
       />
 

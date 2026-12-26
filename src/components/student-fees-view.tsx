@@ -38,6 +38,39 @@ export function StudentFeesView({ student, base }: { student: Student; base: Fee
     structure: FEE_STRUCTURE,
   };
 
+  if (student.status === "Passed out") {
+    return (
+      <SectionCard
+        title="Alumnus — no current fee demand"
+        description="Your programme is complete and the institute has closed your account for the session."
+      >
+        <KeyValue
+          columns={2}
+          items={[
+            { label: "Student", value: student.name },
+            { label: "Roll number", value: student.roll },
+            { label: "Programme", value: student.deptName },
+            {
+              label: "Passed out",
+              value: student.passOutSession
+                ? `${student.passOutSession}${student.passOutDate ? ` · ${prettyDate(student.passOutDate)}` : ""}`
+                : "Recorded in the alumni register",
+            },
+            { label: "Fee status", value: "Cleared — no dues for the current session" },
+            { label: "Receipts", value: `${account.transactions.length} receipt(s) on file` },
+          ]}
+        />
+        <div className="mt-3">
+          <FeeStatementButton student={pdfStudent} fee={pdfFee} />
+        </div>
+        <p className="mt-3 rounded border border-line bg-page px-3 py-2 text-xs text-muted">
+          For a transfer, character or migration certificate, contact the office — every certificate
+          is issued from the alumni register with a serial number.
+        </p>
+      </SectionCard>
+    );
+  }
+
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-2">

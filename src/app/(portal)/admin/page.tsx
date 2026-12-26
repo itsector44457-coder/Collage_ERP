@@ -1,3 +1,4 @@
+import { getLiveSession } from "@/lib/session-server";
 import Link from "next/link";
 import { MasterDataButton } from "@/components/master-export";
 import { LocalEditsBanner } from "@/components/records/local-edits";
@@ -13,7 +14,6 @@ import {
   StatCard,
 } from "@/components/ui";
 import {
-  ACADEMIC_YEAR,
   classLabel,
   departmentSummary,
   FEES,
@@ -25,7 +25,8 @@ import {
 } from "@/lib/data";
 import { attendanceTone, compactInr, number } from "@/lib/format";
 
-export default function AdminDashboard() {
+export default async function AdminDashboard() {
+  const session = await getLiveSession();
   const stats = getDashboardStats();
   const departments = departmentSummary();
   const defaulters = lowAttendanceStudents(6);
@@ -42,7 +43,7 @@ export default function AdminDashboard() {
     <>
       <PageHeader
         title="Director's Dashboard"
-        subtitle={`${INSTITUTION.name} · Academic Year ${ACADEMIC_YEAR} · ${INSTITUTION.term}`}
+        subtitle={`${INSTITUTION.name} · Academic Year ${session.label} · ${session.term}`}
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Dashboard" }]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -64,7 +65,7 @@ export default function AdminDashboard() {
         <StatCard
           label="Total Students"
           value={number(stats.totalStudents)}
-          hint={`${number(stats.activeStudents)} active across all programmes`}
+          hint={`${number(stats.activeStudents)} active · ${number(stats.totalStudents - stats.activeStudents)} detained / alumni`}
           accent="navy"
           footer={<Progress value={97} />}
         />

@@ -1,6 +1,7 @@
+import { getLiveSession } from "@/lib/session-server";
 import { PageHeader } from "@/components/ui";
 import { TimetableBoard } from "@/components/timetable-board";
-import { CLASSES, classAttendance, getDepartment, INSTITUTION, SUBJECTS } from "@/lib/data";
+import { CLASSES, classAttendance, getDepartment, SUBJECTS } from "@/lib/data";
 import { first, type SearchParams } from "@/lib/query";
 
 export default async function AdminTimetablePage({
@@ -9,6 +10,7 @@ export default async function AdminTimetablePage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
+  const session = await getLiveSession();
   const deptId = first(params.dept, "bca");
   const year = Number(first(params.year, "1"));
   const section = first(params.section, "A");
@@ -33,7 +35,7 @@ export default async function AdminTimetablePage({
     <>
       <PageHeader
         title="Time Table"
-        subtitle={`Weekly period-wise schedule · ${INSTITUTION.term} ${INSTITUTION.academicYear}`}
+        subtitle={`Weekly period-wise schedule · ${session.term}`}
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Time Table" }]}
       />
 
@@ -42,7 +44,7 @@ export default async function AdminTimetablePage({
         baseSubjects={SUBJECTS}
         initialClassId={initialClassId}
         editable
-        academicTerm={`${INSTITUTION.term} ${INSTITUTION.academicYear}`}
+        academicTerm={session.term}
       />
     </>
   );

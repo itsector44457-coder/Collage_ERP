@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/ui";
 import { SubjectsManager } from "@/components/records/subjects-manager";
-import { DEPARTMENTS, FACULTY, SUBJECTS } from "@/lib/data";
+import { FACULTY, SUBJECTS } from "@/lib/data";
 
 export default function AdminCoursesPage() {
   return (
@@ -13,11 +13,6 @@ export default function AdminCoursesPage() {
 
       <SubjectsManager
         base={SUBJECTS}
-        departments={DEPARTMENTS.map((department) => ({
-          id: department.id,
-          code: department.code,
-          name: department.name,
-        }))}
         faculty={FACULTY.map((member) => ({
           id: member.id,
           name: member.name,

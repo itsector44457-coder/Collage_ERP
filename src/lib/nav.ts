@@ -21,6 +21,7 @@ export const NAV: Record<Role, NavGroup[]> = {
       items: [
         { label: "Programmes & Sections", href: "/admin/departments" },
         { label: "Students", href: "/admin/students" },
+        { label: "Alumni & Certificates", href: "/admin/alumni" },
         { label: "Faculty & Staff", href: "/admin/staff" },
         { label: "Courses & Subjects", href: "/admin/courses" },
         { label: "Labs & Classrooms", href: "/admin/classrooms" },
@@ -32,9 +33,11 @@ export const NAV: Record<Role, NavGroup[]> = {
       heading: "Operations",
       items: [
         { label: "Attendance", href: "/admin/attendance" },
+        { label: "Faculty Leave", href: "/admin/leave" },
         { label: "Fees & Accounts", href: "/admin/fees" },
         { label: "Fee Collection", href: "/admin/collection" },
         { label: "Examinations", href: "/admin/exams" },
+        { label: "Library", href: "/admin/library" },
         { label: "Notices", href: "/admin/notices" },
         { label: "Admission Enquiries", href: "/admin/enquiries" },
       ],
