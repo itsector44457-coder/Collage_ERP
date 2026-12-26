@@ -1,8 +1,17 @@
-import { DAYS } from "@/lib/timetable";
-import type { TimetableRow } from "@/lib/types";
+import { DAYS, PERIODS } from "@/lib/timetable";
+import type { TimetableCell, TimetableRow } from "@/lib/types";
 import { Badge } from "./ui";
 
-export function TimetableGrid({ rows }: { rows: TimetableRow[] }) {
+export function TimetableGrid({
+  rows,
+  onEdit,
+  editedSlots,
+}: {
+  rows: TimetableRow[];
+  /** When provided every period becomes clickable for editing. */
+  onEdit?: (day: number, period: number, cell: TimetableCell | null) => void;
+  editedSlots?: Set<string>;
+}) {
   if (rows.length === 0) {
     return (
       <p className="rounded border border-dashed border-line bg-page px-3 py-6 text-center text-sm text-muted">
@@ -10,6 +19,8 @@ export function TimetableGrid({ rows }: { rows: TimetableRow[] }) {
       </p>
     );
   }
+
+  const editable = Boolean(onEdit);
 
   return (
     <div className="overflow-x-auto">
@@ -30,7 +41,7 @@ export function TimetableGrid({ rows }: { rows: TimetableRow[] }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) =>
+          {rows.map((row, rowIndex) =>
             row.isBreak ? (
               <tr key={row.label} className="border-b border-line bg-page/70">
                 <td colSpan={DAYS.length + 1} className="px-3 py-1.5">
@@ -45,30 +56,54 @@ export function TimetableGrid({ rows }: { rows: TimetableRow[] }) {
                   <span className="block text-xs font-semibold text-ink">{row.label}</span>
                   <span className="block text-[11px] text-muted">{row.time}</span>
                 </th>
-                {row.cells.map((cell, index) => (
-                  <td key={index} className="px-2 py-2 align-top">
-                    {cell ? (
-                      <div
-                        className={`rounded border px-2 py-1.5 ${
-                          cell.kind === "Lab"
-                            ? "border-saffron/40 bg-saffron/5"
-                            : "border-line bg-surface"
-                        }`}
-                      >
-                        <p className="text-xs leading-4 font-semibold text-ink">{cell.subject}</p>
-                        <p className="mt-0.5 text-[11px] text-muted">{cell.faculty}</p>
-                        <div className="mt-1 flex flex-wrap items-center gap-1">
-                          <span className="font-mono text-[10px] text-muted">{cell.room}</span>
-                          {cell.kind === "Lab" ? (
-                            <Badge tone="warning">Lab</Badge>
-                          ) : null}
-                        </div>
+                {row.cells.map((cell, index) => {
+                  const period = PERIODS[rowIndex]?.period ?? 0;
+                  const edited = editedSlots?.has(`${index}:${period}`) ?? false;
+                  const content = cell ? (
+                    <div
+                      className={`rounded border px-2 py-1.5 text-left ${
+                        cell.kind === "Lab"
+                          ? "border-saffron/40 bg-saffron/5"
+                          : "border-line bg-surface"
+                      } ${editable ? "hover:border-navy/50 hover:bg-page" : ""}`}
+                    >
+                      <p className="text-xs leading-4 font-semibold text-ink">{cell.subject}</p>
+                      <p className="mt-0.5 text-[11px] text-muted">{cell.faculty}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1">
+                        <span className="font-mono text-[10px] text-muted">{cell.room}</span>
+                        {cell.kind === "Lab" ? <Badge tone="warning">Lab</Badge> : null}
+                        {edited ? <Badge tone="info">Edited</Badge> : null}
                       </div>
-                    ) : (
-                      <span className="block px-2 py-1.5 text-center text-xs text-muted">—</span>
-                    )}
-                  </td>
-                ))}
+                    </div>
+                  ) : (
+                    <span
+                      className={`block px-2 py-1.5 text-center text-xs ${
+                        editable
+                          ? "rounded border border-dashed border-line text-muted hover:border-navy/50 hover:text-navy"
+                          : "text-muted"
+                      }`}
+                    >
+                      {editable ? "+ Add period" : "—"}
+                    </span>
+                  );
+
+                  return (
+                    <td key={index} className="px-2 py-2 align-top">
+                      {editable ? (
+                        <button
+                          type="button"
+                          onClick={() => onEdit?.(index, period, cell)}
+                          className="block w-full cursor-pointer"
+                          aria-label={`Edit ${DAYS[index]} ${row.label}`}
+                        >
+                          {content}
+                        </button>
+                      ) : (
+                        content
+                      )}
+                    </td>
+                  );
+                })}
               </tr>
             ),
           )}

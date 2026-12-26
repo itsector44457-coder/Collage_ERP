@@ -27,6 +27,8 @@ export interface DepartmentOption {
   id: string;
   code: string;
   name: string;
+  /** Total semesters (BCA 6, PGDCA 2, DCA 1). */
+  semesters?: number;
 }
 
 const YEARS = [
@@ -52,6 +54,7 @@ interface FormState {
   roll: string;
   deptId: string;
   year: string;
+  semester: string;
   section: string;
   email: string;
   phone: string;
@@ -72,6 +75,7 @@ function blankForm(deptId: string, admissionYear = 2026): FormState {
     roll: "",
     deptId: deptId || "gd",
     year: "1",
+    semester: "1",
     section: "A",
     email: "",
     phone: "",
@@ -127,6 +131,12 @@ export function StudentsManager({
       .sort((a, b) => a.roll.localeCompare(b.roll));
   }, [students, query, dept, year, section]);
 
+  const semesterOptions = (() => {
+    const dept = departments.find((item) => item.id === form?.deptId);
+    const total = dept?.semesters ?? Math.max(2, Number(form?.year ?? 1) * 2);
+    return Math.min(12, Math.max(total, Number(form?.semester ?? 1)));
+  })();
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const rows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
@@ -162,6 +172,7 @@ export function StudentsManager({
       roll: student.roll,
       deptId: student.deptId,
       year: String(student.year),
+      semester: String(student.semester ?? 1),
       section: student.section,
       email: student.email,
       phone: student.phone,
@@ -182,6 +193,7 @@ export function StudentsManager({
     if (!form) return;
     const department = departments.find((item) => item.id === form.deptId) ?? departments[0];
     const yearNumber = Number(form.year);
+    const semesterNumber = Math.max(1, Number(form.semester) || (yearNumber - 1) * 2 + 1);
     const sectionValue = form.section as "A" | "B";
     const trimmedRoll = form.roll.trim().toUpperCase();
     const duplicate = students.some(
@@ -203,6 +215,7 @@ export function StudentsManager({
         deptCode: department.code,
         deptName: department.name,
         year: yearNumber,
+        semester: semesterNumber,
         section: sectionValue,
         classId: `${department.id}-${yearNumber}-${sectionValue}`,
         email: form.email,
@@ -226,6 +239,7 @@ export function StudentsManager({
       deptCode: department.code,
       deptName: department.name,
       year: yearNumber,
+      semester: semesterNumber,
       section: sectionValue,
       classId: `${department.id}-${yearNumber}-${sectionValue}`,
       email: form.email.trim(),
@@ -365,7 +379,7 @@ export function StudentsManager({
             <div key={`${student.id}-class`}>
               <p className="text-ink">{student.deptCode}</p>
               <p className="text-[11px] text-muted">
-                Year {student.year} · Sec {student.section}
+                Sem {student.semester ?? 1} · Year {student.year} · Sec {student.section}
               </p>
             </div>,
             <div key={`${student.id}-guardian`} className="text-xs">
@@ -511,7 +525,14 @@ export function StudentsManager({
               <Field label="Year *">
                 <SelectInput
                   value={form.year}
-                  onChange={(event) => setForm({ ...form, year: event.target.value })}
+                  onChange={(event) => {
+                    const nextYear = Number(event.target.value);
+                    setForm({
+                      ...form,
+                      year: event.target.value,
+                      semester: String((nextYear - 1) * 2 + 1),
+                    });
+                  }}
                 >
                   {YEARS.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -534,11 +555,24 @@ export function StudentsManager({
               </Field>
             </div>
 
+            <Field label="Semester *" hint="Promotions move this forward — BCA has 6 semesters">
+              <SelectInput
+                value={form.semester}
+                onChange={(event) => setForm({ ...form, semester: event.target.value })}
+              >
+                {Array.from({ length: semesterOptions }, (_, index) => index + 1).map((value) => (
+                  <option key={value} value={value}>
+                    Semester {value}
+                  </option>
+                ))}
+              </SelectInput>
+            </Field>
+
             <p className="-mt-1 text-[11px] text-muted sm:col-span-2">
               Class allotment:{" "}
               <strong className="text-ink">
-                {departments.find((item) => item.id === form.deptId)?.code ?? form.deptId} · Year{" "}
-                {form.year} · Section {form.section}
+                {departments.find((item) => item.id === form.deptId)?.code ?? form.deptId} · Sem{" "}
+                {form.semester} · Year {form.year} · Section {form.section}
               </strong>{" "}
               — drives attendance, time table and fee records.
             </p>

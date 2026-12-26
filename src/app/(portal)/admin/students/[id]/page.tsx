@@ -197,7 +197,7 @@ export default async function AdminStudentReportPage({
     <>
       <PageHeader
         title={student.name}
-        subtitle={`${student.roll} · ${student.deptCode} · Year ${student.year} · Section ${student.section} · ${classLabel(student.classId)}`}
+        subtitle={`${student.roll} · ${student.deptCode} · Sem ${student.semester ?? 1} · Year ${student.year} · Section ${student.section} · ${classLabel(student.classId)}`}
         breadcrumbs={[
           { label: "Home", href: "/admin" },
           { label: "Students", href: "/admin/students" },
@@ -300,7 +300,7 @@ export default async function AdminStudentReportPage({
               { label: "Guardian phone", value: student.guardianPhone },
               { label: "Programme", value: student.deptName },
               { label: "Academic year", value: `${INSTITUTION.academicYear} (${INSTITUTION.term})` },
-              { label: "Year / section", value: `Year ${student.year} · Section ${student.section}` },
+              { label: "Semester / year", value: `Sem ${student.semester ?? 1} · Year ${student.year} · Sec ${student.section}` },
               { label: "Class", value: cls ? `${cls.deptCode}-${cls.year}0${cls.section === "A" ? "1" : "2"}` : student.classId },
               { label: "Class teacher", value: cls?.classTeacher ?? "—" },
               { label: "Lab", value: <AllottedRoom classId={cls?.id} fallback={cls?.room ?? "—"} /> },

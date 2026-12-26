@@ -100,6 +100,7 @@ export default async function StudentProfilePage() {
               items={[
                 { label: "Department", value: student.deptName },
                 { label: "Programme code", value: student.deptCode },
+                { label: "Semester", value: `Sem ${student.semester ?? 1} of ${student.deptCode}` },
                 { label: "Year", value: `Year ${student.year}` },
                 { label: "Section", value: student.section },
                 { label: "Class", value: classLabel(student.classId) },

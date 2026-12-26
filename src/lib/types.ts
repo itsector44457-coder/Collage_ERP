@@ -11,6 +11,8 @@ export interface Department {
   hod: string;
   /** Academic years used for classes, subjects and exams (DCA runs one semester in year 1). */
   years: number;
+  /** Total semesters in the programme (BCA 6 over 3 years, PGDCA 2, DCA 1). */
+  semesters: number;
   /** Public duration label, e.g. "3 Years (6 Semesters)". */
   duration: string;
 }
@@ -58,6 +60,8 @@ export interface Student {
   deptCode: string;
   deptName: string;
   year: number;
+  /** Current semester inside the programme (1-6). Promotions move this forward. */
+  semester: number;
   section: Section;
   classId: string;
   email: string;

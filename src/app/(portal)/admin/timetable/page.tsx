@@ -9,8 +9,8 @@ export default async function AdminTimetablePage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const deptId = first(params.dept, "gd");
-  const year = Number(first(params.year, "3"));
+  const deptId = first(params.dept, "bca");
+  const year = Number(first(params.year, "1"));
   const section = first(params.section, "A");
 
   const classes = CLASSES.map((cls) => ({
@@ -41,6 +41,7 @@ export default async function AdminTimetablePage({
         classes={classes}
         baseSubjects={SUBJECTS}
         initialClassId={initialClassId}
+        editable
         academicTerm={`${INSTITUTION.term} ${INSTITUTION.academicYear}`}
       />
     </>

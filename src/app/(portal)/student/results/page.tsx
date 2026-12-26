@@ -76,7 +76,7 @@ export default async function StudentResultsPage() {
     <>
       <PageHeader
         title="Results"
-        subtitle={`${student.name} · ${student.roll} · ${student.deptCode} Year ${student.year} Section ${student.section}`}
+        subtitle={`${student.name} · ${student.roll} · ${student.deptCode} Sem ${student.semester ?? 1} · Year ${student.year} · Section ${student.section}`}
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "Results" }]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
