@@ -84,6 +84,7 @@ Public pages beyond the homepage:
 | Time Table | Period-wise weekly grid for any programme + year + section — generated in the browser from the live subject list, so it is always in sync with the PDF and the printed page |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
 | Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF, plus a printable **Fee defaulters & reminder list** (highest dues first, with guardian contacts) |
+| **Fee Collection** | Live collection desk: session-wise demand for every student (₹15,000 all-inclusive per session), search by name/roll/programme, status filter, four counters (demand, collected, outstanding, receipts this session), part or full payment with mode and note, printable receipt after every collection, and a list of this session's collections with delete. Seeded receipts count only for the seeded session, so a new session after promotion starts with a fresh demand |
 | Examinations | Mid/end semester + **practical/viva** schedules, hall-ticket eligibility, and paper-wise dates generated from the live subject list (new subjects appear with a **New** badge) |
 
 ### Faculty portal (`/staff`)
@@ -177,9 +178,13 @@ Printing uses the web page itself — no separate document layout, no export ste
 2. Use **+ Add**, **Edit** or **Delete** — a small form opens in a dialog.
 3. The change appears in the table immediately and is stored in this browser
    (`localStorage`, key `esg.records.v2`; rooms use `esg.rooms.v1`, sessions and
-   promotion history use `esg.academic.v1`).
+   promotion history use `esg.academic.v1`, fee collections use `esg.fees.v1`).
 4. The seeded sample data is never modified. The dashboard banner has a
    **Reset local data** button before your next demo.
+
+Fee collections are session-tagged: the sample receipts belong to the seeded session only, so after
+a promotion run every student starts the new session with a fresh ₹15,000 demand and each new
+payment lands in that session's ledger with its own receipt number.
 
 Year-end promotion writes the same records: promoted students move to the next class, final-year
 students become **Passed out** alumni and students who miss the attendance or fee rules are marked
@@ -240,7 +245,7 @@ src/
 │   ├── faculty-schedule-board.tsx # faculty weekly schedule from the live subject list
 │   ├── attendance-marker.tsx   # faculty attendance entry
 │   ├── marks-entry.tsx         # faculty marks entry
-│   ├── fee-payment.tsx         # student payment simulation
+│   ├── fee-payment.tsx         # student portal payment (writes a real receipt)
 │   ├── download-buttons.tsx    # PDF buttons (marksheet, receipt, time table)
 │   ├── master-export.tsx       # "Export master data (Excel)" button
 │   ├── site-chrome.tsx         # public header, seal, footer, page hero
@@ -251,6 +256,7 @@ src/
     ├── records.ts              # localStorage overlay for added/edited/deleted students, faculty, notices, subjects
     ├── rooms.ts                # labs & classrooms register + allotment store (esg.rooms.v1)
     ├── academic.ts             # academic session + year-end promotion engine (esg.academic.v1)
+    ├── fees.ts                 # session-wise fee ledger + live collections (esg.fees.v1)
     ├── auth.ts                 # demo accounts, session cookie, role guards
     ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables, certificate, ID card
     ├── gallery.ts              # student-work gallery catalogue

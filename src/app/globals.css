@@ -116,6 +116,19 @@ table {
     display: none !important;
   }
 
+  /* Fee receipt: print only the receipt block, not the whole desk */
+  .print-receipt {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-receipt ~ * {
+    display: none !important;
+  }
+
   header,
   aside,
   .sticky,

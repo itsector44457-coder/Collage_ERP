@@ -342,8 +342,9 @@ export function PromotionConsole({ actor }: { actor: string }) {
             </p>
             <p className="mt-1">
               {number(result.run.promoted)} students promoted · {number(result.run.graduated)} marked
-              passed out · {number(result.run.retained)} retained. The students list and class allotment now read the new year; fee
-              receipts and attendance history stay attached to the same record.
+              passed out · {number(result.run.retained)} retained. The students list and class allotment now read the new year; fee receipts and
+              attendance history stay attached to the same record, and the Fee Collection desk
+              opens a fresh {result.run.toSession} demand for every promoted student.
             </p>
           </div>
         ) : (
