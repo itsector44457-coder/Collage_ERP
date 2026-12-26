@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Per-request role sessions make this a fully dynamic portal, so the
+  // static-shell (Cache Components) optimisation is intentionally off.
+  cacheComponents: false,
   // Allow the sandbox live-preview host to load dev assets.
   allowedDevOrigins: ["*.e2b.app", "*.vercel.app"],
   turbopack: {
