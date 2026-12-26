@@ -25,6 +25,7 @@ export const NAV: Record<Role, NavGroup[]> = {
         { label: "Courses & Subjects", href: "/admin/courses" },
         { label: "Labs & Classrooms", href: "/admin/classrooms" },
         { label: "Time Table", href: "/admin/timetable" },
+        { label: "Session & Promotion", href: "/admin/session" },
       ],
     },
     {

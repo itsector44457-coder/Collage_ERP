@@ -80,6 +80,7 @@ Public pages beyond the homepage:
 | Programmes & Sections | 3 programmes (BCA 3y, PGDCA 1y, DCA 6 months) × 2 sections, class teacher, lab and attendance |
 | Courses & Subjects | 26 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
 | **Labs & Classrooms** | Room register seeded with 25 rooms (classrooms, computer labs, Tally lab, project lab, library, seminar hall, server room). **Add / edit / delete** rooms, **allot or release** a lab or classroom to any section, put a room under **maintenance**, and filter by type, programme or status. Allotment is persisted (`esg.rooms.v1`) and the class **time table + its PDF follow the allotted room**; the student report shows the same lab. Capacity, machine count and section-wise allotment status are summarised as stat cards |
+| **Session & Promotion** | Year-end promotion console: current session card, rules (minimum attendance %, fee-dues hold, mark final-year as passed out), preview of every programme-year group with eligible/held-back counts, per-group include and per-student "include anyway" overrides, run with a confirmation summary, promotion history (last 25 runs) and an alumni register. Promoted students move to the next class, final-year students are marked **Passed out**, retained students are marked **Detained** — roll numbers, attendance, marks and receipts stay attached |
 | Time Table | Period-wise weekly grid for any programme + year + section — generated in the browser from the live subject list, so it is always in sync with the PDF and the printed page |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
 | Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF, plus a printable **Fee defaulters & reminder list** (highest dues first, with guardian contacts) |
@@ -175,9 +176,15 @@ Printing uses the web page itself — no separate document layout, no export ste
 1. Open **Students**, **Faculty & Staff**, **Notices** or **Courses & Subjects** from the sidebar.
 2. Use **+ Add**, **Edit** or **Delete** — a small form opens in a dialog.
 3. The change appears in the table immediately and is stored in this browser
-   (`localStorage`, key `esg.records.v2`).
+   (`localStorage`, key `esg.records.v2`; rooms use `esg.rooms.v1`, sessions and
+   promotion history use `esg.academic.v1`).
 4. The seeded sample data is never modified. The dashboard banner has a
    **Reset local data** button before your next demo.
+
+Year-end promotion writes the same records: promoted students move to the next class, final-year
+students become **Passed out** alumni and students who miss the attendance or fee rules are marked
+**Detained**. Roll numbers, attendance, marks and receipts stay on the same student id, and every
+run is listed in the promotion history with its counts.
 
 Every student field is editable: programme (branch), year, section, roll number — with an **Auto**
 button that suggests the next free roll for that programme and admission year — plus email, phone,
@@ -243,6 +250,7 @@ src/
     ├── data.ts                 # deterministic demo dataset + aggregates
     ├── records.ts              # localStorage overlay for added/edited/deleted students, faculty, notices, subjects
     ├── rooms.ts                # labs & classrooms register + allotment store (esg.rooms.v1)
+    ├── academic.ts             # academic session + year-end promotion engine (esg.academic.v1)
     ├── auth.ts                 # demo accounts, session cookie, role guards
     ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables, certificate, ID card
     ├── gallery.ts              # student-work gallery catalogue

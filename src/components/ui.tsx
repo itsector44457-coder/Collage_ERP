@@ -144,6 +144,8 @@ export function statusTone(status: string): Tone {
     case "Overdue":
     case "Detained":
       return "danger";
+    case "Passed out":
+      return "navy";
     case "Pending":
     case "Scheduled":
       return "info";
