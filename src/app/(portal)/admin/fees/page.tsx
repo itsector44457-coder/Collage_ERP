@@ -199,6 +199,11 @@ export default async function AdminFeesPage({
                 <span className="text-navy">{inr(FEE_STRUCTURE.reduce((s, i) => s + i.amount, 0))}</span>
               </li>
             </ul>
+            <p className="mt-3 rounded border border-line bg-page px-3 py-2 text-[11px] leading-5 text-muted">
+              One all-inclusive semester fee — tuition, computer lab, library &amp; internet,
+              university examination, activity fee and the refundable caution deposit. No other
+              charges are collected during the semester.
+            </p>
           </SectionCard>
 
           <SectionCard title="Recent receipts" description="Last transactions recorded">

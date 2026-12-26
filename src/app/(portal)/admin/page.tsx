@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MasterDataButton } from "@/components/master-export";
 import { LocalEditsBanner } from "@/components/records/local-edits";
+import { DonutChart, HBars, TrendChart } from "@/components/charts";
 import { NoticeFeed } from "@/components/records/notices-manager";
 import {
   Badge,
@@ -9,7 +10,6 @@ import {
   Progress,
   SectionCard,
   StatCard,
-  cn,
 } from "@/components/ui";
 import {
   ACADEMIC_YEAR,
@@ -22,7 +22,7 @@ import {
   NOTICES,
   WEEKLY_ATTENDANCE,
 } from "@/lib/data";
-import { attendanceTone, compactInr, inr, number } from "@/lib/format";
+import { attendanceTone, compactInr, number } from "@/lib/format";
 
 export default function AdminDashboard() {
   const stats = getDashboardStats();
@@ -40,7 +40,7 @@ export default function AdminDashboard() {
   return (
     <>
       <PageHeader
-        title="Principal's Dashboard"
+        title="Director's Dashboard"
         subtitle={`${INSTITUTION.name} · Academic Year ${ACADEMIC_YEAR} · ${INSTITUTION.term}`}
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Dashboard" }]}
         actions={
@@ -94,23 +94,7 @@ export default function AdminDashboard() {
             title="Attendance trend — current week"
             description="Institute-wide average attendance recorded by faculty, period-wise."
           >
-            <div className="flex h-40 items-end gap-2 sm:gap-4">
-              {WEEKLY_ATTENDANCE.map((day) => (
-                <div key={day.day} className="flex flex-1 flex-col items-center gap-1">
-                  <span className="text-[11px] font-semibold text-ink">{day.percent}%</span>
-                  <div className="flex h-28 w-full items-end rounded-t bg-page">
-                    <div
-                      className={cn(
-                        "w-full rounded-t",
-                        day.percent >= 85 ? "bg-navy" : day.percent >= 80 ? "bg-navy-light" : "bg-saffron",
-                      )}
-                      style={{ height: `${day.percent}%` }}
-                    />
-                  </div>
-                  <span className="text-[11px] text-muted">{day.day}</span>
-                </div>
-              ))}
-            </div>
+            <TrendChart points={WEEKLY_ATTENDANCE.map((day) => ({ label: day.day, value: day.percent }))} />
             <p className="mt-3 text-xs text-muted">
               Saturday shows a drop because only three periods are held. Students below 75% are
               listed separately for the class teacher&apos;s follow-up.
@@ -197,35 +181,45 @@ export default function AdminDashboard() {
 
         <div className="space-y-5">
           <SectionCard title="Fee status" description="Semester demand position">
-            <ul className="space-y-3 text-sm">
-              {(["Paid", "Partial", "Pending", "Overdue"] as const).map((status) => {
-                const count = feeStatus[status];
-                const percent = Math.round((count / FEES.length) * 100);
-                const tone =
-                  status === "Paid" ? "success" : status === "Overdue" ? "danger" : status === "Partial" ? "warning" : "info";
-                return (
-                  <li key={status}>
-                    <div className="flex items-center justify-between">
-                      <Badge tone={tone}>{status}</Badge>
-                      <span className="text-xs text-muted">
-                        {number(count)} students · {percent}%
-                      </span>
-                    </div>
-                    <div className="mt-1">
-                      <Progress
-                        value={percent}
-                        tone={status === "Paid" ? "success" : status === "Overdue" ? "danger" : "warning"}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-4 rounded border border-line bg-page px-3 py-2 text-xs text-muted">
-              Outstanding:{" "}
-              <span className="font-semibold text-rose-700">{inr(stats.pending)}</span> across{" "}
-              {number(stats.pendingStudents)} students.
+            <DonutChart
+              centerLabel="students"
+              centerValue={number(FEES.length)}
+              segments={[
+                { label: "Paid", value: feeStatus.Paid, tone: "emerald" },
+                { label: "Partially paid", value: feeStatus.Partial, tone: "amber" },
+                { label: "Pending", value: feeStatus.Pending, tone: "sky" },
+                { label: "Overdue", value: feeStatus.Overdue, tone: "rose" },
+              ]}
+            />
+            <div className="mt-4 space-y-2 border-t border-line pt-3 text-xs text-muted">
+              <div className="flex items-center justify-between">
+                <span>Demand</span>
+                <span className="font-semibold text-ink">{compactInr(FEES.reduce((sum, f) => sum + f.total, 0))}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Collected</span>
+                <span className="font-semibold text-emerald-700">{compactInr(FEES.reduce((sum, f) => sum + f.paid, 0))}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Outstanding</span>
+                <span className="font-semibold text-rose-700">{compactInr(FEES.reduce((sum, f) => sum + f.due, 0))}</span>
+              </div>
+              <Link href="/admin/fees" className="inline-flex font-semibold text-navy hover:underline">
+                Open fee defaulters list →
+              </Link>
             </div>
+          </SectionCard>
+
+          <SectionCard title="Attendance by programme" description="Average of every section in the programme">
+            <HBars
+              suffix="%"
+              items={departments.map((row) => ({
+                label: row.dept.shortName,
+                value: Math.round(row.attendance),
+                caption: `${number(row.students)} students`,
+                tone: row.attendance >= 85 ? "emerald" : row.attendance >= 75 ? "amber" : "rose",
+              }))}
+            />
           </SectionCard>
 
           <SectionCard

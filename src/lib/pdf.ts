@@ -10,11 +10,11 @@ import type jsPDFType from "jspdf";
  */
 
 const INSTITUTE = {
-  name: "ES Graphics Institute",
-  tagline: "Design · Animation · Digital Media",
-  address: "Zone-II, Maharana Pratap Nagar, Bhopal, Madhya Pradesh 462011",
-  contact: "hello@esgraphics.in · +91 755 4003 200",
-  affiliation: "Affiliated to Barkatullah University, Bhopal",
+  name: "Grafix Institute, Guna",
+  tagline: "Computer Education · BCA · PGDCA · DCA",
+  address: "Plot No. 350, Ward 21, Patrakar Colony, AB Road, Khejra, Guna, MP 473001",
+  contact: "info@grafixguna.in · +91 98272 58203",
+  affiliation: "Affiliated to Makhanlal Chaturvedi National University, Bhopal (AISHE C-31304)",
   academicYear: "2026–27",
 };
 
@@ -474,7 +474,7 @@ export async function downloadMarksheet({
     notes: [
       "Grades: O (90–100), A+ (80–89), A (70–79), B+ (60–69), B (50–59), C (40–49), F (below 40).",
       `Date of issue: ${new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" })}.`,
-      "This is a computer-generated grade sheet issued from the examination module of the ES Graphics Institute ERP.",
+      "This is a computer-generated grade sheet issued from the examination module of the Grafix Institute ERP.",
       "Report any discrepancy to the examination cell within 7 days of publication.",
     ],
     signatures: ["Class Teacher", "Head of Programme", "Controller of Examinations"],
@@ -538,7 +538,7 @@ export async function downloadFeeReceipt({
       `Payment status: ${fee.status}. Balance, if any, must be cleared before ${fee.dueDate}.`,
       "This receipt is computer generated and valid without a physical signature.",
     ],
-    signatures: ["Accounts Officer", "Principal"],
+    signatures: ["Accounts Officer", "Director"],
   });
 }
 
@@ -579,7 +579,7 @@ export async function downloadFeeStatement({
       "Please carry this statement to the accounts counter for any payment-related query.",
       "Online payments are reflected within 24 hours in the ERP.",
     ],
-    signatures: ["Accounts Officer", "Principal"],
+    signatures: ["Accounts Officer", "Director"],
   });
 }
 
@@ -630,7 +630,7 @@ export async function downloadClassTimetable({
     subtitle: `${className} · Odd Semester · Academic Year 2026–27`,
     meta: [
       { label: "Class teacher", value: classTeacher },
-      { label: "Studio", value: room },
+      { label: "Lab", value: room },
       { label: "Strength", value: `${strength} students` },
       { label: "Working days", value: "Monday to Saturday (Saturday: 3 periods)" },
     ],
@@ -645,7 +645,7 @@ export async function downloadClassTimetable({
       },
     ],
     notes: [
-      "Theory periods are 55 minutes each; studio sessions run for two consecutive periods.",
+      "Theory periods are 55 minutes each; practical sessions run for two consecutive periods in the lab.",
       "Any change in the schedule is published through the notices module of the ERP.",
     ],
     showSignatures: false,
@@ -685,7 +685,7 @@ export async function downloadFacultySchedule({
           { header: "Time" },
           { header: "Class" },
           { header: "Subject" },
-          { header: "Studio" },
+          { header: "Lab" },
         ],
         rows,
       },
@@ -751,7 +751,7 @@ export async function downloadStudentReport({
     ["Date of birth", student.dob ?? "—", "Blood group", student.bloodGroup ?? "—"],
     ["Category", student.category ?? "—", "Status", student.status ?? "—"],
     ["Admission year", String(student.admissionYear ?? "—"), "Class teacher", classTeacher ?? "—"],
-    ["Studio", studio ?? "—", "Address", student.address ?? "—"],
+    ["Lab", studio ?? "—", "Address", student.address ?? "—"],
   ];
 
   const attendanceRows = attendance.subjects.map((subject) => {
@@ -860,7 +860,7 @@ export async function downloadStudentReport({
       "Marks shown are as recorded by the examination cell for the semesters published so far.",
       "This is a computer generated report from the institute ERP demo dataset.",
     ],
-    signatures: ["Class Teacher", "Programme Head", "Principal"],
+    signatures: ["Class Teacher", "Programme Head", "Director"],
   });
 }
 
@@ -989,7 +989,7 @@ export async function downloadBonafide({
   y = drawParagraphs(
     doc,
     [
-      `This is to certify that ${student.name}${guardian} bearing Roll No. ${student.roll}, is a bona fide student of ES Graphics Institute, Bhopal.`,
+      `This is to certify that ${student.name}${guardian} bearing Roll No. ${student.roll}, is a bona fide student of Grafix Institute, Guna.`,
       `The student is presently studying in Year ${student.year}, Section ${student.section} of the ${student.programme} programme (${INSTITUTE.affiliation.replace("Affiliated to ", "affiliated to ")}).`,
       `As per the records of the institute, the student is enrolled for the academic year ${INSTITUTE.academicYear}, and their conduct and character during the period of study have been found satisfactory.`,
       `This certificate is issued on ${longDate(today)} at the request of the student for the purpose of ${
@@ -1036,14 +1036,14 @@ export async function downloadBonafide({
   doc.line(signX - 22, signY, signX + 22, signY);
   doc.setFontSize(8);
   doc.setTextColor(...MUTED);
-  doc.text("Principal", signX, signY + 5, { align: "center" });
+  doc.text("Director", signX, signY + 5, { align: "center" });
   doc.setFontSize(6.8);
-  doc.text("ES Graphics Institute, Bhopal", signX, signY + 8.6, { align: "center" });
+  doc.text("Grafix Institute, Guna", signX, signY + 8.6, { align: "center" });
 
   doc.setFontSize(6.6);
   doc.setTextColor(...MUTED);
   doc.text(
-    "Computer-generated certificate · verify with the academic office at hello@esgraphics.in",
+    "Computer-generated certificate · verify with the office at info@grafixguna.in",
     pageWidth / 2,
     frameBottom + 7,
     { align: "center" },
@@ -1106,7 +1106,7 @@ export async function downloadHallTicket({
     ["Programme", student.programme, left, y + 23],
     ["Seat number", seatNo, right, y + 7],
     ["Year / Section", `Year ${student.year} · Section ${student.section}`, right, y + 15],
-    ["Examination centre", "ES Graphics Institute, Bhopal", right, y + 23],
+    ["Examination centre", "Grafix Institute, Guna", right, y + 23],
   ];
 
   fields.forEach(([label, value, x, ly]) => {
@@ -1291,7 +1291,7 @@ export async function downloadIdCard({ student }: { student: PdfIdentityStudent 
 
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(9.2);
-  doc.text("ES Graphics Institute", cardX + 16.4, frontY + 7.4);
+  doc.text("Grafix Institute", cardX + 16.4, frontY + 7.4);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(4.9);
   doc.text("DESIGN · ANIMATION · DIGITAL MEDIA", cardX + 16.4, frontY + 11.1);
@@ -1384,7 +1384,7 @@ export async function downloadIdCard({ student }: { student: PdfIdentityStudent 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(4.6);
   doc.setTextColor(...MUTED);
-  doc.text("hello@esgraphics.in · +91 755 4003 200", cardX + cardWidth - 5, frontY + cardHeight - 3.4, {
+  doc.text("info@grafixguna.in · +91 98272 58203", cardX + cardWidth - 5, frontY + cardHeight - 3.4, {
     align: "right",
   });
 
@@ -1400,7 +1400,7 @@ export async function downloadIdCard({ student }: { student: PdfIdentityStudent 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(7.4);
   doc.setTextColor(255, 255, 255);
-  doc.text("ES Graphics Institute", cardX + 5, backY + 6.4);
+  doc.text("Grafix Institute, Guna", cardX + 5, backY + 6.4);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(4.6);
   doc.text("Zone-II, Maharana Pratap Nagar, Bhopal, MP 462011", cardX + 5, backY + 9.4);
@@ -1433,7 +1433,7 @@ export async function downloadIdCard({ student }: { student: PdfIdentityStudent 
   doc.setFontSize(4.4);
   doc.setTextColor(...MUTED);
   doc.text(
-    "This card is the property of ES Graphics Institute. If found, please return it to the academic office.",
+    "This card is the property of Grafix Institute, Guna. If found, please return it to the institute office.",
     cardX + 5,
     backY + 48,
   );

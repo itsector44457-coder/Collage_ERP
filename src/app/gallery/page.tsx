@@ -5,9 +5,9 @@ import { PageHero, SectionHeading, SiteFooter, SiteHeader } from "@/components/s
 import { GALLERY } from "@/lib/gallery";
 
 export const metadata: Metadata = {
-  title: "Student gallery · ES Graphics Institute, Bhopal",
+  title: "Student gallery · Grafix Institute, Guna",
   description:
-    "Posters, packaging, editorial spreads, 3D characters, UI systems and film stills from the studios of ES Graphics Institute, Bhopal.",
+    "Posters, brand kits, magazine layouts, 3D characters and web interfaces built by students of Grafix Institute, Guna.",
 };
 
 export default function GalleryPage() {
@@ -17,7 +17,7 @@ export default function GalleryPage() {
 
       <PageHero
         eyebrow="Gallery"
-        title="Student work from the studios"
+        title="Student work from the labs"
         description="Every semester ends with a jury and the best outcomes go up in the corridor gallery. These pieces were shown at Canvas, the annual degree show."
       />
 
@@ -30,7 +30,7 @@ export default function GalleryPage() {
           <SectionHeading
             eyebrow="Canvas degree show"
             title="One exhibition, every May"
-            description="Final-year students exhibit print, motion and interactive work to recruiting studios, alumni and families. Visitors are welcome — the show runs for four days at the campus gallery."
+            description="Final-year students present their software and design projects to faculty, alumni and families. Visitors are welcome — the exhibition runs for three days on campus."
           />
           <div className="flex flex-wrap gap-2">
             <Link

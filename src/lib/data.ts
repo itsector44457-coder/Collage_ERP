@@ -18,19 +18,29 @@ import type {
 /* ------------------------------------------------------------------ */
 
 export const INSTITUTION = {
-  name: "ES Graphics Institute",
-  shortName: "ESG",
-  city: "Bhopal",
+  name: "Grafix Institute",
+  shortName: "Grafix",
+  city: "Guna",
   state: "Madhya Pradesh",
-  pincode: "462011",
-  address: "Zone-II, Maharana Pratap Nagar, Bhopal, Madhya Pradesh 462011",
-  affiliation: "Affiliated to Barkatullah University, Bhopal",
+  pincode: "473001",
+  address:
+    "Plot No. 350, Ward No. 21, Patrakar Colony, Bajrang Garh Bypass Road (AB Road), Khejra, Guna, Madhya Pradesh 473001",
+  affiliation:
+    "Affiliated to Makhanlal Chaturvedi National University of Journalism & Communication, Bhopal",
+  university: "Makhanlal Chaturvedi National University (MCU), Bhopal",
   academicYear: "2026–27",
   term: "Odd Semester",
-  phone: "+91 755 4003 200",
-  email: "hello@esgraphics.in",
-  principal: "Prof. Ananya Deshpande",
-  tagline: "Design · Animation · Digital Media",
+  phone: "+91 98272 58203",
+  altPhone: "+91 98272 76543",
+  whatsapp: "+91 98272 58203",
+  email: "info@grafixguna.in",
+  principal: "Office of the Director",
+  established: 2006,
+  aishe: "C-31304",
+  hours: "9:00 AM – 5:00 PM (Monday to Saturday)",
+  batches: "Morning batches from 7:30 AM",
+  rating: "4.6 / 5 on Google (103 reviews)",
+  tagline: "Computer Education · BCA · PGDCA · DCA",
 };
 
 export const ACADEMIC_YEAR = INSTITUTION.academicYear;
@@ -75,40 +85,44 @@ function between(min: number, max: number): number {
 
 export const DEPARTMENTS: Department[] = [
   {
-    id: "gd",
-    code: "GD",
-    name: "Graphic Design",
-    shortName: "Graphic Design",
+    id: "bca",
+    code: "BCA",
+    name: "Bachelor of Computer Applications",
+    shortName: "BCA",
+    established: 2006,
+    intake: 120,
+    hod: "Prof. Rajesh Tiwari",
+    years: 3,
+  },
+  {
+    id: "bsc",
+    code: "BSC",
+    name: "B.Sc. Computer Science",
+    shortName: "B.Sc. CS",
     established: 2008,
-    intake: 60,
-    hod: "Prof. Meera Kulkarni",
+    intake: 120,
+    hod: "Prof. Sunita Agrawal",
+    years: 3,
   },
   {
-    id: "av",
-    code: "AV",
-    name: "Animation & Visual Effects",
-    shortName: "Animation & VFX",
-    established: 2012,
+    id: "pgd",
+    code: "PGD",
+    name: "PGDCA — Post Graduate Diploma in Computer Applications",
+    shortName: "PGDCA",
+    established: 2007,
     intake: 60,
-    hod: "Prof. Arjun Deshmukh",
+    hod: "Prof. Deepak Jain",
+    years: 1,
   },
   {
-    id: "ux",
-    code: "UX",
-    name: "UI/UX & Interaction Design",
-    shortName: "UI/UX Design",
-    established: 2016,
+    id: "dca",
+    code: "DCA",
+    name: "DCA — Diploma in Computer Applications",
+    shortName: "DCA",
+    established: 2006,
     intake: 60,
-    hod: "Prof. Nidhi Rathore",
-  },
-  {
-    id: "mp",
-    code: "MP",
-    name: "Multimedia & Video Production",
-    shortName: "Multimedia",
-    established: 2010,
-    intake: 60,
-    hod: "Prof. Karan Bhatia",
+    hod: "Prof. Neha Saxena",
+    years: 1,
   },
 ];
 
@@ -126,22 +140,22 @@ const FACULTY_SEED: {
   designation: string;
   qualification: string;
 }[] = [
-  { deptId: "gd", name: "Prof. Meera Kulkarni", designation: "Professor & Head", qualification: "M.Des (Visual Communication)" },
-  { deptId: "gd", name: "Prof. Rohan Sethi", designation: "Associate Professor", qualification: "M.Des (Typography)" },
-  { deptId: "gd", name: "Ms. Rhea Kapoor", designation: "Assistant Professor", qualification: "M.A. (Graphic Design)" },
-  { deptId: "gd", name: "Mr. Aditya Nair", designation: "Assistant Professor", qualification: "M.Des (Branding)" },
-  { deptId: "av", name: "Prof. Arjun Deshmukh", designation: "Professor & Head", qualification: "M.Des (Animation)" },
-  { deptId: "av", name: "Prof. Sneha Iyer", designation: "Associate Professor", qualification: "M.F.A. (VFX)" },
-  { deptId: "av", name: "Mr. Kunal Bhatt", designation: "Assistant Professor", qualification: "M.Sc. (3D Animation)" },
-  { deptId: "av", name: "Ms. Ira Sinha", designation: "Assistant Professor", qualification: "M.Des (Motion Graphics)" },
-  { deptId: "ux", name: "Prof. Nidhi Rathore", designation: "Professor & Head", qualification: "M.Des (Interaction Design)" },
-  { deptId: "ux", name: "Prof. Sameer Joshi", designation: "Associate Professor", qualification: "M.Des (Human Factors)" },
-  { deptId: "ux", name: "Ms. Tanvi Shah", designation: "Assistant Professor", qualification: "M.Des (UX Research)" },
-  { deptId: "ux", name: "Mr. Dev Malhotra", designation: "Assistant Professor", qualification: "MCA (Frontend Engineering)" },
-  { deptId: "mp", name: "Prof. Karan Bhatia", designation: "Professor & Head", qualification: "M.F.A. (Film Production)" },
-  { deptId: "mp", name: "Prof. Pooja Menon", designation: "Associate Professor", qualification: "M.A. (Mass Communication)" },
-  { deptId: "mp", name: "Mr. Yash Chauhan", designation: "Assistant Professor", qualification: "M.Des (Sound Design)" },
-  { deptId: "mp", name: "Ms. Simran Kaur", designation: "Assistant Professor", qualification: "M.F.A. (Editing)" },
+  { deptId: "bca", name: "Prof. Rajesh Tiwari", designation: "Professor & Head", qualification: "MCA, Ph.D. (Computer Science)" },
+  { deptId: "bca", name: "Prof. Kavita Mishra", designation: "Associate Professor", qualification: "MCA (Software Engineering)" },
+  { deptId: "bca", name: "Mr. Amit Khare", designation: "Assistant Professor", qualification: "M.Tech (Computer Science)" },
+  { deptId: "bca", name: "Ms. Rhea Kapoor", designation: "Assistant Professor", qualification: "MCA (Web Technologies)" },
+  { deptId: "bsc", name: "Prof. Sunita Agrawal", designation: "Professor & Head", qualification: "M.Sc., Ph.D. (Computer Science)" },
+  { deptId: "bsc", name: "Prof. Manish Dubey", designation: "Associate Professor", qualification: "M.Sc. (Mathematics & Computing)" },
+  { deptId: "bsc", name: "Ms. Poonam Yadav", designation: "Assistant Professor", qualification: "M.Sc. (Computer Science)" },
+  { deptId: "bsc", name: "Mr. Saurabh Rathore", designation: "Assistant Professor", qualification: "MCA (Data Science)" },
+  { deptId: "pgd", name: "Prof. Deepak Jain", designation: "Professor & Head", qualification: "MCA (Database Systems)" },
+  { deptId: "pgd", name: "Ms. Ankita Sharma", designation: "Associate Professor", qualification: "MCA (Java & Web)" },
+  { deptId: "pgd", name: "Mr. Vivek Soni", designation: "Assistant Professor", qualification: "M.Tech (Software Systems)" },
+  { deptId: "pgd", name: "Ms. Preeti Gupta", designation: "Assistant Professor", qualification: "MCA (Project Management)" },
+  { deptId: "dca", name: "Prof. Neha Saxena", designation: "Professor & Head", qualification: "MCA (Computer Applications)" },
+  { deptId: "dca", name: "Mr. Rakesh Ahirwar", designation: "Associate Professor", qualification: "MCA (Tally & Accounting)" },
+  { deptId: "dca", name: "Ms. Jyoti Malviya", designation: "Assistant Professor", qualification: "B.Ed., MCA (Office Automation)" },
+  { deptId: "dca", name: "Mr. Anil Kushwaha", designation: "Assistant Professor", qualification: "MCA (Hardware & Networking)" },
 ];
 
 function slugEmail(name: string): string {
@@ -159,7 +173,7 @@ export const FACULTY: Faculty[] = FACULTY_SEED.map((f, index) => ({
   deptId: f.deptId,
   designation: f.designation,
   qualification: f.qualification,
-  email: `${slugEmail(f.name)}@esgraphics.in`,
+  email: `${slugEmail(f.name)}@grafixguna.in`,
   phone: `+91 9${between(100000000, 899999999)}`,
   experience: between(3, 18),
   status: index === 7 ? "On Leave" : "Active",
@@ -178,29 +192,21 @@ export function facultyForDept(deptId: string): Faculty[] {
 /* ------------------------------------------------------------------ */
 
 const SUBJECT_NAMES: Record<string, string[][]> = {
-  gd: [
-    ["Design Fundamentals", "Drawing & Visualisation", "Colour Theory", "Digital Imaging (Photoshop)", "Communication Skills"],
-    ["Typography", "Brand Identity Design", "Illustration Techniques", "Print Production", "History of Design"],
-    ["Packaging Design", "Advertising Design", "Editorial & Layout Design", "Motion Graphics Basics", "UI Design Foundations"],
-    ["Design Studio Project", "Portfolio Development", "Design Management", "Sustainable Design", "Industry Internship"],
+  bca: [
+    ["Computer Fundamentals", "Programming in C", "Digital Electronics", "Mathematics for Computing", "Communication Skills"],
+    ["Data Structures", "DBMS & SQL", "Object Oriented Programming (Java)", "Web Technologies (HTML/CSS/JS)", "Operating Systems"],
+    ["Software Engineering", "Python Programming", "Computer Networks", "Web Development (PHP/MySQL)", "Major Project & Seminar"],
   ],
-  av: [
-    ["Design Fundamentals", "Drawing & Visualisation", "Storyboarding", "Digital Imaging", "Communication Skills"],
-    ["2D Animation", "3D Modelling (Blender / Maya)", "Character Design", "Principles of Animation", "Cinematography Basics"],
-    ["3D Animation & Rigging", "VFX Compositing (After Effects / Nuke)", "Motion Graphics", "Sound Design", "Lighting & Rendering"],
-    ["VFX Studio Project", "Pre-Production & Story Development", "Portfolio Development", "Production Pipeline", "Industry Internship"],
+  bsc: [
+    ["Computer Fundamentals", "Programming in C", "Physics for Computing", "Mathematics I", "Communication Skills"],
+    ["Data Structures", "Database Systems", "OOP with C++", "Computer Organisation", "Web Designing"],
+    ["Operating Systems", "Python & Data Science Basics", "Computer Networks", "Cloud & Cyber Security", "Project Work"],
   ],
-  ux: [
-    ["Design Fundamentals", "Drawing & Visualisation", "Human Factors", "Digital Imaging", "Communication Skills"],
-    ["Interface Design", "UX Research Methods", "Information Architecture", "Wireframing & Prototyping", "Web Technologies"],
-    ["Interaction Design", "Design Systems", "Usability Testing", "Mobile App Design", "Data Visualisation"],
-    ["UX Studio Project", "Service Design", "Product Strategy", "Accessibility & Inclusive Design", "Portfolio & Internship"],
+  pgd: [
+    ["Advanced Java", "Database Management (Oracle)", "Web Application Development", "Software Project Management", "Practical Lab & Viva"],
   ],
-  mp: [
-    ["Design Fundamentals", "Photography Basics", "Video Production Basics", "Digital Imaging", "Communication Skills"],
-    ["Cinematography", "Video Editing (Premiere Pro)", "Sound Recording & Mixing", "Scriptwriting", "Media Ethics"],
-    ["Advanced Editing & Colour Grading", "Motion Graphics", "Documentary Production", "Studio Production", "Social Media Content"],
-    ["Production Studio Project", "Broadcast Design", "Portfolio Development", "Client Management", "Industry Internship"],
+  dca: [
+    ["Computer Fundamentals & Windows", "MS Office (Word / Excel / PowerPoint)", "Internet & E-mail", "Tally with GST", "Practical Lab"],
   ],
 };
 
@@ -243,7 +249,7 @@ const SECTIONS = ["A", "B"] as const;
 
 export const CLASSES: ClassInfo[] = [];
 for (const dept of DEPARTMENTS) {
-  for (let year = 1; year <= 4; year += 1) {
+  for (let year = 1; year <= dept.years; year += 1) {
     SECTIONS.forEach((section, sectionIndex) => {
       const deptFaculty = facultyForDept(dept.id);
       const teacher = deptFaculty[(year + sectionIndex) % deptFaculty.length];
@@ -254,9 +260,9 @@ for (const dept of DEPARTMENTS) {
         deptName: dept.name,
         year,
         section,
-        room: `${dept.code}-STU-${year}0${sectionIndex + 1}`,
+        room: `${dept.code}-LAB-${year}0${sectionIndex + 1}`,
         classTeacher: teacher.name,
-        strength: 12,
+        strength: 24,
       });
     });
   }
@@ -281,17 +287,17 @@ const FEMALE_NAMES = ["Ananya", "Priya", "Sneha", "Ishita", "Aditi", "Neha", "Po
 const SURNAMES = ["Sharma", "Verma", "Patel", "Gupta", "Singh", "Yadav", "Tiwari", "Joshi", "Mehta", "Nair", "Reddy", "Iyer", "Chauhan", "Rathore", "Mishra", "Pandey", "Kulkarni", "Deshmukh", "Das", "Bose"];
 const CATEGORIES: Student["category"][] = ["General", "OBC", "SC", "ST", "EWS"];
 const BLOOD = ["A+", "B+", "O+", "AB+", "A-", "B-", "O-"];
-const LOCALITIES = ["Arera Colony", "New Market", "Kolar Road", "MP Nagar", "Bairagarh", "Shahpura", "Indrapuri", "Ayodhya Bypass"];
+const LOCALITIES = ["A-B Road", "Patrakar Colony", "Khejra", "Bajrang Garh", "Jayanti Colony", "Sada Colony", "Roshanpura", "Guna Naka"];
 
 const CURRENT_YEAR = 2026;
 
 export const STUDENTS: Student[] = [];
 for (const dept of DEPARTMENTS) {
   let deptSequence = 0;
-  for (let year = 1; year <= 4; year += 1) {
+  for (let year = 1; year <= dept.years; year += 1) {
     for (const section of SECTIONS) {
       const classId = `${dept.id}-${year}-${section}`;
-      for (let i = 0; i < 12; i += 1) {
+      for (let i = 0; i < 24; i += 1) {
         deptSequence += 1;
         const isMale = rng() > 0.45;
         const first = isMale ? pick(MALE_NAMES) : pick(FEMALE_NAMES);
@@ -308,7 +314,7 @@ for (const dept of DEPARTMENTS) {
           year,
           section,
           classId,
-          email: `${first.toLowerCase()}.${last.toLowerCase()}${deptSequence}@student.esgraphics.in`,
+          email: `${first.toLowerCase()}.${last.toLowerCase()}${deptSequence}@student.grafixguna.in`,
           phone: `+91 8${between(100000000, 999999999)}`,
           guardian: `Mr. ${pick(MALE_NAMES)} ${last}`,
           guardianPhone: `+91 7${between(100000000, 999999999)}`,
@@ -316,7 +322,7 @@ for (const dept of DEPARTMENTS) {
           category: pick(CATEGORIES),
           dob: `${admissionYear - 18}-${String(between(1, 12)).padStart(2, "0")}-${String(between(1, 28)).padStart(2, "0")}`,
           bloodGroup: pick(BLOOD),
-          address: `${between(1, 240)}, ${pick(LOCALITIES)}, Bhopal, MP`,
+          address: `${between(1, 240)}, ${pick(LOCALITIES)}, Guna, MP`,
           admissionYear,
           status: rng() > 0.97 ? "Detained" : "Active",
         });
@@ -395,13 +401,12 @@ export function lowAttendanceStudents(limit = 10): { student: Student; percent: 
 /* ------------------------------------------------------------------ */
 
 export const FEE_STRUCTURE = [
-  { head: "Tuition Fee", amount: 36000 },
-  { head: "Studio & Material Fee", amount: 6000 },
-  { head: "Software & Lab Fee", amount: 5000 },
-  { head: "Examination Fee", amount: 3500 },
-  { head: "Library Fee", amount: 2000 },
-  { head: "Student Insurance", amount: 1000 },
-  { head: "Caution Deposit (refundable)", amount: 1500 },
+  { head: "Tuition Fee", amount: 12000 },
+  { head: "Computer Lab Fee", amount: 3000 },
+  { head: "Library & Internet Fee", amount: 1500 },
+  { head: "University / Examination Fee", amount: 2000 },
+  { head: "Student Activity Fee", amount: 800 },
+  { head: "Caution Deposit (refundable)", amount: 1000 },
 ];
 
 export const TOTAL_FEE = FEE_STRUCTURE.reduce((sum, item) => sum + item.amount, 0);
@@ -473,7 +478,7 @@ export const EXAMS: ExamSchedule[] = DEPARTMENTS.flatMap((dept, index) => [
     title: `Mid Semester Examination — ${INSTITUTION.term}`,
     deptId: dept.id,
     deptCode: dept.code,
-    year: 3,
+    year: dept.years,
     startDate: `2026-11-${pad(9 + index)}`,
     endDate: `2026-11-${pad(14 + index)}`,
     type: "Mid Semester",
@@ -484,21 +489,21 @@ export const EXAMS: ExamSchedule[] = DEPARTMENTS.flatMap((dept, index) => [
     title: `End Semester Examination — ${INSTITUTION.term}`,
     deptId: dept.id,
     deptCode: dept.code,
-    year: 3,
+    year: dept.years,
     startDate: `2026-12-${pad(10 + index)}`,
     endDate: `2026-12-${pad(20 + index)}`,
     type: "End Semester",
     status: "Ongoing",
   },
   {
-    id: `exam-${dept.id}-jury`,
-    title: "Portfolio Jury & Studio Viva",
+    id: `exam-${dept.id}-practical`,
+    title: "Practical Examination & Viva",
     deptId: dept.id,
     deptCode: dept.code,
-    year: 3,
+    year: dept.years,
     startDate: `2026-12-${pad(21 + index)}`,
     endDate: `2026-12-${pad(24 + index)}`,
-    type: "Portfolio Jury",
+    type: "Practical / Viva",
     status: "Scheduled",
   },
 ]);
@@ -510,8 +515,8 @@ export const EXAMS: ExamSchedule[] = DEPARTMENTS.flatMap((dept, index) => [
 export const NOTICES: Notice[] = [
   {
     id: "notice-01",
-    title: "Portfolio Review — End Semester Jury Schedule",
-    body: "The end semester portfolio review jury will be held from 21 December 2026. Students must submit a printed portfolio (A3, minimum 12 spreads) and upload a PDF to the studio drive before 18 December. External jury members from the industry will review each programme separately.",
+    title: "End Semester Practical Examination & Viva Schedule",
+    body: "The practical examination and viva for the odd semester will be held from 21 December 2026 in the computer labs. Students must carry their hall ticket, practical file and ID card. Lab batches of 20 students each are displayed on the notice board of the respective programme.",
     date: "2026-12-22",
     category: "Examination",
     audience: "Students",
@@ -519,41 +524,40 @@ export const NOTICES: Notice[] = [
   },
   {
     id: "notice-02",
-    title: "Last Date for Fee Payment — 31 December 2026",
-    body: "Students with outstanding fees are directed to deposit the balance through the online fee portal or at the accounts counter before 31 December 2026 to avoid a late fee of ₹500 per month. Examination forms will not be accepted after this date.",
-    date: "2026-12-18",
-    category: "Fee",
-    audience: "All",
-    pinned: true,
-  },
-  {
-    id: "notice-03",
-    title: "Internship Drive — Design Studios & Agencies",
-    body: "Third and final year students can apply for the winter internship drive with partner studios across Bengaluru, Mumbai and Delhi. Roles include graphic designer, motion designer, UI/UX intern and video editor. Register at the placement cell by 28 December 2026.",
-    date: "2026-12-16",
-    category: "Placement",
+    title: "MCU Examination Form — Last Date 10 January 2027",
+    body: "Students of BCA, B.Sc. (Computer Science), PGDCA and DCA must fill the Makhanlal Chaturvedi National University examination form online and submit the printed copy at the office with the university examination fee before 10 January 2027.",
+    date: "2026-12-20",
+    category: "Examination",
     audience: "Students",
   },
   {
+    id: "notice-03",
+    title: "New Batch — Tally with GST and Web Designing",
+    body: "Admissions are open for the new certificate batches in Tally with GST, Web Designing (HTML/CSS/JavaScript) and MS Office. Morning batches start at 7:30 AM and evening batches at 4:00 PM. Contact the office for the batch calendar.",
+    date: "2026-12-18",
+    category: "Admission",
+    audience: "All",
+  },
+  {
     id: "notice-04",
-    title: "Adobe Creative Cloud Licences Issued",
-    body: "Institute licences for Photoshop, Illustrator, InDesign, Premiere Pro and After Effects have been issued to all enrolled students. Sign in with your institute email on the studio machines. Sharing credentials with non-students is not permitted.",
-    date: "2026-12-14",
-    category: "General",
+    title: "Semester Fee — Pay Before 31 December 2026",
+    body: "The odd semester fee can be paid online through UPI, net banking or debit card, or at the accounts counter. A late fee of Rs. 200 applies after 31 December 2026. Fee receipts are available immediately on the student portal.",
+    date: "2026-12-15",
+    category: "Fee",
     audience: "Students",
   },
   {
     id: "notice-05",
-    title: "Annual Design Exhibition — Canvas 2027",
-    body: "Canvas 2027, the annual student design exhibition, will be held in the campus gallery from 10 to 12 January 2027. Each programme will curate its own wall. Students interested in the exhibition committee should meet the cultural coordinator.",
+    title: "Computer Lab Timings Extended for Project Work",
+    body: "From 15 December 2026 the computer labs will remain open until 6:30 PM on working days for final-year project work. Students must carry their ID card and use only their allotted lab machine.",
     date: "2026-12-12",
-    category: "Event",
-    audience: "All",
+    category: "General",
+    audience: "Students",
   },
   {
     id: "notice-06",
-    title: "Faculty Meeting — Jury & Result Preparation",
-    body: "All programme heads and studio faculty are requested to attend the jury and result preparation meeting in the Principal's office on 27 December 2026 at 3:00 PM with internal assessment sheets and attendance registers.",
+    title: "Faculty Meeting — Internal Marks Moderation",
+    body: "A meeting of all programme heads and subject faculty will be held in the conference room on 27 December 2026 at 11:00 AM to moderate internal assessment marks before the university examination.",
     date: "2026-12-10",
     category: "General",
     audience: "Faculty",
@@ -561,7 +565,7 @@ export const NOTICES: Notice[] = [
   {
     id: "notice-07",
     title: "Winter Break from 26 December 2026",
-    body: "The institute will remain closed for winter break from 26 December 2026 to 01 January 2027. Studio labs and the media lab will stay open for final year project work with prior approval from the programme head.",
+    body: "The institute will remain closed for winter break from 26 December 2026 to 01 January 2027. Computer labs will stay open on 27–30 December for students working on their major project, with prior approval from the programme head.",
     date: "2026-12-08",
     category: "General",
     audience: "All",
@@ -569,7 +573,7 @@ export const NOTICES: Notice[] = [
   {
     id: "notice-08",
     title: "Scholarship Applications — Post Matric (MP State)",
-    body: "Eligible SC/ST/OBC students must submit Post Matric Scholarship applications along with income and caste certificates to the scholarship section by 15 January 2027.",
+    body: "Eligible SC/ST/OBC students must submit the Post Matric Scholarship application with income and caste certificates at the office by 15 January 2027. The office will assist with the online portal submission free of charge.",
     date: "2026-12-05",
     category: "Fee",
     audience: "Students",
@@ -624,7 +628,7 @@ export function facultySchedule(facultyId: string): {
         if (row.isBreak) continue;
         const cell = row.cells[dayIndex];
         if (!cell) continue;
-        if (!taught.some((s) => s.name === cell.subject || `Studio: ${s.name}` === cell.subject)) continue;
+        if (!taught.some((s) => s.name === cell.subject || `Practical: ${s.name}` === cell.subject)) continue;
         rows.push({
           time: row.time,
           slot: row.label,

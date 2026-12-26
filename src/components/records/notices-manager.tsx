@@ -17,14 +17,14 @@ import {
   TextInput,
 } from "./form-kit";
 
-const CATEGORIES = ["General", "Examination", "Fee", "Event", "Placement"] as const;
+const CATEGORIES = ["General", "Examination", "Fee", "Event", "Admission"] as const;
 const AUDIENCES = ["All", "Students", "Faculty"] as const;
 
 const TONE = {
   Examination: "danger",
   Fee: "warning",
   Event: "success",
-  Placement: "info",
+  Admission: "info",
   General: "neutral",
 } as const;
 

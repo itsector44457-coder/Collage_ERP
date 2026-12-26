@@ -111,7 +111,7 @@ export function StaffClasses({
             ];
           })}
           empty="No section is allotted to you yet."
-          footer={<span>Subjects added by the Principal appear here automatically.</span>}
+          footer={<span>Subjects added by the office appear here automatically.</span>}
         />
       </SectionCard>
     </>

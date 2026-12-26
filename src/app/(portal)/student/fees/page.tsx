@@ -141,6 +141,11 @@ export default async function StudentFeesPage() {
                 <span className="text-navy">{inr(fee.total)}</span>
               </li>
             </ul>
+            <p className="mt-3 rounded border border-line bg-page px-3 py-2 text-[11px] leading-5 text-muted">
+              One all-inclusive semester fee — tuition, computer lab, library &amp; internet,
+              university examination, activity fee and the refundable caution deposit. No other
+              charges are collected during the semester.
+            </p>
           </SectionCard>
 
           <SectionCard title="Student particulars">

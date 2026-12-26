@@ -14,7 +14,7 @@ export const NAV: Record<Role, NavGroup[]> = {
   admin: [
     {
       heading: "Overview",
-      items: [{ label: "Principal's Dashboard", href: "/admin" }],
+      items: [{ label: "Director's Dashboard", href: "/admin" }],
     },
     {
       heading: "Academic Setup",
@@ -23,7 +23,7 @@ export const NAV: Record<Role, NavGroup[]> = {
         { label: "Students", href: "/admin/students" },
         { label: "Faculty & Staff", href: "/admin/staff" },
         { label: "Courses & Subjects", href: "/admin/courses" },
-        { label: "Studios & Labs", href: "/admin/classrooms" },
+        { label: "Labs & Classrooms", href: "/admin/classrooms" },
         { label: "Time Table", href: "/admin/timetable" },
       ],
     },

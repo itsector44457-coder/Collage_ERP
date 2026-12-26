@@ -9,43 +9,43 @@ import { CLASSES, DEPARTMENTS, FACULTY, INSTITUTION, NOTICES, STUDENTS, SUBJECTS
 import { number } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "ES Graphics Institute, Bhopal · Design, Animation & Digital Media",
+  title: "Grafix Institute, Guna · BCA, B.Sc. Computer Science, PGDCA & DCA",
   description:
-    "A design campus in Bhopal for graphic design, animation and VFX, UI/UX and multimedia production — with a role-based ERP for students, faculty and the principal.",
+    "A computer education campus in Guna since 2006 — BCA, B.Sc. Computer Science, PGDCA, DCA and short-term certificate courses, with a role-based ERP for students, faculty and the director.",
 };
 
 const PROGRAMME_COPY: Record<string, string> = {
-  gd: "Typography, branding, packaging and print production. Build visual systems that carry an idea across every medium.",
-  av: "Storyboarding, 3D, motion graphics and VFX. Create characters, idents and worlds for film, games and advertising.",
-  ux: "Research, wireframes, design systems and prototypes. Shape digital products that people actually enjoy using.",
-  mp: "Cameras, sound, editing and colour grading. Tell stories for screen, social media and broadcast.",
+  bca: "Programming, databases, web development and software engineering — the full application-development stack across six semesters.",
+  bsc: "Computer science with mathematics and electronics: data structures, operating systems, networks, Python and cloud basics.",
+  pgd: "A one-year postgraduate diploma for graduates — advanced Java, Oracle, web applications and a guided software project.",
+  dca: "A one-year diploma after 10+2 covering computer fundamentals, MS Office, internet, Tally with GST and practical lab work.",
 };
 
 const PROGRAMME_GRAD: Record<string, string> = {
-  gd: "from-violet-600 to-fuchsia-500",
-  av: "from-fuchsia-600 to-rose-500",
-  ux: "from-sky-600 to-cyan-500",
-  mp: "from-amber-500 to-orange-500",
+  bca: "from-violet-600 to-fuchsia-500",
+  bsc: "from-fuchsia-600 to-rose-500",
+  pgd: "from-sky-600 to-cyan-500",
+  dca: "from-amber-500 to-orange-500",
 };
 
-const PROGRAMME_SEATS: Record<string, number> = { gd: 120, av: 60, ux: 60, mp: 60 };
+const PROGRAMME_SEATS: Record<string, number> = { bca: 120, bsc: 120, pgd: 60, dca: 60 };
 
 const WHY_US = [
-  "Studio-based semesters built around live briefs, not only theory lectures",
-  "Weekly critique with practising designers, animators and art directors",
-  "Adobe Creative Cloud, Blender and Figma licences for every student",
-  "Portfolio review, internship placement and an annual degree show",
+  "Practical-first teaching — every theory paper is paired with a supervised computer lab",
+  "Morning batches from 7:30 AM and evening batches for working students",
+  "Language lab, internet-enabled labs and licensed software for every student",
+  "University exam preparation, internal assessment and result support in one place",
 ];
 
 const FACILITIES = [
-  { icon: "studio", title: "Design studios", detail: "Drafting tables, pin-up walls and daylight bays for each section." },
-  { icon: "lab", title: "Creative labs", detail: "Mac and Windows workstations with Adobe CC, Figma, Blender and Maya." },
-  { icon: "vfx", title: "Animation & VFX", detail: "Render farm, motion capture space and compositing bays." },
-  { icon: "sound", title: "Sound studio", detail: "Treated recording booth with mixing desk and foley kit." },
-  { icon: "edit", title: "Edit suites", detail: "Colour-graded rooms with green screen and broadcast monitoring." },
-  { icon: "gallery", title: "Exhibition gallery", detail: "Permanent student gallery plus the annual Canvas show." },
-  { icon: "library", title: "Design library", detail: "6,000+ titles on typography, film, theory and visual culture." },
-  { icon: "mic", title: "Auditorium", detail: "220-seat screening room for lectures, juries and festivals." },
+  { icon: "studio", title: "Computer labs", detail: "Air-conditioned labs with 40 machines each and one student per system." },
+  { icon: "lab", title: "Programming lab", detail: "C, C++, Java and Python toolchains installed on every workstation." },
+  { icon: "vfx", title: "Tally & accounting lab", detail: "Tally Prime with GST, MS Office and typing practice for commerce batches." },
+  { icon: "sound", title: "Internet & Wi-Fi", detail: "Campus-wide broadband with a separate student network in the labs." },
+  { icon: "edit", title: "Project lab", detail: "Final-year and PGDCA project work, guided by a faculty mentor." },
+  { icon: "gallery", title: "Library", detail: "Computer science, mathematics and competitive-exam titles with a reading room." },
+  { icon: "library", title: "Smart classroom", detail: "Projector rooms used for theory lectures and university exam revision." },
+  { icon: "mic", title: "Parking & access", detail: "Free two-wheeler and car parking on site, wheelchair-accessible entrance." },
 ];
 
 const GALLERY_PREVIEW = [
@@ -53,31 +53,31 @@ const GALLERY_PREVIEW = [
     src: "/images/gallery-editorial.webp",
     width: 1200,
     height: 800,
-    title: "Quarterly magazine spread",
-    meta: "Editorial · Year 2",
+    title: "Magazine layout project",
+    meta: "Web & print project · BCA Year 2",
     alt: "Editorial magazine spread with a duotone photograph",
   },
   {
     src: "/images/gallery-character.webp",
     width: 1024,
     height: 1024,
-    title: "Roku, the studio mascot",
-    meta: "3D character · Year 3",
+    title: "Roku, the campus mascot",
+    meta: "3D modelling project · BCA Year 3",
     alt: "3D render of a violet and cream robot mascot",
   },
   {
     src: "/images/gallery-packaging.webp",
     width: 1024,
     height: 1024,
-    title: "Bean & Bloom packaging",
-    meta: "Packaging · Year 3",
+    title: "Bean & Bloom brand kit",
+    meta: "Brand identity project · BCA Year 3",
     alt: "Product photograph of minimal chocolate packaging",
   },
 ];
 
 const WALKTHROUGH = [
   {
-    role: "Principal",
+    role: "Director",
     title: "Institute-wide dashboard",
     detail:
       "Fee demand vs collection, attendance trends, low-attendance cases and every programme in one view — with marksheets, receipts and the full Excel export.",
@@ -192,7 +192,7 @@ export default function HomePage() {
       <section className="relative isolate flex min-h-[86vh] flex-col justify-end overflow-hidden bg-[#120a24] text-white">
         <Image
           src="/images/campus-building.webp"
-          alt="ES Graphics Institute campus in Bhopal — terracotta and glass facade with a landscaped entrance plaza"
+          alt="Grafix Institute campus in Guna — building with glass frontage, lawn and entrance steps"
           fill
           priority
           sizes="100vw"
@@ -210,16 +210,16 @@ export default function HomePage() {
           </p>
 
           <h1 className="mx-auto mt-6 max-w-5xl text-[1.7rem] font-extrabold uppercase leading-[1.2] tracking-tight text-white sm:text-4xl lg:text-[3rem] lg:leading-[1.12]">
-            Studio-based design campus
+            Computer education campus
             <span className="mx-1.5 text-amber-300/90 sm:mx-3">||</span>
-            Barkatullah University affiliated
+            MCU Bhopal affiliated
             <span className="mx-1.5 text-amber-300/90 sm:mx-3">||</span>
-            Bhopal
+            Guna
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-[13.5px] leading-7 text-white/80 sm:text-[15px]">
-            Graphic design, animation &amp; VFX, UI/UX and multimedia production — taught in working
-            studios with live briefs, weekly critiques and an end-semester jury.
+            BCA, B.Sc. Computer Science, PGDCA and DCA — taught in computer labs with daily
+            practical sessions, weekly assignments and university examinations.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -238,7 +238,7 @@ export default function HomePage() {
           </div>
 
           <p className="mt-7 text-[10px] uppercase tracking-[0.18em] text-white/50 sm:text-[10.5px]">
-            {INSTITUTION.name} · Maharana Pratap Nagar, Bhopal · Est. 2009 · {INSTITUTION.academicYear}
+            {INSTITUTION.name} · Patrakar Colony, AB Road, Guna · Since 2006 · {INSTITUTION.academicYear}
           </p>
         </div>
       </section>
@@ -265,14 +265,14 @@ export default function HomePage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
             eyebrow="Programmes"
-            title="Four studios, one design campus"
-            description="Four years across eight semesters, starting with a common foundation in drawing, colour, typography and design history."
+            title="Four programmes, one computer campus"
+            description="BCA and B.Sc. run three years (six semesters); PGDCA and DCA run one year. Every programme starts with computer fundamentals and ends with a university examination and a project."
           />
           <Link
             href="/admissions"
             className="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-navy shadow-sm transition hover:border-navy/30"
           >
-            Admissions 2027 →
+            Admissions 2026–27 →
           </Link>
         </div>
 
@@ -302,8 +302,8 @@ export default function HomePage() {
                   {PROGRAMME_COPY[dept.id] ?? ""}
                 </p>
                 <p className="mt-4 text-[11px] text-muted">
-                  4 years · {number(PROGRAMME_SEATS[dept.id] ?? dept.intake)} seats · {deptSubjects}{" "}
-                  subjects
+                  {dept.years} {dept.years === 1 ? "year" : "years"} ·{" "}
+                  {number(PROGRAMME_SEATS[dept.id] ?? dept.intake)} seats · {deptSubjects} subjects
                 </p>
                 <p className="mt-3 truncate border-t border-line pt-3 text-[11px] text-muted">
                   Head · <span className="font-medium text-ink">{dept.hod}</span>
@@ -320,8 +320,8 @@ export default function HomePage() {
           <div>
             <SectionHeading
               eyebrow="About the institute"
-              title="Design education built around the studio"
-              description={`Established in 2009, ${INSTITUTION.name} runs every semester like a working design office — a studio brief, a critique cycle and a jury at the end.`}
+              title="Computer education built around the lab"
+              description={`Established in 2006, ${INSTITUTION.name} runs every semester like a working software lab — a practical brief, weekly assignments and a university examination at the end.`}
             />
             <ul className="mt-6 space-y-3">
               {WHY_US.map((point) => (
@@ -355,7 +355,7 @@ export default function HomePage() {
             <div className="overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-xl shadow-navy/10 ring-1 ring-line">
               <Image
                 src="/images/hero-studio.webp"
-                alt="Students working at drafting tables in the design studio"
+                alt="Students working at computers in the institute lab"
                 width={1200}
                 height={800}
                 sizes="(min-width: 1024px) 45vw, 100vw"
@@ -372,7 +372,7 @@ export default function HomePage() {
               <div className="rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
                 <p className="font-serif text-2xl leading-none text-navy">8</p>
                 <p className="mt-1 text-[10.5px] uppercase tracking-[0.12em] text-muted">
-                  Studios & labs
+                  Labs & classrooms
                 </p>
               </div>
             </div>
@@ -380,12 +380,43 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* key facts */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <SectionHeading
+          eyebrow="Institute at a glance"
+          title="Verified details you can quote"
+          description="Recognised computer education centre in Guna, affiliated to MCU Bhopal and listed on AISHE."
+        />
+        <dl className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: "Affiliation", value: "MCU, Bhopal", note: "Makhanlal Chaturvedi National University" },
+            { label: "AISHE code", value: INSTITUTION.aishe, note: "Ministry of Education registry" },
+            { label: "Established", value: "2006", note: "Computer education in Guna" },
+            { label: "Google rating", value: "4.6 / 5", note: "103 student reviews" },
+            { label: "Office hours", value: "9 AM – 5 PM", note: "Monday to Saturday" },
+            { label: "Morning batch", value: "7:30 AM", note: "For students and working professionals" },
+            { label: "Admissions", value: "2026–27", note: "Merit based, seats open" },
+            { label: "Certificate courses", value: "Tally · Web · MS Office", note: "Short-term, 3 to 6 months" },
+            { label: "Semester fee", value: "₹20,300", note: "All-inclusive — tuition, lab, library, exam fee, caution deposit" },
+            { label: "Contact", value: "+91 98272 58203", note: "Call or WhatsApp, 9 AM – 5 PM (Mon–Sat)" },
+          ].map((fact) => (
+            <div key={fact.label} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+                {fact.label}
+              </dt>
+              <dd className="mt-1 font-serif text-lg leading-tight text-navy">{fact.value}</dd>
+              <p className="mt-1 text-[11px] leading-5 text-muted">{fact.note}</p>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       {/* facilities */}
       <section id="facilities" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
         <SectionHeading
           eyebrow="Campus & facilities"
-          title="Rooms timetabled for making"
-          description="Every section gets an allotted studio and protected lab time in the weekly time table."
+          title="Labs timetabled for practice"
+          description="Every section gets an allotted computer lab and protected practical time in the weekly time table."
         />
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {FACILITIES.map((facility) => (
@@ -409,7 +440,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionHeading
               eyebrow="Student work"
-              title="Straight from the studios"
+              title="Straight from the labs"
               description="Selected outcomes from the third and fourth year briefs, shown at Canvas — the annual degree show."
             />
             <Link
@@ -470,25 +501,27 @@ export default function HomePage() {
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-amber-200">
                 <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
-                Placements & internships
+                After the course
               </p>
               <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">
-                Studio practice that leads to work
+                What we help you do next
               </h2>
               <p className="mt-3 max-w-xl text-sm leading-7 text-white/70">
-                Final-year students take a six-week industry internship and present their portfolio to
-                visiting studios at Canvas. Placement support continues for a year after graduation.
+                Final-year and PGDCA students complete a guided project, and every student gets help
+                with résumé writing, interview practice and the university exam form. Top performers
+                are offered teaching-assistant roles in our own labs, and we guide students who want
+                to continue to MCA, M.Sc. or government computer exams.
               </p>
               <p className="mt-4 text-[12px] text-white/50">
-                Roles offered: graphic designer · motion designer · UI designer · video editor · art
-                director · packaging designer
+                Support offered: project mentoring · résumé & interview practice · teaching-assistant
+                roles · MCA / M.Sc. guidance · government exam preparation
               </p>
             </div>
             <dl className="grid grid-cols-3 gap-3">
               {[
-                { label: "Placement rate", value: "94%" },
-                { label: "Studio partners", value: "40+" },
-                { label: "Average package", value: "₹4.2 L" },
+                { label: "Years of teaching", value: "19+" },
+                { label: "Lab machines", value: "120+" },
+                { label: "Certificate tracks", value: "4" },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -510,7 +543,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
           <SectionHeading
             eyebrow="For the review meeting"
-            title="Presenting to the Principal — 3-minute walkthrough"
+            title="Presenting to the Director — 3-minute walkthrough"
             description="Sign in with the demo accounts (password demo123) and follow this order. Every screen is live and editable."
           />
           <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -538,7 +571,7 @@ export default function HomePage() {
                   Demo sign-in · password demo123
                 </p>
                 <p className="mt-1 font-serif text-lg leading-snug">
-                  Open the portal as the principal, a faculty member or a student.
+                  Open the portal as the director, a faculty member or a student.
                 </p>
               </div>
               <Link
@@ -655,7 +688,7 @@ export default function HomePage() {
                 <br />
                 {INSTITUTION.email}
               </p>
-              <p className="mt-2 text-[12px] text-muted">Principal · {INSTITUTION.principal}</p>
+              <p className="mt-2 text-[12px] text-muted">Office hours · {INSTITUTION.hours}</p>
             </div>
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-dark to-navy-light p-5 text-white shadow-lg">
               <div
@@ -666,8 +699,8 @@ export default function HomePage() {
                 How to reach
               </h3>
               <p className="relative mt-2 text-[13px] leading-6 text-white/80">
-                Zone-II, Maharana Pratap Nagar — 10 minutes from Habibganj railway station and 25
-                minutes from Bhopal airport.
+                Patrakar Colony, AB Road — opposite the Maruti showroom on the Bajrang Garh bypass.
+                Open 9:00 AM to 5:00 PM, Monday to Saturday; morning batches start at 7:30 AM.
               </p>
               <Link
                 href="/login"

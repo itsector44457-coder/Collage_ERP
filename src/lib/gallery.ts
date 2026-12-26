@@ -15,8 +15,8 @@ export const GALLERY: GalleryItem[] = [
   {
     id: "geometric-poster",
     title: "Geometric poster series",
-    programme: "Graphic Design",
-    year: 3,
+    programme: "BCA",
+    year: 2,
     medium: "Poster",
     image: "/images/work-1.webp",
     width: 832,
@@ -27,8 +27,8 @@ export const GALLERY: GalleryItem[] = [
   {
     id: "form-bau",
     title: "FORM / BAU exhibition identity",
-    programme: "Graphic Design",
-    year: 4,
+    programme: "BCA",
+    year: 3,
     medium: "Poster",
     image: "/images/gallery-poster.webp",
     width: 832,
@@ -39,8 +39,8 @@ export const GALLERY: GalleryItem[] = [
   {
     id: "chocolate-packaging",
     title: "Bean & Bloom chocolate packaging",
-    programme: "Graphic Design",
-    year: 3,
+    programme: "DCA",
+    year: 1,
     medium: "Packaging",
     image: "/images/gallery-packaging.webp",
     width: 1024,
@@ -51,7 +51,7 @@ export const GALLERY: GalleryItem[] = [
   {
     id: "magazine-spread",
     title: "Quarterly magazine spread",
-    programme: "Graphic Design",
+    programme: "BCA",
     year: 2,
     medium: "Editorial",
     image: "/images/gallery-editorial.webp",
@@ -62,21 +62,21 @@ export const GALLERY: GalleryItem[] = [
   },
   {
     id: "studio-mascot",
-    title: "Roku, the studio mascot",
-    programme: "Animation & VFX",
+    title: "Roku, the campus mascot",
+    programme: "BCA",
     year: 3,
     medium: "3D",
     image: "/images/gallery-character.webp",
     width: 1024,
     height: 1024,
     blurb:
-      "Character design and look-dev for a friendly robot mascot, modelled and lit in Blender for the animation jury.",
+      "Character design and look-dev for a friendly robot mascot, modelled and lit in Blender for the 3D graphics practical.",
   },
   {
     id: "music-ident",
     title: "Motion ident for a music app",
-    programme: "Animation & VFX",
-    year: 4,
+    programme: "BCA",
+    year: 3,
     medium: "Motion",
     image: "/images/work-2.webp",
     width: 1000,
@@ -87,7 +87,7 @@ export const GALLERY: GalleryItem[] = [
   {
     id: "fintech-ui",
     title: "Fintech app design system",
-    programme: "UI/UX Design",
+    programme: "B.Sc. Computer Science",
     year: 3,
     medium: "UI/UX",
     image: "/images/gallery-ui.webp",
@@ -99,8 +99,8 @@ export const GALLERY: GalleryItem[] = [
   {
     id: "booking-app",
     title: "Booking app interface",
-    programme: "UI/UX Design",
-    year: 3,
+    programme: "PGDCA",
+    year: 1,
     medium: "UI/UX",
     image: "/images/work-3.webp",
     width: 1000,
@@ -111,14 +111,14 @@ export const GALLERY: GalleryItem[] = [
   {
     id: "monsoon-nights",
     title: "Monsoon Nights — short film still",
-    programme: "Multimedia Production",
-    year: 4,
+    programme: "BCA",
+    year: 3,
     medium: "Film",
     image: "/images/gallery-film.webp",
     width: 1200,
     height: 514,
     blurb:
-      "Graded still from a diploma short film shot on location in old Bhopal — available light, practicals and rain rigs.",
+      "Graded still from a short film shot on location in Guna — available light, practicals and a rain rig.",
   },
 ];
 

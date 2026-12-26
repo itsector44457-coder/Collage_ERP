@@ -14,10 +14,10 @@ interface Room {
 }
 
 const LAB_TYPES: Record<string, string[]> = {
-  gd: ["Design Studio", "Print & Production Lab"],
+  bca: ["Computer Lab", "Programming Lab"],
   av: ["Animation Lab", "VFX Suite"],
   ux: ["UX Lab", "Usability Lab"],
-  mp: ["Edit Suite", "Sound Studio"],
+  pgd: ["Project Lab", "Database Lab"],
 };
 
 const ROOMS: Room[] = [
@@ -30,12 +30,12 @@ const ROOMS: Room[] = [
     status: "Allotted" as const,
   })),
   ...DEPARTMENTS.flatMap((dept) =>
-    (LAB_TYPES[dept.id] ?? ["Studio", "Lab"]).map((type, index) => ({
+    (LAB_TYPES[dept.id] ?? ["Computer Lab", "Practical Lab"]).map((type, index) => ({
       room: `${dept.code}-LAB-${index + 1}`,
       type,
       deptId: dept.id,
-      capacity: type === "Design Studio" ? 40 : 32,
-      allotted: `${dept.code} studio batches`,
+      capacity: 40,
+      allotted: `${dept.code} practical batches`,
       status: dept.id === "av" && index === 1 ? ("Under maintenance" as const) : ("Allotted" as const),
     })),
   ),
@@ -70,15 +70,15 @@ export default async function AdminClassroomsPage({
   return (
     <>
       <PageHeader
-        title="Studios & Infrastructure"
-        subtitle="Design studios, animation and media labs, gallery and auditorium mapped to programmes and capacity."
-        breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Studios" }]}
+        title="Labs & Classrooms"
+        subtitle="Computer labs, programming labs and classrooms mapped to programmes and capacity, with machine counts and batch size."
+        breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Labs" }]}
       />
 
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total rooms" value={number(ROOMS.length)} hint="Across all buildings" />
-        <StatCard label="Design studios" value={number(lectureHalls)} accent="saffron" hint="40 seats each" />
-        <StatCard label="Labs & suites" value={number(labs)} accent="green" hint="Programme studios and labs" />
+        <StatCard label="Classrooms" value={number(lectureHalls)} accent="saffron" hint="40 seats each" />
+        <StatCard label="Computer labs" value={number(labs)} accent="green" hint="Programme labs with 30–40 machines" />
         <StatCard label="Total seating" value={number(totalSeats)} hint="Sum of all room capacities" />
       </div>
 
@@ -109,7 +109,7 @@ export default async function AdminClassroomsPage({
 
       <SectionCard
         title={`Room inventory (${filtered.length})`}
-        description="Studio numbers follow the '<programme>-STU-<year><section>' convention used in the time table."
+        description="Lab numbers follow the '<programme>-LAB-<year><section>' convention used in the time table."
         bodyClassName="px-0 py-0"
       >
         <DataTable

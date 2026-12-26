@@ -93,7 +93,7 @@ export function FacultyScheduleBoard({
       <SectionCard title="Note" description="Duty and substitutions">
         <p className="text-sm leading-6 text-muted">
           The schedule above is generated from the published class time tables, including subjects
-          added by the Principal. If a period is missed, the substitute faculty member records
+          added by the office. If a period is missed, the substitute faculty member records
           attendance against the same class so that the student register stays complete.
         </p>
       </SectionCard>

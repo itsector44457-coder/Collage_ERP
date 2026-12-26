@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ES Graphics Institute · College ERP",
+  title: "Grafix Institute, Guna · College ERP",
   description:
-    "ES Graphics Institute — design, animation and digital media campus. Student, faculty and Principal portal with admissions, attendance, fees, examinations and notices.",
+    "Grafix Institute, Guna — computer education since 2006 (BCA, B.Sc. Computer Science, PGDCA, DCA). Student, faculty and director portal with admissions, attendance, fees, examinations and notices.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

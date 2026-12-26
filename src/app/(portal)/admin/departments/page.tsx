@@ -7,7 +7,7 @@ import {
   SectionCard,
   StatCard,
 } from "@/components/ui";
-import { CLASSES, classAttendance, departmentSummary, DEPARTMENTS } from "@/lib/data";
+import { CLASSES, classAttendance, departmentSummary, DEPARTMENTS, SUBJECTS } from "@/lib/data";
 import { number } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/query";
 
@@ -29,15 +29,15 @@ export default async function AdminDepartmentsPage({
     <>
       <PageHeader
         title="Programmes & Sections"
-        subtitle="Each programme runs four academic years with two sections per year. Studio allotment and class teachers are managed by the programme head."
+        subtitle="BCA and B.Sc. run three academic years, PGDCA and DCA run one year — two sections per year. Lab allotment and class teachers are managed by the programme head."
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Programmes" }]}
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Programmes" value={number(DEPARTMENTS.length)} hint="Design programmes" />
         <StatCard label="Sanctioned intake" value={number(totalIntake)} hint="Seats approved by the academic council" accent="saffron" />
-        <StatCard label="Sections running" value={number(totalSections)} hint="4 years × 2 sections per programme" accent="green" />
-        <StatCard label="Subjects offered" value={number(DEPARTMENTS.length * 20)} hint="Across all four years" />
+        <StatCard label="Sections running" value={number(totalSections)} hint="Each programme × its years × 2 sections" accent="green" />
+        <StatCard label="Subjects offered" value={number(SUBJECTS.length)} hint="Across all programmes and years" />
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -65,7 +65,7 @@ export default async function AdminDepartmentsPage({
               </div>
               <div>
                 <dt className="text-[11px] tracking-wide text-muted uppercase">Sections</dt>
-                <dd className="font-semibold text-ink">8</dd>
+                <dd className="font-semibold text-ink">{department.years * 2}</dd>
               </div>
               <div className="col-span-2">
                 <dt className="text-[11px] tracking-wide text-muted uppercase">Attendance</dt>
@@ -76,7 +76,8 @@ export default async function AdminDepartmentsPage({
             </dl>
             <div className="border-t border-line px-4 py-2.5">
               <p className="text-xs text-muted">
-                HOD: <span className="text-ink">{department.hod}</span>
+                HOD: <span className="text-ink">{department.hod}</span> ·{" "}
+                {department.years} {department.years === 1 ? "year" : "years"}
               </p>
               <p className="mt-0.5 text-xs text-muted">
                 Outstanding fees:{" "}
@@ -107,7 +108,7 @@ export default async function AdminDepartmentsPage({
 
         <SectionCard
           title={`Sections (${classes.length})`}
-          description="Class teacher, allotted studio and live attendance for every section."
+          description="Class teacher, allotted lab and live attendance for every section."
           bodyClassName="px-0 py-0"
         >
           <DataTable
@@ -117,7 +118,7 @@ export default async function AdminDepartmentsPage({
               { label: "Year" },
               { label: "Section", align: "center" },
               { label: "Class Teacher" },
-              { label: "Studio" },
+              { label: "Lab" },
               { label: "Strength", align: "right" },
               { label: "Attendance" },
             ]}

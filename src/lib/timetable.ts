@@ -5,7 +5,7 @@ import type { Subject, TimetableCell, TimetableRow } from "./types";
  *
  * Kept free of any seed-data import so it can run in the browser: the portal
  * regenerates the grid from the *merged* subject list (seeded curriculum plus
- * anything the Principal added on Courses & Subjects), which keeps the on-screen
+ * anything the office added on Courses & Subjects), which keeps the on-screen
  * grid and the printed / PDF copy identical.
  */
 
@@ -80,7 +80,7 @@ export function buildTimetable(cls: TimetableClassRef, subjects: Subject[]): Tim
   }
 
   const grid: (TimetableCell | null)[][] = DAYS.map(() => new Array(6).fill(null));
-  const room = `${cls.deptCode}-STU-${cls.year}0${cls.section === "A" ? "1" : "2"}`;
+  const room = `${cls.deptCode}-LAB-${cls.year}0${cls.section === "A" ? "1" : "2"}`;
   let cursor = 0;
 
   for (let day = 0; day < DAYS.length; day += 1) {
@@ -101,14 +101,14 @@ export function buildTimetable(cls: TimetableClassRef, subjects: Subject[]): Tim
   const labDay = 1 + Math.floor(local() * 4);
   const labSubject = order[2 % order.length];
   grid[labDay][4] = {
-    subject: `Studio: ${labSubject.name}`,
+    subject: `Practical: ${labSubject.name}`,
     code: labSubject.code,
     faculty: labSubject.facultyName,
     room: `${cls.deptCode}-LAB-1`,
     kind: "Lab",
   };
   grid[labDay][5] = {
-    subject: `Studio: ${labSubject.name}`,
+    subject: `Practical: ${labSubject.name}`,
     code: labSubject.code,
     faculty: labSubject.facultyName,
     room: `${cls.deptCode}-LAB-1`,
@@ -138,7 +138,7 @@ export function buildFacultySchedule(
   subjects: Subject[],
 ): { day: string; rows: FacultyScheduleSlot[] }[] {
   const taught = subjects.filter((subject) => subject.facultyId === facultyId);
-  const taughtNames = new Set(taught.flatMap((subject) => [subject.name, `Studio: ${subject.name}`]));
+  const taughtNames = new Set(taught.flatMap((subject) => [subject.name, `Practical: ${subject.name}`]));
   const mine = classes.filter((cls) =>
     taught.some((subject) => subject.deptId === cls.deptId && subject.year === cls.year),
   );

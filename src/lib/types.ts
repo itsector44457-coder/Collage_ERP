@@ -9,6 +9,8 @@ export interface Department {
   established: number;
   intake: number;
   hod: string;
+  /** Years of study — BCA/B.Sc. are 3-year programmes, DCA/PGDCA are 1-year. */
+  years: number;
 }
 
 export interface Faculty {
@@ -97,7 +99,7 @@ export interface Notice {
   title: string;
   body: string;
   date: string;
-  category: "Examination" | "Fee" | "Event" | "Placement" | "General";
+  category: "Examination" | "Fee" | "Event" | "Admission" | "General";
   audience: "All" | "Students" | "Faculty";
   pinned?: boolean;
 }
@@ -110,7 +112,7 @@ export interface ExamSchedule {
   year: number;
   startDate: string;
   endDate: string;
-  type: "Mid Semester" | "End Semester" | "Portfolio Jury";
+  type: "Mid Semester" | "End Semester" | "Practical / Viva";
   status: "Scheduled" | "Ongoing" | "Completed";
 }
 
