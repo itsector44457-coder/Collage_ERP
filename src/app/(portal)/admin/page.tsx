@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MasterDataButton } from "@/components/master-export";
 import { LocalEditsBanner } from "@/components/records/local-edits";
 import { NoticeFeed } from "@/components/records/notices-manager";
 import {
@@ -43,12 +44,15 @@ export default function AdminDashboard() {
         subtitle={`${INSTITUTION.name} · Academic Year ${ACADEMIC_YEAR} · ${INSTITUTION.term}`}
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Dashboard" }]}
         actions={
-          <Link
-            href="/admin/fees"
-            className="rounded border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-navy hover:bg-page"
-          >
-            Fee report
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/admin/fees"
+              className="rounded border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-navy hover:bg-page"
+            >
+              Fee report
+            </Link>
+            <MasterDataButton />
+          </div>
         }
       />
 
