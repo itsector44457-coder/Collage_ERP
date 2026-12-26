@@ -30,83 +30,213 @@ export function Seal({ className }: { className?: string }) {
   );
 }
 
-export function SiteHeader({ active }: { active?: string }) {
-  return (
-    <>
-      <div className="brand-strip h-1 w-full" aria-hidden />
+const UTILITY_LINKS = [
+  { href: "/admissions", label: "Admissions" },
+  { href: "/#programmes", label: "Programmes" },
+  { href: "/faculty", label: "Faculty" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/#notices", label: "Notice board" },
+  { href: "/login", label: "Student login" },
+];
 
-      <div className="bg-navy-dark text-white/70">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-2 text-[11px] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="truncate">
-            {INSTITUTION.address} · <span className="text-white/50">{INSTITUTION.affiliation}</span>
-          </p>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span>{INSTITUTION.phone}</span>
-            <span className="hidden text-white/30 sm:inline">|</span>
-            <span>{INSTITUTION.email}</span>
-            <Link href="/login" className="font-semibold text-amber-300 hover:text-amber-200">
-              ERP portal →
+const SOCIALS = [
+  {
+    label: "Instagram",
+    path: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M17.5 6.5h.01",
+  },
+  {
+    label: "Facebook",
+    path: "M17 2h-3a5 5 0 0 0-5 5v3H6v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z",
+  },
+  {
+    label: "YouTube",
+    path: "M22 8.5a3 3 0 0 0-2.2-2.2C18 6 12 6 12 6s-6 0-7.8.3A3 3 0 0 0 2 8.5 31 31 0 0 0 2 14a31 31 0 0 0 .2 3.5A3 3 0 0 0 4.2 19.7C6 20 12 20 12 20s6 0 7.8-.3a3 3 0 0 0 2.2-2.2A31 31 0 0 0 22 14a31 31 0 0 0-.2-5.5Z M10 15V9l5 3-5 3Z",
+  },
+  {
+    label: "X",
+    path: "M4 3l7.2 9.3L4.4 21h2.4l5.5-6.9 5.2 6.9H20l-7.4-9.7L19.6 3h-2.4l-5 6.3L7.4 3Z",
+  },
+];
+
+/**
+ * Public site header. Two tiers like a typical Indian institute website: a slim
+ * utility strip with quick links and contact details, then the identity bar.
+ * `overlay` floats the bar over a full-bleed photo hero (homepage only).
+ */
+export function SiteHeader({ active, overlay = false }: { active?: string; overlay?: boolean }) {
+  const utility = (
+    <div className={cn("border-b border-white/10", overlay ? "bg-[#150a2b]/80 backdrop-blur-md" : "bg-navy-dark")}>
+      <div className="mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 py-2.5 text-[11.5px] text-white/65 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
+        <nav aria-label="Quick links" className="flex items-center gap-4 whitespace-nowrap font-medium text-white/80">
+          {UTILITY_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="transition hover:text-amber-300">
+              {link.label}
             </Link>
-          </p>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-4 whitespace-nowrap">
+          <a
+            href={`mailto:${INSTITUTION.email}`}
+            className="flex items-center gap-1.5 transition hover:text-amber-300"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+              <path d="m3.5 6.5 8.5 6 8.5-6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            <span className="hidden sm:inline">{INSTITUTION.email}</span>
+          </a>
+          <a
+            href={`tel:${INSTITUTION.phone.replace(/\s/g, "")}`}
+            className="flex items-center gap-1.5 transition hover:text-amber-300"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <path
+                d="M6.5 3h3l1.5 4.5-2.2 1.6a12 12 0 0 0 6.1 6.1l1.6-2.2L21 14.5v3a3 3 0 0 1-3.3 3A16.5 16.5 0 0 1 3 6.3 3 3 0 0 1 6.5 3Z"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {INSTITUTION.phone}
+          </a>
+          <div className="hidden items-center gap-1.5 lg:flex" aria-hidden>
+            {SOCIALS.map((social) => (
+              <span
+                key={social.label}
+                title={social.label}
+                className="flex h-6 w-6 items-center justify-center rounded-[5px] bg-amber-400 text-[#150a2b]"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={social.path} />
+                </svg>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
+    </div>
+  );
 
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex min-w-0 items-center gap-3">
-            <Seal className="h-12 w-12" />
-            <span className="min-w-0">
-              <span className="block truncate font-serif text-lg font-semibold leading-tight text-navy sm:text-xl">
-                {INSTITUTION.name}
-              </span>
-              <span className="block truncate text-[10.5px] uppercase tracking-[0.16em] text-muted sm:text-[11px]">
-                {INSTITUTION.tagline}
-              </span>
+  const identity = (
+    <div className={cn(overlay ? "bg-transparent" : "border-b border-line/70 bg-white/90 backdrop-blur-xl")}>
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
+        <Link href="/" className="flex min-w-0 items-center gap-3">
+          <Seal
+            className={cn(
+              "h-12 w-12 sm:h-14 sm:w-14",
+              overlay && "border-white/70 bg-white/10 text-white backdrop-blur",
+            )}
+          />
+          <span className="min-w-0">
+            <span
+              className={cn(
+                "block truncate font-serif text-lg font-semibold leading-tight sm:text-[22px]",
+                overlay ? "text-white" : "text-navy",
+              )}
+            >
+              {INSTITUTION.name}
             </span>
-          </Link>
+            <span
+              className={cn(
+                "block truncate text-[10px] uppercase tracking-[0.18em] sm:text-[11px]",
+                overlay ? "text-white/65" : "text-muted",
+              )}
+            >
+              {INSTITUTION.tagline}
+            </span>
+          </span>
+        </Link>
 
-          <nav className="ml-auto hidden items-center gap-1 text-[13px] font-medium text-ink/70 lg:flex">
-            {SITE_NAV.map((link) => (
+        <nav
+          className={cn(
+            "ml-auto hidden items-center gap-5 text-[12px] font-semibold uppercase tracking-[0.1em] lg:flex",
+            overlay ? "text-white/85" : "text-ink/70",
+          )}
+        >
+          {SITE_NAV.map((link) => {
+            const isActive = active === link.label;
+            return (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "rounded-full px-3 py-1.5 transition hover:bg-page hover:text-navy",
-                  active === link.label && "bg-navy/5 text-navy",
+                  "relative py-1.5 transition",
+                  overlay ? "hover:text-amber-300" : "hover:text-navy",
+                  isActive && (overlay ? "text-amber-300" : "text-navy"),
                 )}
               >
                 {link.label}
+                {isActive && (
+                  <span
+                    className={cn(
+                      "absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full",
+                      overlay ? "bg-amber-300" : "bg-navy",
+                    )}
+                  />
+                )}
               </Link>
-            ))}
-          </nav>
+            );
+          })}
+        </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-2">
-            <Link
-              href="/login"
-              className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-navy-dark hover:shadow sm:text-sm"
+        <div className="ml-auto flex items-center gap-2 lg:ml-6">
+          <Link
+            href="/login"
+            className={cn(
+              "rounded-full px-4 py-2.5 text-xs font-semibold transition sm:text-[13px]",
+              overlay
+                ? "border border-white/50 bg-white/10 text-white backdrop-blur hover:bg-white hover:text-navy"
+                : "bg-navy text-white shadow-sm hover:bg-navy-dark",
+            )}
+          >
+            <span className="hidden sm:inline">Portal login</span>
+            <span className="sm:hidden">Login</span>
+          </Link>
+
+          <details className="relative lg:hidden">
+            <summary
+              aria-label="Open menu"
+              className={cn(
+                "flex h-11 w-11 cursor-pointer list-none flex-col items-center justify-center gap-[5px] rounded-full border transition [&::-webkit-details-marker]:hidden",
+                overlay
+                  ? "border-white/50 bg-white/10 text-white backdrop-blur hover:bg-white/20"
+                  : "border-line bg-white text-navy hover:border-navy/30",
+              )}
             >
-              <span className="hidden sm:inline">Portal login</span>
-              <span className="sm:hidden">Login</span>
-            </Link>
-            <details className="relative lg:hidden">
-              <summary className="cursor-pointer list-none rounded-full border border-line px-3 py-2 text-xs font-semibold text-navy [&::-webkit-details-marker]:hidden">
-                Menu
-              </summary>
-              <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-xl">
-                {SITE_NAV.map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className="block rounded-xl px-3 py-2 text-sm text-ink hover:bg-page"
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </div>
-            </details>
-          </div>
+              <span className="block h-0.5 w-5 rounded-full bg-current" />
+              <span className="block h-0.5 w-5 rounded-full bg-current" />
+              <span className="block h-0.5 w-5 rounded-full bg-current" />
+            </summary>
+            <div className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-line bg-white p-2 shadow-2xl">
+              {[...SITE_NAV, { href: "/#notices", label: "Notice board" }, { href: "/login", label: "Student login" }].map((link) => (
+                <Link
+                  key={`${link.href}-${link.label}`}
+                  href={link.href}
+                  className="block rounded-xl px-3 py-2 text-sm text-ink hover:bg-page"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </details>
         </div>
-      </header>
+      </div>
+    </div>
+  );
+
+  if (overlay) {
+    return (
+      <div className="absolute inset-x-0 top-0 z-40">
+        {utility}
+        {identity}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className="brand-strip h-1 w-full" aria-hidden />
+      {utility}
+      <header className="sticky top-0 z-40">{identity}</header>
     </>
   );
 }
