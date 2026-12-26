@@ -18,7 +18,7 @@ export function LocalEditsBanner() {
           </Badge>
         </p>
         <p className="mt-0.5 text-xs text-muted">
-          Students, faculty and notices can be added, edited or deleted. Changes are saved in this
+          Students, faculty, notices and subjects can be added, edited or deleted. Changes are saved in this
           browser, so the demo can be prepared without touching the sample data. The sample figures
           below stay unchanged — open the lists to see your own records.
         </p>
@@ -41,6 +41,12 @@ export function LocalEditsBanner() {
           className="rounded border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-navy hover:bg-page"
         >
           Notices
+        </Link>
+        <Link
+          href="/admin/courses"
+          className="rounded border border-line bg-surface px-2.5 py-1.5 text-xs font-semibold text-navy hover:bg-page"
+        >
+          Subjects
         </Link>
         {summary.total > 0 ? (
           <button

@@ -67,7 +67,7 @@ Public pages beyond the homepage:
 | **Faculty & Staff** | Search/filter, **add**, **edit**, **delete** (16 sample records) |
 | **Notices** | **Publish**, **edit**, **delete** and pin circulars |
 | Programmes & Sections | 4 programmes × 4 years × 2 sections, class teacher, studio and attendance |
-| Courses & Subjects | 80 subjects with credits and faculty allotment |
+| Courses & Subjects | 80 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
 | Studios & Labs | Design studios, animation/VFX labs, sound studio, edit suite, gallery, auditorium |
 | Time Table | Period-wise weekly grid for any programme + year + section, printable and downloadable as PDF |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
@@ -142,7 +142,7 @@ The workbook is generated in the browser by `src/lib/xlsx.ts` (a small OOXML wri
 
 ## How add / edit works (on purpose, simple)
 
-1. Open **Students**, **Faculty & Staff** or **Notices** from the sidebar.
+1. Open **Students**, **Faculty & Staff**, **Notices** or **Courses & Subjects** from the sidebar.
 2. Use **+ Add**, **Edit** or **Delete** — a small form opens in a dialog.
 3. The change appears in the table immediately and is stored in this browser
    (`localStorage`, key `esg.records.v2`).
@@ -154,6 +154,12 @@ button that suggests the next free roll for that programme and admission year �
 guardian details, gender, category, date of birth, blood group, address, admission year and status.
 Changing programme/year/section re-allots the class (`GD · Year 2 · Section B`), which drives
 attendance, time table and fee rows in the exports.
+
+Subjects follow the same pattern: **+ Add subject** opens a dialog with code (auto-suggested, e.g.
+`GD-105` for the next free slot of that programme/year), name, programme, year, credits and
+faculty allotment; duplicate codes are rejected and any subject can be edited or deleted. New
+subjects carry a **New** badge and are listed in the subject register with the live
+listed/credits/programme counters.
 
 Admission enquiries from the public form are saved under `esg.enquiries.v1` and show up in
 **Administration → Admission enquiries**.
@@ -192,7 +198,7 @@ src/
 │   └── admission-form.tsx      # public enquiry form
 └── lib/
     ├── data.ts                 # deterministic demo dataset + aggregates
-    ├── records.ts              # localStorage overlay for added/edited/deleted records
+    ├── records.ts              # localStorage overlay for added/edited/deleted students, faculty, notices, subjects
     ├── auth.ts                 # demo accounts, session cookie, role guards
     ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables, certificate, ID card
     ├── gallery.ts              # student-work gallery catalogue

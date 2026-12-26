@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { Faculty, Notice, Student } from "./types";
+import type { Faculty, Notice, Student, Subject } from "./types";
 
 /**
  * Demo-friendly local record store.
@@ -22,6 +22,7 @@ export interface RecordsState {
   students: Collection<Student>;
   faculty: Collection<Faculty>;
   notices: Collection<Notice>;
+  subjects: Collection<Subject>;
 }
 
 const STORAGE_KEY = "esg.records.v2";
@@ -30,6 +31,7 @@ const EMPTY: RecordsState = {
   students: { added: [], edited: {}, deleted: [] },
   faculty: { added: [], edited: {}, deleted: [] },
   notices: { added: [], edited: {}, deleted: [] },
+  subjects: { added: [], edited: {}, deleted: [] },
 };
 
 const listeners = new Set<() => void>();
@@ -50,6 +52,7 @@ function normalise(raw: unknown): RecordsState {
     students: collection<Student>(input.students),
     faculty: collection<Faculty>(input.faculty),
     notices: collection<Notice>(input.notices),
+    subjects: collection<Subject>(input.subjects),
   };
 }
 
@@ -196,6 +199,25 @@ export function deleteNotice(id: string): void {
   commit({ ...getRecordsSnapshot(), notices: remove(getRecordsSnapshot().notices, id) });
 }
 
+/* -------------------------------- Subjects ------------------------------- */
+
+export function addSubject(record: Subject): void {
+  const state = getRecordsSnapshot();
+  commit({
+    ...state,
+    subjects: { ...state.subjects, added: [...state.subjects.added, record] },
+  });
+}
+
+export function updateSubject(record: Subject): void {
+  const state = getRecordsSnapshot();
+  commit({ ...state, subjects: upsert(state.subjects, record) });
+}
+
+export function deleteSubject(id: string): void {
+  commit({ ...getRecordsSnapshot(), subjects: remove(getRecordsSnapshot().subjects, id) });
+}
+
 /* --------------------------------- Misc ---------------------------------- */
 
 /** Number of local changes per collection — used by the dashboard banner. */
@@ -208,19 +230,27 @@ export function localChangeSummary(state: RecordsState) {
   const students = summary(state.students);
   const faculty = summary(state.faculty);
   const notices = summary(state.notices);
+  const subjects = summary(state.subjects);
   return {
     students,
     faculty,
     notices,
+    subjects,
     total:
       students.added + students.edited + students.deleted +
       faculty.added + faculty.edited + faculty.deleted +
-      notices.added + notices.edited + notices.deleted,
+      notices.added + notices.edited + notices.deleted +
+      subjects.added + subjects.edited + subjects.deleted,
   };
 }
 
 export function resetLocalRecords(): void {
-  current = { students: emptyCollection(), faculty: emptyCollection(), notices: emptyCollection() };
+  current = {
+    students: emptyCollection(),
+    faculty: emptyCollection(),
+    notices: emptyCollection(),
+    subjects: emptyCollection(),
+  };
   persist(EMPTY);
   commit(normalise(EMPTY));
 }
