@@ -88,6 +88,35 @@ on card stock and trimmed.
 > PDFs use the built-in Helvetica font, which has no ₹ glyph, so amounts inside the documents
 > read `Rs. 55,000`. The portal screens still show ₹.
 
+## Master data export (Excel)
+
+Principal dashboard → **Export master data (Excel)** downloads a single workbook,
+`esg-master-data-YYYY-MM-DD.xlsx`, containing every record in the demo — including the
+students, faculty and notices added or edited in the browser.
+
+| Sheet | Rows | Contents |
+| ----- | ---- | -------- |
+| Overview | 30 | Institute details, academic year, export timestamp, record counts, sheet index |
+| Programmes | 4 | Code, HOD, intake, students, faculty, sections, attendance %, fee demand/collected/due |
+| Students | 384 | Roll, name, programme, class, email, phone, guardian, gender, category, DOB, blood group, address, status, attendance %, fee status and dues |
+| Faculty | 16 | Designation, programme, qualification, contact, experience, subjects taught, weekly periods |
+| Subjects | 80 | Code, subject, programme, year, credits, allotted faculty |
+| Sections | 32 | Studio, class teacher, strength, attendance %, fee demand and collection |
+| Time Table | 1,152 | Long format: programme · year · section · day · period · subject · faculty · studio · type |
+| Attendance | 384 | Periods held/attended, percentage and standing (regular / shortage) |
+| Fees | 384 | Total, paid, due, status and due date per student |
+| Fee Receipts | 327 | Every transaction: receipt number, date, student, amount, mode |
+| Fee Structure | 8 | Seven fee heads plus the semester total |
+| Exams | 12 | Mid semester, end semester and portfolio jury schedules |
+| Notices | 8 | Title, category, audience, date, pinned flag and full text |
+
+Every sheet has a frozen header row, filter arrows, sized columns and Indian rupee /
+percentage number formats. Sheet counts above are for the untouched demo dataset — the
+numbers follow your local edits automatically.
+
+The workbook is generated in the browser by `src/lib/xlsx.ts` (a small OOXML writer using
+`fflate` for zipping, so no heavyweight spreadsheet dependency) from `src/lib/excel.ts`.
+
 ## How add / edit works (on purpose, simple)
 
 1. Open **Students**, **Faculty & Staff** or **Notices** from the sidebar.
@@ -121,12 +150,15 @@ src/
 │   ├── attendance-marker.tsx   # faculty attendance entry
 │   ├── marks-entry.tsx         # faculty marks entry
 │   ├── fee-payment.tsx         # student payment simulation
-│   └── download-buttons.tsx    # PDF buttons (marksheet, receipt, time table)
+│   ├── download-buttons.tsx    # PDF buttons (marksheet, receipt, time table)
+│   └── master-export.tsx       # "Export master data (Excel)" button
 └── lib/
     ├── data.ts                 # deterministic demo dataset + aggregates
     ├── records.ts              # localStorage overlay for added/edited/deleted records
     ├── auth.ts                 # demo accounts, session cookie, role guards
     ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables, certificate, ID card
+    ├── excel.ts                # master workbook: one sheet per data set
+    ├── xlsx.ts                 # tiny OOXML writer (styled headers, filters, formats)
     ├── demo-store.ts           # attendance + marks persistence
     ├── format.ts               # INR, date and attendance helpers
     └── query.ts                # filtering and pagination helpers
