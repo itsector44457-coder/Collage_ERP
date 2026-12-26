@@ -34,6 +34,7 @@ export const NAV: Record<Role, NavGroup[]> = {
         { label: "Fees & Accounts", href: "/admin/fees" },
         { label: "Examinations", href: "/admin/exams" },
         { label: "Notices", href: "/admin/notices" },
+        { label: "Admission Enquiries", href: "/admin/enquiries" },
       ],
     },
   ],

@@ -13,6 +13,7 @@ import {
   PRIMARY_BUTTON,
   SECONDARY_BUTTON,
   SelectInput,
+  TextArea,
   TextInput,
 } from "./form-kit";
 
@@ -38,6 +39,11 @@ const SECTIONS = [
   { value: "B", label: "Section B" },
 ];
 const CATEGORIES = ["General", "OBC", "SC", "ST", "EWS"];
+const GENDERS = [
+  { value: "Male", label: "Male" },
+  { value: "Female", label: "Female" },
+];
+const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 const PAGE_SIZE = 10;
 
 interface FormState {
@@ -51,11 +57,16 @@ interface FormState {
   phone: string;
   guardian: string;
   guardianPhone: string;
+  gender: string;
   category: string;
+  dob: string;
+  bloodGroup: string;
+  address: string;
+  admissionYear: string;
   status: string;
 }
 
-function blankForm(deptId: string): FormState {
+function blankForm(deptId: string, admissionYear = 2026): FormState {
   return {
     name: "",
     roll: "",
@@ -66,7 +77,12 @@ function blankForm(deptId: string): FormState {
     phone: "",
     guardian: "",
     guardianPhone: "",
+    gender: "Male",
     category: "General",
+    dob: "",
+    bloodGroup: "O+",
+    address: "",
+    admissionYear: String(admissionYear),
     status: "Active",
   };
 }
@@ -94,6 +110,7 @@ export function StudentsManager({
   const [section, setSection] = useState("");
   const [page, setPage] = useState(1);
   const [form, setForm] = useState<FormState | null>(null);
+  const [error, setError] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -114,11 +131,31 @@ export function StudentsManager({
   const currentPage = Math.min(page, totalPages);
   const rows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
+  /** Next free roll number for a programme + admission year, e.g. 26GD013. */
+  function suggestRoll(deptId: string, admissionYear: number): string {
+    const department = departments.find((item) => item.id === deptId) ?? departments[0];
+    const prefix = `${String(admissionYear).slice(-2)}${department?.code ?? "GD"}`;
+    const serials = students
+      .map((student) => student.roll)
+      .filter((roll) => roll.startsWith(prefix))
+      .map((roll) => Number(roll.slice(prefix.length)))
+      .filter((value) => Number.isFinite(value));
+    const next = (serials.length > 0 ? Math.max(...serials) : 0) + 1;
+    return `${prefix}${String(next).padStart(3, "0")}`;
+  }
+
   function openAdd() {
-    setForm(blankForm(dept));
+    const department = dept || departments[0]?.id || "gd";
+    const admissionYear = 2026;
+    setError("");
+    setForm({
+      ...blankForm(department, admissionYear),
+      roll: suggestRoll(department, admissionYear),
+    });
   }
 
   function openEdit(student: StudentRow) {
+    setError("");
     setForm({
       id: student.id,
       name: student.name,
@@ -130,7 +167,12 @@ export function StudentsManager({
       phone: student.phone,
       guardian: student.guardian,
       guardianPhone: student.guardianPhone,
+      gender: student.gender,
       category: student.category,
+      dob: student.dob,
+      bloodGroup: student.bloodGroup,
+      address: student.address,
+      admissionYear: String(student.admissionYear),
       status: student.status,
     });
   }
@@ -141,6 +183,15 @@ export function StudentsManager({
     const department = departments.find((item) => item.id === form.deptId) ?? departments[0];
     const yearNumber = Number(form.year);
     const sectionValue = form.section as "A" | "B";
+    const trimmedRoll = form.roll.trim().toUpperCase();
+    const duplicate = students.some(
+      (student) => student.roll.toUpperCase() === trimmedRoll && student.id !== form.id,
+    );
+    if (duplicate) {
+      setError(`Roll number ${trimmedRoll} already exists. Use Auto to pick the next free number.`);
+      return;
+    }
+
     const existing = students.find((student) => student.id === form.id);
     const baseStudent: Student =
       existing ??
@@ -158,19 +209,19 @@ export function StudentsManager({
         phone: form.phone,
         guardian: form.guardian,
         guardianPhone: form.guardianPhone,
-        gender: "Male",
-        category: "General",
-        dob: "",
-        bloodGroup: "O+",
-        address: "",
-        admissionYear: 2026 - yearNumber + 1,
-        status: "Active",
+        gender: form.gender as Student["gender"],
+        category: form.category as Student["category"],
+        dob: form.dob,
+        bloodGroup: form.bloodGroup,
+        address: form.address,
+        admissionYear: Number(form.admissionYear) || 2026 - yearNumber + 1,
+        status: form.status as Student["status"],
       } satisfies Student);
 
     const record: Student = {
       ...baseStudent,
       name: form.name.trim(),
-      roll: form.roll.trim().toUpperCase(),
+      roll: trimmedRoll,
       deptId: department.id,
       deptCode: department.code,
       deptName: department.name,
@@ -181,6 +232,11 @@ export function StudentsManager({
       phone: form.phone.trim(),
       guardian: form.guardian.trim(),
       guardianPhone: form.guardianPhone.trim(),
+      gender: form.gender as Student["gender"],
+      dob: form.dob,
+      bloodGroup: form.bloodGroup,
+      address: form.address.trim(),
+      admissionYear: Number(form.admissionYear) || 2026 - yearNumber + 1,
       category: form.category as Student["category"],
       status: form.status as Student["status"],
     };
@@ -397,6 +453,12 @@ export function StudentsManager({
           }
         >
           <form id="student-form" onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+            {error ? (
+              <p className="rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 sm:col-span-2">
+                {error}
+              </p>
+            ) : null}
+
             <Field label="Full name *">
               <TextInput
                 required
@@ -406,13 +468,27 @@ export function StudentsManager({
               />
             </Field>
 
-            <Field label="Roll number *">
-              <TextInput
-                required
-                value={form.roll}
-                onChange={(event) => setForm({ ...form, roll: event.target.value })}
-                placeholder="e.g. 24GD013"
-              />
+            <Field label="Roll number *" hint="Unique across the register">
+              <div className="flex gap-2">
+                <TextInput
+                  required
+                  value={form.roll}
+                  onChange={(event) => setForm({ ...form, roll: event.target.value })}
+                  placeholder="e.g. 26GD013"
+                />
+                <button
+                  type="button"
+                  className={cn(LINK_BUTTON, "h-9 shrink-0")}
+                  onClick={() =>
+                    setForm({
+                      ...form,
+                      roll: suggestRoll(form.deptId, Number(form.admissionYear) || 2026),
+                    })
+                  }
+                >
+                  Auto
+                </button>
+              </div>
             </Field>
 
             <Field label="Programme *">
@@ -454,6 +530,15 @@ export function StudentsManager({
                 </SelectInput>
               </Field>
             </div>
+
+            <p className="-mt-1 text-[11px] text-muted sm:col-span-2">
+              Class allotment:{" "}
+              <strong className="text-ink">
+                {departments.find((item) => item.id === form.deptId)?.code ?? form.deptId} · Year{" "}
+                {form.year} · Section {form.section}
+              </strong>{" "}
+              — drives attendance, time table and fee records.
+            </p>
 
             <Field label="Email">
               <TextInput
@@ -497,6 +582,61 @@ export function StudentsManager({
                   </option>
                 ))}
               </SelectInput>
+            </Field>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Gender">
+                <SelectInput
+                  value={form.gender}
+                  onChange={(event) => setForm({ ...form, gender: event.target.value })}
+                >
+                  {GENDERS.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </SelectInput>
+              </Field>
+              <Field label="Blood group">
+                <SelectInput
+                  value={form.bloodGroup}
+                  onChange={(event) => setForm({ ...form, bloodGroup: event.target.value })}
+                >
+                  {BLOOD_GROUPS.map((group) => (
+                    <option key={group} value={group}>
+                      {group}
+                    </option>
+                  ))}
+                </SelectInput>
+              </Field>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Date of birth">
+                <TextInput
+                  type="date"
+                  value={form.dob}
+                  onChange={(event) => setForm({ ...form, dob: event.target.value })}
+                />
+              </Field>
+              <Field label="Admission year">
+                <TextInput
+                  type="number"
+                  min={2015}
+                  max={2030}
+                  value={form.admissionYear}
+                  onChange={(event) => setForm({ ...form, admissionYear: event.target.value })}
+                />
+              </Field>
+            </div>
+
+            <Field label="Address" className="sm:col-span-2">
+              <TextArea
+                value={form.address}
+                onChange={(event) => setForm({ ...form, address: event.target.value })}
+                placeholder="House, locality, city, pin code"
+                className="min-h-16"
+              />
             </Field>
 
             <Field label="Status">
