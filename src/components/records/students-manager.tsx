@@ -649,6 +649,7 @@ export function StudentsManager({
               >
                 <option value="Active">Active</option>
                 <option value="Detained">Detained</option>
+                <option value="Passed out">Passed out</option>
               </SelectInput>
             </Field>
           </form>

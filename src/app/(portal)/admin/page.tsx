@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MasterDataButton } from "@/components/master-export";
 import { LocalEditsBanner } from "@/components/records/local-edits";
+import { SessionBanner } from "@/components/session-banner";
 import { DonutChart, HBars, TrendChart } from "@/components/charts";
 import { NoticeFeed } from "@/components/records/notices-manager";
 import {
@@ -57,12 +58,13 @@ export default function AdminDashboard() {
       />
 
       <LocalEditsBanner />
+      <SessionBanner />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Total Students"
           value={number(stats.totalStudents)}
-          hint={`${number(stats.activeStudents)} active across 4 years`}
+          hint={`${number(stats.activeStudents)} active across all programmes`}
           accent="navy"
           footer={<Progress value={97} />}
         />

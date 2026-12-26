@@ -70,7 +70,7 @@ export interface Student {
   bloodGroup: string;
   address: string;
   admissionYear: number;
-  status: "Active" | "Detained";
+  status: "Active" | "Detained" | "Passed out";
 }
 
 export interface FeeTxn {

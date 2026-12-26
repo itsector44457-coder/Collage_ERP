@@ -157,6 +157,15 @@ export function updateStudent(record: Student): void {
   commit({ ...state, students: upsert(state.students, record) });
 }
 
+/** Bulk update used by year-end promotion — one commit for the whole batch. */
+export function updateStudents(records: Student[]): void {
+  if (records.length === 0) return;
+  const state = getRecordsSnapshot();
+  let collection = state.students;
+  for (const record of records) collection = upsert(collection, record);
+  commit({ ...state, students: collection });
+}
+
 export function deleteStudent(id: string): void {
   commit({ ...getRecordsSnapshot(), students: remove(getRecordsSnapshot().students, id) });
 }
