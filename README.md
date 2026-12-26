@@ -63,7 +63,7 @@ Public pages beyond the homepage:
 | Page | What you can do |
 | ---- | --------------- |
 | Dashboard | Enrolment, faculty, fee collection, attendance KPIs, weekly trend, programme-wise table, low-attendance cases, notices |
-| **Students** | Search/filter, **add**, **edit**, **delete**, **view** (384 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status. **View** opens the student’s full report: profile, guardian, attendance with subject-wise register, semester grade sheets, fee account with receipts, class time table and student circulars — all printable and with the PDF buttons in one place |
+| **Students** | Search/filter, **add**, **edit**, **delete**, **view** (384 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status. **View** opens the student’s full report: initials avatar, profile, guardian, attendance with subject-wise register, semester grade sheets, fee account with receipts, class time table and student circulars — printable, and with **Download full report (PDF)** plus the ID card, bonafide, marksheet, fee statement and hall ticket buttons in one place |
 | **Faculty & Staff** | Search/filter, **add**, **edit**, **delete** (16 sample records) |
 | **Notices** | **Publish**, **edit**, **delete** and pin circulars |
 | Programmes & Sections | 4 programmes × 4 years × 2 sections, class teacher, studio and attendance |
@@ -71,7 +71,7 @@ Public pages beyond the homepage:
 | Studios & Labs | Design studios, animation/VFX labs, sound studio, edit suite, gallery, auditorium |
 | Time Table | Period-wise weekly grid for any programme + year + section — generated in the browser from the live subject list, so it is always in sync with the PDF and the printed page |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
-| Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF |
+| Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF, plus a printable **Fee defaulters & reminder list** (highest dues first, with guardian contacts) |
 | Examinations | Mid/end semester + **portfolio jury** schedules, hall-ticket eligibility |
 
 ### Faculty portal (`/staff`)
@@ -97,6 +97,7 @@ institute letterhead, academic year, page numbers and signature blocks.
 | Principal → Fees | Fee statement for any student in the ledger | *Download fee statement* (per row) |
 | Time Table (admin + student) | Class time table in landscape, breaks shaded, Saturday shown as a short day — rendered from the same rows as the on-screen grid | *Download time table PDF* |
 | Faculty → Time Table | Personal schedule grouped by working day | *Download schedule PDF* |
+| Student report | Consolidated progress report: profile, attendance register, every published grade sheet, fee account | *Download full report (PDF)* |
 | Student → Profile | Bonafide certificate — A4, framed, watermark, round seal, Principal signature, purpose line | *Bonafide certificate* |
 | Student → Profile | Identity card — front (photo box, roll number, blood group) and back (address, contacts, signatures) with cut guides | *Download ID card* |
 | Student → Results | Examination hall ticket — seat number, paper-wise date/time/room schedule, eligibility line, instructions, invigilator signatures | *Hall ticket* |

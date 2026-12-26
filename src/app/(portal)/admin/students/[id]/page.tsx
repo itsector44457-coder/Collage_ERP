@@ -6,6 +6,7 @@ import {
   HallTicketButton,
   IdCardButton,
   MarksheetButton,
+  StudentReportButton,
 } from "@/components/download-buttons";
 import { PrintButton } from "@/components/print-button";
 import { TimetableGrid } from "@/components/timetable-grid";
@@ -146,6 +147,47 @@ export default async function AdminStudentReportPage({
       }
     : null;
 
+  const initials = student.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+
+  const report = {
+    student: {
+      ...pdfStudent,
+      email: student.email,
+      phone: student.phone,
+      dob: prettyDate(student.dob),
+      bloodGroup: student.bloodGroup,
+      address: student.address,
+      category: student.category,
+      guardianPhone: student.guardianPhone,
+      admissionYear: student.admissionYear,
+      gender: student.gender as "Male" | "Female",
+      status: student.status,
+    },
+    className: cls ? `${cls.deptCode} · Year ${cls.year} · Section ${cls.section}` : student.classId,
+    classTeacher: cls?.classTeacher,
+    studio: cls?.room,
+    attendance,
+    results,
+    cgpa,
+    fee: fee
+      ? {
+          total: fee.total,
+          paid: fee.paid,
+          due: fee.due,
+          status: fee.status,
+          dueDate: fee.dueDate,
+          structure: [],
+          transactions: fee.transactions,
+        }
+      : undefined,
+  };
+
   const studentNotices = NOTICES.filter(
     (notice) => notice.audience === "All" || notice.audience === "Students",
   ).slice(0, 4);
@@ -162,8 +204,8 @@ export default async function AdminStudentReportPage({
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={statusTone(student.status)}>{student.status}</Badge>
             <PrintButton label="Print report" />
+            <StudentReportButton report={report} />
             <IdCardButton student={identity} />
             <BonafideButton student={identity} />
             {pdfFee ? <FeeStatementButton student={pdfStudent} fee={pdfFee} /> : null}
@@ -182,6 +224,31 @@ export default async function AdminStudentReportPage({
           </div>
         }
       />
+
+      <div className="mb-5 flex flex-wrap items-center gap-4 rounded-md border border-line bg-surface px-4 py-4">
+        <span
+          aria-hidden
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-navy/20 bg-navy font-serif text-xl font-semibold text-white"
+        >
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="font-serif text-lg leading-tight text-navy">{student.name}</p>
+          <p className="mt-0.5 text-xs text-muted">
+            {student.roll} · {student.deptName} · Year {student.year} · Section {student.section}
+          </p>
+          <p className="text-[11px] text-muted">
+            Guardian {student.guardian} · {student.guardianPhone}
+          </p>
+        </div>
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <Badge tone={statusTone(student.status)}>{student.status}</Badge>
+          <Badge tone={attendanceTone(attendance.percent)}>{attendance.percent}% attendance</Badge>
+          <Badge tone={pdfFee && pdfFee.due > 0 ? "warning" : "success"}>
+            {pdfFee ? (pdfFee.due > 0 ? "Fee pending" : "Fee cleared") : "No fee record"}
+          </Badge>
+        </div>
+      </div>
 
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

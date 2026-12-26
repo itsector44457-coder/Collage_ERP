@@ -702,6 +702,168 @@ export async function downloadFacultySchedule({
 /* Identity documents: bonafide certificate, hall ticket, ID card     */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------- Full student report --------------------------- */
+
+export interface PdfStudentReportAttendance {
+  held: number;
+  attended: number;
+  percent: number;
+  subjects: { code: string; name: string; held: number; attended: number }[];
+}
+
+export interface PdfStudentReport {
+  student: PdfStudent & {
+    email?: string;
+    phone?: string;
+    dob?: string;
+    bloodGroup?: string;
+    address?: string;
+    category?: string;
+    guardianPhone?: string;
+    admissionYear?: number;
+    status?: string;
+  };
+  className: string;
+  classTeacher?: string;
+  studio?: string;
+  attendance: PdfStudentReportAttendance;
+  results: PdfSemester[];
+  fee?: PdfFeeRecord & { transactions: PdfFeeTransaction[] };
+  cgpa?: number;
+}
+
+/** One consolidated document: profile, attendance, grade sheets, fees. */
+export async function downloadStudentReport({
+  student,
+  className,
+  classTeacher,
+  studio,
+  attendance,
+  results,
+  fee,
+  cgpa = 0,
+}: PdfStudentReport): Promise<void> {
+  const profileRows: (string | number)[][] = [
+    ["Roll number", student.roll, "Programme", student.programme],
+    ["Year / section", `Year ${student.year} · Section ${student.section}`, "Class", className],
+    ["Guardian", student.guardian ?? "—", "Guardian phone", student.guardianPhone ?? "—"],
+    ["Mobile", student.phone ?? "—", "Email", student.email ?? "—"],
+    ["Date of birth", student.dob ?? "—", "Blood group", student.bloodGroup ?? "—"],
+    ["Category", student.category ?? "—", "Status", student.status ?? "—"],
+    ["Admission year", String(student.admissionYear ?? "—"), "Class teacher", classTeacher ?? "—"],
+    ["Studio", studio ?? "—", "Address", student.address ?? "—"],
+  ];
+
+  const attendanceRows = attendance.subjects.map((subject) => {
+    const percent =
+      subject.held === 0 ? 0 : Math.round((subject.attended / subject.held) * 1000) / 10;
+    return [
+      subject.code,
+      subject.name,
+      subject.held,
+      subject.attended,
+      `${percent}%`,
+      percent >= 75 ? "Eligible" : "Shortage",
+    ];
+  });
+
+  const resultRows: DocRow[] = [];
+  const bands: number[] = [];
+  for (const semester of results) {
+    bands.push(resultRows.length);
+    resultRows.push({ band: `Semester ${semester.semester} · SGPA ${semester.sgpa.toFixed(2)}` });
+    for (const paper of semester.subjects) {
+      resultRows.push([paper.code, paper.name, paper.credits, paper.marks, paper.grade]);
+    }
+  }
+
+  const tables: DocTable[] = [
+    {
+      columns: [
+        { header: "Particulars" },
+        { header: "Details" },
+        { header: "Particulars" },
+        { header: "Details" },
+      ],
+      rows: profileRows,
+    },
+    {
+      columns: [
+        { header: "Code" },
+        { header: "Subject" },
+        { header: "Held", align: "right" },
+        { header: "Attended", align: "right" },
+        { header: "Percent", align: "right" },
+        { header: "Eligibility", align: "right" },
+      ],
+      rows: [
+        { band: `Attendance — ${attendance.percent}% (${attendance.attended} of ${attendance.held} periods)` },
+        ...attendanceRows,
+      ],
+    },
+  ];
+
+  if (resultRows.length > 0) {
+    tables.push({
+      columns: [
+        { header: "Code" },
+        { header: "Paper" },
+        { header: "Credits", align: "center" },
+        { header: "Marks", align: "right" },
+        { header: "Grade", align: "center" },
+      ],
+      rows: resultRows,
+      breakRows: bands,
+    });
+  }
+
+  if (fee) {
+    tables.push({
+      columns: [
+        { header: "Date" },
+        { header: "Mode" },
+        { header: "Reference" },
+        { header: "Amount", align: "right" },
+      ],
+      rows: [
+        {
+          band: `Fee account — demand Rs. ${fee.total.toLocaleString("en-IN")} · paid Rs. ${fee.paid.toLocaleString("en-IN")} · status ${fee.status}`,
+        },
+        ...fee.transactions.map((transaction) => [
+          transaction.date,
+          transaction.mode,
+          transaction.ref,
+          `Rs. ${transaction.amount.toLocaleString("en-IN")}`,
+        ]),
+      ],
+    });
+  }
+
+  await downloadDocument({
+    filename: `student-report-${student.roll}.pdf`,
+    title: "Student Progress Report",
+    subtitle: `${student.name} · ${student.roll} · ${student.programme} · Year ${student.year} Section ${student.section} · Academic Year 2026–27 (Odd Semester)`,
+    tables,
+    totals: [
+      { label: "Attendance", value: `${attendance.percent}%` },
+      { label: "CGPA", value: cgpa.toFixed(2) },
+      { label: "Semesters published", value: String(results.length) },
+      ...(fee
+        ? [
+            { label: "Fee demand", value: `Rs. ${fee.total.toLocaleString("en-IN")}` },
+            { label: "Fee balance", value: `Rs. ${fee.due.toLocaleString("en-IN")}` },
+          ]
+        : []),
+    ],
+    notes: [
+      "Attendance below 75% in a subject makes the student ineligible for the end semester examination of that subject.",
+      "Marks shown are as recorded by the examination cell for the semesters published so far.",
+      "This is a computer generated report from the institute ERP demo dataset.",
+    ],
+    signatures: ["Class Teacher", "Programme Head", "Principal"],
+  });
+}
+
 export interface PdfIdentityStudent extends PdfStudent {
   gender?: "Male" | "Female";
   email?: string;
