@@ -29,14 +29,14 @@ export default async function AdminCoursesPage({
     <>
       <PageHeader
         title="Courses & Subjects"
-        subtitle="Semester-wise subject basket for every branch with credit distribution and faculty allotment."
+        subtitle="Year-wise subject basket for every programme with credit distribution and faculty allotment."
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Courses & Subjects" }]}
       />
 
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard label="Subjects listed" value={number(filtered.length)} hint={`${SUBJECTS.length} in the full curriculum`} />
         <StatCard label="Credits offered" value={number(totalCredits)} accent="saffron" hint="Sum of credits in current view" />
-        <StatCard label="Departments" value={number(DEPARTMENTS.length)} accent="green" hint="All branches covered" />
+        <StatCard label="Programmes" value={number(DEPARTMENTS.length)} accent="green" hint="All programmes covered" />
       </div>
 
       <FilterBar
@@ -45,10 +45,10 @@ export default async function AdminCoursesPage({
           { name: "q", label: "Search", kind: "text", placeholder: "Subject name, code or faculty" },
           {
             name: "dept",
-            label: "Branch",
+            label: "Programme",
             kind: "select",
             options: [
-              { value: "", label: "All branches" },
+              { value: "", label: "All programmes" },
               ...DEPARTMENTS.map((d) => ({ value: d.id, label: `${d.code} — ${d.shortName}` })),
             ],
           },
@@ -69,14 +69,14 @@ export default async function AdminCoursesPage({
 
       <SectionCard
         title="Subject register"
-        description="Credit values follow the RGPV scheme; faculty allotment is editable by the department head."
+        description="Credit values follow the institute scheme; faculty allotment is managed by the programme head."
         bodyClassName="px-0 py-0"
       >
         <DataTable
           columns={[
             { label: "Code" },
             { label: "Subject" },
-            { label: "Branch" },
+            { label: "Programme" },
             { label: "Year", align: "center" },
             { label: "Credits", align: "center" },
             { label: "Faculty allotted" },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { DEMO_ACCOUNTS, getSession, ROLE_HOME, ROLE_LABEL } from "@/lib/auth";
+import { BrandMark } from "@/components/brand";
 import { INSTITUTION } from "@/lib/data";
 import { loginAction } from "./actions";
 
@@ -28,17 +29,11 @@ export default async function LoginPage({
 
   return (
     <div className="flex min-h-screen flex-col bg-page">
-      <div className="tricolour h-1.5 w-full" aria-hidden />
+      <div className="brand-strip h-1.5 w-full" aria-hidden />
 
       <header className="bg-navy text-white">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-6">
-          <span
-            aria-hidden
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white/70 bg-white font-serif text-xs font-bold text-navy"
-            style={{ outline: "2px solid rgba(224,122,31,0.9)", outlineOffset: "2px" }}
-          >
-            GCET
-          </span>
+          <BrandMark className="h-11 w-11 text-sm" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-serif text-sm font-semibold sm:text-base">
               {INSTITUTION.name}
@@ -107,7 +102,7 @@ export default async function LoginPage({
                     type="email"
                     required
                     defaultValue={params.email ?? ""}
-                    placeholder="principal@gcetbhopal.ac.in"
+                    placeholder="principal@esgraphics.in"
                     autoComplete="username"
                     className="mt-1 h-10 w-full rounded border border-line bg-surface px-3 text-sm text-ink focus:border-navy focus:ring-1 focus:ring-navy focus:outline-none"
                   />
@@ -165,7 +160,7 @@ export default async function LoginPage({
       </main>
 
       <footer className="border-t border-line bg-surface px-4 py-4 text-center text-xs text-muted">
-        Demo application · Sample data only · Not an official Government portal
+        Demo application · Sample data only · Not an official institute portal
       </footer>
     </div>
   );

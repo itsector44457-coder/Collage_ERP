@@ -55,7 +55,7 @@ export default async function AdminAttendancePage({
         <StatCard
           label="Institute average"
           value={`${average}%`}
-          hint="Current semester, all branches"
+          hint="Current semester, all programmes"
           footer={<Progress value={average} tone={average >= 85 ? "success" : "warning"} />}
         />
         <StatCard label="Students below 75%" value={number(below75.length)} accent="saffron" hint="Shortage cases to follow up" />
@@ -70,10 +70,10 @@ export default async function AdminAttendancePage({
             fields={[
               {
                 name: "dept",
-                label: "Branch",
+                label: "Programme",
                 kind: "select",
                 options: [
-                  { value: "", label: "All branches" },
+                  { value: "", label: "All programmes" },
                   ...DEPARTMENTS.map((d) => ({ value: d.id, label: d.code })),
                 ],
               },

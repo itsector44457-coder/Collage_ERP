@@ -6,8 +6,8 @@
  * show what the faculty just saved.
  */
 
-const ATTENDANCE_KEY = "gcet.attendance.v1";
-const MARKS_KEY = "gcet.marks.v1";
+const ATTENDANCE_KEY = "esg.attendance.v1";
+const MARKS_KEY = "esg.marks.v1";
 
 export interface SavedAttendance {
   date: string;

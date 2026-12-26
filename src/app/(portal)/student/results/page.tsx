@@ -83,7 +83,7 @@ export default async function StudentResultsPage() {
       </div>
 
       <div className="mt-5">
-        <SectionCard title="Grading scheme" description="As per RGPV ordinance">
+        <SectionCard title="Grading scheme" description="As per institute grading scheme">
           <div className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["O", "90 – 100", "10 points"],

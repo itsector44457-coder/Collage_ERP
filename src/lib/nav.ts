@@ -19,11 +19,11 @@ export const NAV: Record<Role, NavGroup[]> = {
     {
       heading: "Academic Setup",
       items: [
-        { label: "Departments & Sections", href: "/admin/departments" },
+        { label: "Programmes & Sections", href: "/admin/departments" },
         { label: "Students", href: "/admin/students" },
         { label: "Faculty & Staff", href: "/admin/staff" },
         { label: "Courses & Subjects", href: "/admin/courses" },
-        { label: "Classrooms", href: "/admin/classrooms" },
+        { label: "Studios & Labs", href: "/admin/classrooms" },
         { label: "Time Table", href: "/admin/timetable" },
       ],
     },

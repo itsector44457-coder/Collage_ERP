@@ -13,7 +13,12 @@ interface Room {
   status: "Allotted" | "Shared" | "Under maintenance";
 }
 
-const LAB_TYPES = ["Laboratory", "Laboratory", "Computer Lab"];
+const LAB_TYPES: Record<string, string[]> = {
+  gd: ["Design Studio", "Print & Production Lab"],
+  av: ["Animation Lab", "VFX Suite"],
+  ux: ["UX Lab", "Usability Lab"],
+  mp: ["Edit Suite", "Sound Studio"],
+};
 
 const ROOMS: Room[] = [
   ...CLASSES.map((cls) => ({
@@ -25,19 +30,19 @@ const ROOMS: Room[] = [
     status: "Allotted" as const,
   })),
   ...DEPARTMENTS.flatMap((dept) =>
-    LAB_TYPES.map((type, index) => ({
-      room: `Lab-${dept.code}-${index + 1}`,
+    (LAB_TYPES[dept.id] ?? ["Studio", "Lab"]).map((type, index) => ({
+      room: `${dept.code}-LAB-${index + 1}`,
       type,
       deptId: dept.id,
-      capacity: type === "Computer Lab" ? 36 : 30,
-      allotted: `${dept.code} practical batches`,
-      status: index === 2 && dept.id === "me" ? ("Under maintenance" as const) : ("Allotted" as const),
+      capacity: type === "Design Studio" ? 40 : 32,
+      allotted: `${dept.code} studio batches`,
+      status: dept.id === "av" && index === 1 ? ("Under maintenance" as const) : ("Allotted" as const),
     })),
   ),
-  { room: "SEM-01", type: "Seminar Hall", deptId: "", capacity: 150, allotted: "All departments", status: "Shared" },
-  { room: "LIB-01", type: "Library Hall", deptId: "", capacity: 120, allotted: "Central Library", status: "Shared" },
-  { room: "EXM-01", type: "Examination Hall", deptId: "", capacity: 200, allotted: "Examination Cell", status: "Shared" },
-  { room: "AUD-01", type: "Auditorium", deptId: "", capacity: 400, allotted: "Events & seminars", status: "Shared" },
+  { room: "GAL-01", type: "Exhibition Gallery", deptId: "", capacity: 120, allotted: "Student exhibitions", status: "Shared" },
+  { room: "SEM-01", type: "Seminar Hall", deptId: "", capacity: 150, allotted: "All programmes", status: "Shared" },
+  { room: "MED-01", type: "Media Lab", deptId: "", capacity: 90, allotted: "Central media facility", status: "Shared" },
+  { room: "AUD-01", type: "Auditorium", deptId: "", capacity: 400, allotted: "Events & screenings", status: "Shared" },
 ];
 
 export default async function AdminClassroomsPage({
@@ -65,15 +70,15 @@ export default async function AdminClassroomsPage({
   return (
     <>
       <PageHeader
-        title="Classrooms & Infrastructure"
-        subtitle="Lecture halls, laboratories and shared facilities mapped to branches, sections and capacity."
-        breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Classrooms" }]}
+        title="Studios & Infrastructure"
+        subtitle="Design studios, animation and media labs, gallery and auditorium mapped to programmes and capacity."
+        breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Studios" }]}
       />
 
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Total rooms" value={number(ROOMS.length)} hint="Across all buildings" />
-        <StatCard label="Lecture halls" value={number(lectureHalls)} accent="saffron" hint="60 seats each" />
-        <StatCard label="Laboratories" value={number(labs)} accent="green" hint="Department practical labs" />
+        <StatCard label="Design studios" value={number(lectureHalls)} accent="saffron" hint="40 seats each" />
+        <StatCard label="Labs & suites" value={number(labs)} accent="green" hint="Programme studios and labs" />
         <StatCard label="Total seating" value={number(totalSeats)} hint="Sum of all room capacities" />
       </div>
 
@@ -104,14 +109,14 @@ export default async function AdminClassroomsPage({
 
       <SectionCard
         title={`Room inventory (${filtered.length})`}
-        description="Room numbers follow the '<branch>-LH-<year><section>' convention used in the time table."
+        description="Studio numbers follow the '<programme>-STU-<year><section>' convention used in the time table."
         bodyClassName="px-0 py-0"
       >
         <DataTable
           columns={[
             { label: "Room No." },
             { label: "Type" },
-            { label: "Department" },
+            { label: "Programme" },
             { label: "Capacity", align: "right" },
             { label: "Allotted to" },
             { label: "Status" },

@@ -96,10 +96,10 @@ export default async function AdminFeesPage({
               },
               {
                 name: "dept",
-                label: "Branch",
+                label: "Programme",
                 kind: "select",
                 options: [
-                  { value: "", label: "All branches" },
+                  { value: "", label: "All programmes" },
                   ...DEPARTMENTS.map((d) => ({ value: d.id, label: d.code })),
                 ],
               },

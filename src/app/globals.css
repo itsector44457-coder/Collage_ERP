@@ -2,15 +2,15 @@
 
 @theme inline {
   /* Institutional palette — formal government-portal feel */
-  --color-navy: #0b3d6b;
-  --color-navy-dark: #072a4a;
-  --color-navy-light: #17557f;
-  --color-saffron: #e07a1f;
-  --color-flag-green: #157a3c;
-  --color-ink: #16232f;
-  --color-muted: #5c6b7a;
-  --color-line: #d8e0e8;
-  --color-page: #f2f5f8;
+  --color-navy: #4c1d95;
+  --color-navy-dark: #2e1065;
+  --color-navy-light: #6d28d9;
+  --color-saffron: #d97706;
+  --color-flag-green: #15803d;
+  --color-ink: #1c1917;
+  --color-muted: #6b6480;
+  --color-line: #e4e0ef;
+  --color-page: #f7f6fb;
   --color-surface: #ffffff;
 
   --font-sans:
@@ -33,19 +33,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Formal heading treatment */
+/* Heading treatment for the design-institute portal */
 .page-title {
-  font-family: var(--font-serif);
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+  font-weight: 800;
 }
 
-/* Thin tricolour strip used at the top of the portal */
-.tricolour {
+/* Brand gradient strip at the top of the portal */
+.brand-strip {
   background: linear-gradient(
-    to right,
-    var(--color-saffron) 0 33.33%,
-    #ffffff 33.33% 66.66%,
-    var(--color-flag-green) 66.66% 100%
+    90deg,
+    #4c1d95 0%,
+    #7c3aed 35%,
+    #d946ef 68%,
+    #f59e0b 100%
   );
 }
 

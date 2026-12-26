@@ -48,7 +48,7 @@ export default async function StaffResultsPage() {
         </div>
 
         <div className="space-y-5">
-          <SectionCard title="Grading scheme" description="As per RGPV ordinance">
+          <SectionCard title="Grading scheme" description="As per institute assessment scheme">
             <ul className="space-y-1.5 text-sm">
               {[
                 ["O (Outstanding)", "90 – 100"],

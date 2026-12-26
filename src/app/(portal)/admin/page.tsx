@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { LocalEditsBanner } from "@/components/records/local-edits";
+import { NoticeFeed } from "@/components/records/notices-manager";
 import {
   Badge,
   DataTable,
@@ -19,7 +21,7 @@ import {
   NOTICES,
   WEEKLY_ATTENDANCE,
 } from "@/lib/data";
-import { attendanceTone, compactInr, inr, number, prettyDate } from "@/lib/format";
+import { attendanceTone, compactInr, inr, number } from "@/lib/format";
 
 export default function AdminDashboard() {
   const stats = getDashboardStats();
@@ -33,7 +35,6 @@ export default function AdminDashboard() {
     Overdue: FEES.filter((f) => f.status === "Overdue").length,
   };
 
-  const notices = NOTICES.slice(0, 4);
 
   return (
     <>
@@ -50,6 +51,8 @@ export default function AdminDashboard() {
           </Link>
         }
       />
+
+      <LocalEditsBanner />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -112,7 +115,7 @@ export default function AdminDashboard() {
 
           <SectionCard
             title="Department-wise summary"
-            description="Enrolment, faculty strength, attendance and fee position of each branch."
+            description="Enrolment, faculty strength, attendance and fee position of each programme."
             action={
               <Link href="/admin/departments" className="text-xs font-semibold text-navy hover:underline">
                 Manage departments →
@@ -223,16 +226,7 @@ export default function AdminDashboard() {
               </Link>
             }
           >
-            <ul className="divide-y divide-line text-sm">
-              {notices.map((notice) => (
-                <li key={notice.id} className="py-2 first:pt-0 last:pb-0">
-                  <p className="font-medium text-ink">{notice.title}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">
-                    {prettyDate(notice.date)} · {notice.category} · {notice.audience}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <NoticeFeed base={NOTICES} limit={4} compact />
           </SectionCard>
 
           <SectionCard title="Quick actions">

@@ -33,10 +33,10 @@ export default async function StudentTimetablePage() {
           <KeyValue
             columns={2}
             items={[
-              { label: "Branch", value: cls.deptName },
+              { label: "Programme", value: cls.deptName },
               { label: "Class", value: `${cls.deptCode}-${cls.year}0${cls.section === "A" ? "1" : "2"}` },
               { label: "Class teacher", value: cls.classTeacher },
-              { label: "Room", value: cls.room },
+              { label: "Studio", value: cls.room },
               { label: "Strength", value: number(cls.strength) },
               { label: "Class attendance", value: `${attendance.percent}%` },
             ]}
@@ -45,9 +45,9 @@ export default async function StudentTimetablePage() {
 
         <SectionCard title="How to read this time table" description="Notes for students">
           <ul className="list-disc space-y-2 pl-4 text-sm leading-6 text-muted">
-            <li>Theory periods are of 55 minutes each; laboratory sessions run for two consecutive periods.</li>
+            <li>Theory periods are of 55 minutes each; studio sessions run for two consecutive periods.</li>
             <li>Saturday has only three periods — the remaining day is used for sports and club activities.</li>
-            <li>Laboratory batches are displayed on the notice board of the respective department.</li>
+            <li>Studio batches are displayed on the notice board of the respective programme.</li>
             <li>Any change in the schedule is published through the notices module.</li>
           </ul>
         </SectionCard>
