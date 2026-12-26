@@ -35,6 +35,8 @@ export interface TimetableClassRef {
   deptCode: string;
   year: number;
   section: string;
+  /** Room allotted on Labs & Classrooms; falls back to the seeded lab. */
+  room?: string;
 }
 
 export interface TimetableClassInfo extends TimetableClassRef {
@@ -80,7 +82,8 @@ export function buildTimetable(cls: TimetableClassRef, subjects: Subject[]): Tim
   }
 
   const grid: (TimetableCell | null)[][] = DAYS.map(() => new Array(6).fill(null));
-  const room = `${cls.deptCode}-LAB-${cls.year}0${cls.section === "A" ? "1" : "2"}`;
+  const room =
+    cls.room && cls.room.trim() ? cls.room : `${cls.deptCode}-LAB-${cls.year}0${cls.section === "A" ? "1" : "2"}`;
   let cursor = 0;
 
   for (let day = 0; day < DAYS.length; day += 1) {

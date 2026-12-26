@@ -34,6 +34,7 @@ import {
   subjectsFor,
 } from "@/lib/data";
 import { attendanceTone, inr, number, prettyDate } from "@/lib/format";
+import { AllottedRoom } from "@/components/allotted-room";
 
 export default async function AdminStudentReportPage({
   params,
@@ -302,7 +303,7 @@ export default async function AdminStudentReportPage({
               { label: "Year / section", value: `Year ${student.year} · Section ${student.section}` },
               { label: "Class", value: cls ? `${cls.deptCode}-${cls.year}0${cls.section === "A" ? "1" : "2"}` : student.classId },
               { label: "Class teacher", value: cls?.classTeacher ?? "—" },
-              { label: "Lab", value: cls?.room ?? "—" },
+              { label: "Lab", value: <AllottedRoom classId={cls?.id} fallback={cls?.room ?? "—"} /> },
               { label: "Admission year", value: String(student.admissionYear) },
               { label: "Status", value: <Badge tone={statusTone(student.status)}>{student.status}</Badge> },
             ]}

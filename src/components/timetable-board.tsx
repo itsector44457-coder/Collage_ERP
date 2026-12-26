@@ -6,6 +6,7 @@ import { PrintButton } from "@/components/print-button";
 import { TimetableGrid } from "@/components/timetable-grid";
 import { KeyValue, SectionCard } from "@/components/ui";
 import { useSubjects } from "@/lib/records";
+import { allottedRoomFor, useRooms } from "@/lib/rooms";
 import { buildTimetable, type TimetableClassInfo } from "@/lib/timetable";
 import type { Subject } from "@/lib/types";
 
@@ -30,6 +31,7 @@ export function TimetableBoard({
   academicTerm: string;
 }) {
   const subjects = useSubjects(baseSubjects);
+  const { rooms } = useRooms();
 
   const departments = useMemo(() => {
     const seen = new Map<string, { id: string; code: string; name: string }>();
@@ -44,9 +46,14 @@ export function TimetableBoard({
   const [classId, setClassId] = useState(initialClassId ?? classes[0]?.id ?? "");
   const current = classes.find((cls) => cls.id === classId) ?? classes[0];
 
+  // The Labs & Classrooms allotment wins over the seeded room number, so a
+  // re-allotted lab shows up on the time table (and its PDF) immediately.
+  const allottedRoom = current ? allottedRoomFor(rooms, current.id, "lab") : undefined;
+  const effectiveRoom = allottedRoom ?? current?.room;
+
   const rows = useMemo(
-    () => (current ? buildTimetable(current, subjects) : []),
-    [current, subjects],
+    () => (current ? buildTimetable({ ...current, room: effectiveRoom ?? current.room }, subjects) : []),
+    [current, subjects, effectiveRoom],
   );
 
   if (!current) {
@@ -81,7 +88,7 @@ export function TimetableBoard({
             <TimetableButton
               className={current.label}
               classTeacher={current.classTeacher}
-              room={current.room}
+              room={effectiveRoom ?? current.room}
               strength={current.strength}
               rows={rows}
             />
@@ -152,7 +159,7 @@ export function TimetableBoard({
               <TimetableButton
                 className={current.label}
                 classTeacher={current.classTeacher}
-                room={current.room}
+                room={effectiveRoom ?? current.room}
                 strength={current.strength}
                 rows={rows}
               />
@@ -163,7 +170,7 @@ export function TimetableBoard({
 
       <SectionCard
         title={current.label}
-        description={`Class teacher ${current.classTeacher} · Room ${current.room} · Strength ${current.strength} · Attendance ${current.attendance}% · ${academicTerm}`}
+        description={`Class teacher ${current.classTeacher} · Room ${effectiveRoom ?? current.room} · Strength ${current.strength} · Attendance ${current.attendance}% · ${academicTerm}`}
         bodyClassName="px-0 py-0 sm:px-0"
       >
         <div className="px-3 py-3 sm:px-4">
@@ -179,7 +186,7 @@ export function TimetableBoard({
               { label: "Programme", value: current.deptName },
               { label: "Class", value: `${current.deptCode}-${current.year}0${current.section === "A" ? "1" : "2"}` },
               { label: "Class teacher", value: current.classTeacher },
-              { label: "Lab", value: current.room },
+              { label: "Lab", value: effectiveRoom ?? current.room },
               { label: "Strength", value: current.strength },
               { label: "Term", value: academicTerm },
             ]}

@@ -79,7 +79,7 @@ Public pages beyond the homepage:
 | **Notices** | **Publish**, **edit**, **delete** and pin circulars |
 | Programmes & Sections | 3 programmes (BCA 3y, PGDCA 1y, DCA 6 months) × 2 sections, class teacher, lab and attendance |
 | Courses & Subjects | 26 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
-| Labs & Classrooms | Computer labs, programming lab, Tally & accounting lab, project lab, library and smart classrooms |
+| **Labs & Classrooms** | Room register seeded with 25 rooms (classrooms, computer labs, Tally lab, project lab, library, seminar hall, server room). **Add / edit / delete** rooms, **allot or release** a lab or classroom to any section, put a room under **maintenance**, and filter by type, programme or status. Allotment is persisted (`esg.rooms.v1`) and the class **time table + its PDF follow the allotted room**; the student report shows the same lab. Capacity, machine count and section-wise allotment status are summarised as stat cards |
 | Time Table | Period-wise weekly grid for any programme + year + section — generated in the browser from the live subject list, so it is always in sync with the PDF and the printed page |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
 | Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF, plus a printable **Fee defaulters & reminder list** (highest dues first, with guardian contacts) |
@@ -242,6 +242,7 @@ src/
 └── lib/
     ├── data.ts                 # deterministic demo dataset + aggregates
     ├── records.ts              # localStorage overlay for added/edited/deleted students, faculty, notices, subjects
+    ├── rooms.ts                # labs & classrooms register + allotment store (esg.rooms.v1)
     ├── auth.ts                 # demo accounts, session cookie, role guards
     ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables, certificate, ID card
     ├── gallery.ts              # student-work gallery catalogue
