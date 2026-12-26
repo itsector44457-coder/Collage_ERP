@@ -1,3 +1,4 @@
+import { FacultyScheduleButton } from "@/components/download-buttons";
 import { PrintButton } from "@/components/print-button";
 import { DataTable, PageHeader, SectionCard } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
@@ -14,7 +15,16 @@ export default async function StaffTimetablePage() {
         title="My Time Table"
         subtitle={`${faculty.name} · ${faculty.designation} · ${INSTITUTION.term} ${INSTITUTION.academicYear}`}
         breadcrumbs={[{ label: "Home", href: "/staff" }, { label: "My Time Table" }]}
-        actions={<PrintButton label="Print schedule" />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <PrintButton label="Print schedule" />
+            <FacultyScheduleButton
+              facultyName={faculty.name}
+              designation={faculty.designation}
+              schedule={schedule}
+            />
+          </div>
+        }
       />
 
       <div className="space-y-5">

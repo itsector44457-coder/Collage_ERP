@@ -1,3 +1,4 @@
+import { FeeReceiptButton, FeeStatementButton } from "@/components/download-buttons";
 import { FeePayment } from "@/components/fee-payment";
 import { requireRole } from "@/lib/auth";
 import { currentStudent } from "@/lib/current-student";
@@ -26,7 +27,29 @@ export default async function StudentFeesPage() {
         title="Fees & Payments"
         subtitle={`${INSTITUTION.academicYear} · ${INSTITUTION.term} · Due date ${prettyDate(fee.dueDate)}`}
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "Fees" }]}
-        actions={<Badge tone={statusTone(fee.status)}>{fee.status}</Badge>}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={statusTone(fee.status)}>{fee.status}</Badge>
+            <FeeStatementButton
+              student={{
+                name: student.name,
+                roll: student.roll,
+                programme: student.deptName,
+                year: student.year,
+                section: student.section,
+                guardian: student.guardian,
+              }}
+              fee={{
+                total: fee.total,
+                paid: fee.paid,
+                due: fee.due,
+                status: fee.status,
+                dueDate: prettyDate(fee.dueDate),
+                structure: FEE_STRUCTURE,
+              }}
+            />
+          </div>
+        }
       />
 
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -62,6 +85,7 @@ export default async function StudentFeesPage() {
                   { label: "Mode" },
                   { label: "Amount", align: "right" },
                   { label: "Status", align: "right" },
+                  { label: "PDF", align: "right" },
                 ]}
                 rows={fee.transactions.map((txn) => [
                   prettyDate(txn.date),
@@ -71,6 +95,31 @@ export default async function StudentFeesPage() {
                   <span key={`${txn.ref}-status`} className="text-xs font-semibold text-emerald-700">
                     Success
                   </span>,
+                  <FeeReceiptButton
+                    key={`${txn.ref}-pdf`}
+                    student={{
+                      name: student.name,
+                      roll: student.roll,
+                      programme: student.deptName,
+                      year: student.year,
+                      section: student.section,
+                      guardian: student.guardian,
+                    }}
+                    fee={{
+                      total: fee.total,
+                      paid: fee.paid,
+                      due: fee.due,
+                      status: fee.status,
+                      dueDate: prettyDate(fee.dueDate),
+                      structure: FEE_STRUCTURE,
+                    }}
+                    transaction={{
+                      date: prettyDate(txn.date),
+                      amount: txn.amount,
+                      mode: txn.mode,
+                      ref: txn.ref,
+                    }}
+                  />,
                 ])}
                 empty="No payment has been recorded yet. Use the payment panel above to clear your dues."
               />

@@ -1,3 +1,4 @@
+import { FeeStatementButton } from "@/components/download-buttons";
 import { FilterBar } from "@/components/filter-bar";
 import {
   Badge,
@@ -9,7 +10,15 @@ import {
   StatCard,
   statusTone,
 } from "@/components/ui";
-import { classLabel, DEPARTMENTS, FEES, FEE_STRUCTURE, INSTITUTION } from "@/lib/data";
+import {
+  classLabel,
+  DEPARTMENTS,
+  FEES,
+  FEE_STRUCTURE,
+  getClass,
+  getDepartment,
+  INSTITUTION,
+} from "@/lib/data";
 import { compactInr, inr, number, prettyDate } from "@/lib/format";
 import { first, pageHref, pageNumber, paginate, type SearchParams } from "@/lib/query";
 
@@ -120,6 +129,7 @@ export default async function AdminFeesPage({
                 { label: "Paid", align: "right" },
                 { label: "Due", align: "right" },
                 { label: "Status" },
+                { label: "PDF", align: "right" },
               ]}
               rows={paged.rows.map((fee) => [
                 <span key={`${fee.studentId}-roll`} className="font-mono text-xs">{fee.roll}</span>,
@@ -136,6 +146,25 @@ export default async function AdminFeesPage({
                 <Badge key={`${fee.studentId}-status`} tone={statusTone(fee.status)}>
                   {fee.status}
                 </Badge>,
+                <FeeStatementButton
+                  key={`${fee.studentId}-pdf`}
+                  student={{
+                    name: fee.name,
+                    roll: fee.roll,
+                    programme: getDepartment(fee.deptId)?.name ?? fee.deptCode,
+                    year: getClass(fee.classId)?.year ?? 1,
+                    section: getClass(fee.classId)?.section ?? "A",
+                    guardian: undefined,
+                  }}
+                  fee={{
+                    total: fee.total,
+                    paid: fee.paid,
+                    due: fee.due,
+                    status: fee.status,
+                    dueDate: prettyDate(fee.dueDate),
+                    structure: FEE_STRUCTURE,
+                  }}
+                />,
               ])}
               empty="No fee record matches the selected filters."
             />

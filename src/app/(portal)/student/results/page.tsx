@@ -1,3 +1,4 @@
+import { MarksheetButton } from "@/components/download-buttons";
 import { PrintButton } from "@/components/print-button";
 import {
   Badge,
@@ -24,7 +25,25 @@ export default async function StudentResultsPage() {
         title="Results"
         subtitle={`${student.name} · ${student.roll} · ${student.deptCode} Year ${student.year} Section ${student.section}`}
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "Results" }]}
-        actions={<PrintButton label="Print grade sheet" />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <PrintButton label="Print grade sheet" />
+            {results.length > 0 ? (
+              <MarksheetButton
+                cgpa={cgpa}
+                student={{
+                  name: student.name,
+                  roll: student.roll,
+                  programme: student.deptName,
+                  year: student.year,
+                  section: student.section,
+                  guardian: student.guardian,
+                }}
+                semester={results[results.length - 1]}
+              />
+            ) : null}
+          </div>
+        }
       />
 
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">

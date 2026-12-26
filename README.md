@@ -46,9 +46,9 @@ artwork), campus/facilities, live notices and a demo-access panel.
 | Programmes & Sections | 4 programmes × 4 years × 2 sections, class teacher, studio and attendance |
 | Courses & Subjects | 80 subjects with credits and faculty allotment |
 | Studios & Labs | Design studios, animation/VFX labs, sound studio, edit suite, gallery, auditorium |
-| Time Table | Period-wise weekly grid for any programme + year + section, printable |
+| Time Table | Period-wise weekly grid for any programme + year + section, printable and downloadable as PDF |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
-| Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts |
+| Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF |
 | Examinations | Mid/end semester + **portfolio jury** schedules, hall-ticket eligibility |
 
 ### Faculty portal (`/staff`)
@@ -60,6 +60,25 @@ the student) · weekly schedule · **marks entry** with automatic grades · stud
 
 Attendance (subject-wise + periods submitted by faculty) · grade sheets with SGPA/CGPA ·
 **simulated fee payment** with receipt · own time table · notices · profile.
+
+## Downloadable PDFs
+
+Every document is generated in the browser with jsPDF (no server round trip) and carries the
+institute letterhead, academic year, page numbers and signature blocks.
+
+| Where | Document | Button |
+| ----- | -------- | ------ |
+| Student → Results | Consolidated grade sheet (subject-wise marks, SGPA/CGPA, result) | *Download marksheet PDF* |
+| Student → Fees | Fee statement (7 fee heads, paid, balance) | *Download fee statement* |
+| Student → Fees | Receipt for a single transaction, with amount in words | *Receipt* (per transaction row) |
+| Principal → Fees | Fee statement for any student in the ledger | *Download fee statement* (per row) |
+| Time Table (admin + student) | Class time table in landscape, breaks shaded, Saturday shown as a short day | *Download time table PDF* |
+| Faculty → Time Table | Personal schedule grouped by working day | *Download schedule PDF* |
+
+The print buttons (`Print`, browser print-to-PDF) are kept alongside the PDF buttons.
+
+> PDFs use the built-in Helvetica font, which has no ₹ glyph, so amounts inside the documents
+> read `Rs. 55,000`. The portal screens still show ₹.
 
 ## How add / edit works (on purpose, simple)
 
@@ -93,11 +112,13 @@ src/
 │   ├── timetable-grid.tsx      # shared weekly timetable
 │   ├── attendance-marker.tsx   # faculty attendance entry
 │   ├── marks-entry.tsx         # faculty marks entry
-│   └── fee-payment.tsx         # student payment simulation
+│   ├── fee-payment.tsx         # student payment simulation
+│   └── download-buttons.tsx    # PDF buttons (marksheet, receipt, time table)
 └── lib/
     ├── data.ts                 # deterministic demo dataset + aggregates
     ├── records.ts              # localStorage overlay for added/edited/deleted records
     ├── auth.ts                 # demo accounts, session cookie, role guards
+    ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables
     ├── demo-store.ts           # attendance + marks persistence
     ├── format.ts               # INR, date and attendance helpers
     └── query.ts                # filtering and pagination helpers
@@ -109,7 +130,8 @@ src/
   violet-on-white institutional theme with clear tables.
 - Responsive: sidebar collapses into a drawer under `lg`; every table scrolls horizontally on
   phones; forms are single-column on small screens.
-- Printed time tables and grade sheets use a `print` stylesheet.
+- Printed time tables and grade sheets use a `print` stylesheet; the PDF versions are built by
+  `src/lib/pdf.ts` (letterhead, meta block, auto-sized tables, totals box, signatures, footers).
 
 ## Production path
 
