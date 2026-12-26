@@ -1,60 +1,44 @@
-import { TimetableButton } from "@/components/download-buttons";
-import { PrintButton } from "@/components/print-button";
-import { TimetableGrid } from "@/components/timetable-grid";
-import { KeyValue, PageHeader, SectionCard } from "@/components/ui";
+import { TimetableBoard } from "@/components/timetable-board";
+import { PageHeader, SectionCard } from "@/components/ui";
 import { currentStudent } from "@/lib/current-student";
-import { classAttendance, getClass, getTimetable, INSTITUTION } from "@/lib/data";
-import { number } from "@/lib/format";
+import { CLASSES, classAttendance, getDepartment, INSTITUTION, SUBJECTS } from "@/lib/data";
 
 export default async function StudentTimetablePage() {
   const { student } = await currentStudent();
-  const cls = getClass(student.classId)!;
-  const rows = getTimetable(cls.id);
-  const attendance = classAttendance(cls.id);
+
+  const classes = CLASSES.map((cls) => ({
+    id: cls.id,
+    deptId: cls.deptId,
+    deptCode: cls.deptCode,
+    year: cls.year,
+    section: cls.section,
+    deptName: getDepartment(cls.deptId)?.name ?? cls.deptName,
+    label: `${cls.deptCode} · Year ${cls.year} · Section ${cls.section}`,
+    room: cls.room,
+    classTeacher: cls.classTeacher,
+    strength: Number(cls.strength),
+    attendance: classAttendance(cls.id).percent,
+  }));
+
+  const mine = classes.find((cls) => cls.id === student.classId);
 
   return (
     <>
       <PageHeader
         title="Time Table"
-        subtitle={`${cls.deptCode} · Year ${cls.year} · Section ${cls.section} · ${INSTITUTION.term} ${INSTITUTION.academicYear}`}
+        subtitle={`${mine?.label ?? student.classId} · ${INSTITUTION.term} ${INSTITUTION.academicYear}`}
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "Time Table" }]}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <PrintButton label="Print" />
-            <TimetableButton
-              className={`${cls.deptCode} · Year ${cls.year} · Section ${cls.section}`}
-              classTeacher={cls.classTeacher}
-              room={cls.room}
-              strength={Number(cls.strength)}
-              rows={rows}
-            />
-          </div>
-        }
       />
 
-      <SectionCard
-        title="Weekly schedule"
-        description={`Class teacher ${cls.classTeacher} · Room ${cls.room}`}
-        bodyClassName="px-3 py-3 sm:px-4"
-      >
-        <TimetableGrid rows={rows} />
-      </SectionCard>
+      <TimetableBoard
+        classes={classes}
+        baseSubjects={SUBJECTS}
+        initialClassId={student.classId}
+        lockClass
+        academicTerm={`${INSTITUTION.term} ${INSTITUTION.academicYear}`}
+      />
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <SectionCard title="Class particulars">
-          <KeyValue
-            columns={2}
-            items={[
-              { label: "Programme", value: cls.deptName },
-              { label: "Class", value: `${cls.deptCode}-${cls.year}0${cls.section === "A" ? "1" : "2"}` },
-              { label: "Class teacher", value: cls.classTeacher },
-              { label: "Studio", value: cls.room },
-              { label: "Strength", value: number(cls.strength) },
-              { label: "Class attendance", value: `${attendance.percent}%` },
-            ]}
-          />
-        </SectionCard>
-
+      <div className="mt-4">
         <SectionCard title="How to read this time table" description="Notes for students">
           <ul className="list-disc space-y-2 pl-4 text-sm leading-6 text-muted">
             <li>Theory periods are of 55 minutes each; studio sessions run for two consecutive periods.</li>

@@ -44,7 +44,7 @@ function DownloadButton({
   }[variant];
 
   return (
-    <span className="inline-flex flex-col items-start gap-1">
+    <span className="no-print inline-flex flex-col items-start gap-1">
       <button
         type="button"
         title={title ?? `Download ${label} as PDF`}

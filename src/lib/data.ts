@@ -1,3 +1,4 @@
+import { buildTimetable, DAYS } from "./timetable";
 import type {
   ClassInfo,
   Department,
@@ -9,7 +10,6 @@ import type {
   Student,
   StudentAttendance,
   Subject,
-  TimetableCell,
   TimetableRow,
 } from "./types";
 
@@ -580,25 +580,7 @@ export const NOTICES: Notice[] = [
 /* Timetable                                                           */
 /* ------------------------------------------------------------------ */
 
-export const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-interface PeriodSlot {
-  label: string;
-  time: string;
-  isBreak: boolean;
-  period?: number;
-}
-
-export const PERIODS: PeriodSlot[] = [
-  { label: "1st Period", time: "09:30 – 10:25", isBreak: false, period: 1 },
-  { label: "2nd Period", time: "10:25 – 11:20", isBreak: false, period: 2 },
-  { label: "Short Break", time: "11:20 – 11:30", isBreak: true },
-  { label: "3rd Period", time: "11:30 – 12:25", isBreak: false, period: 3 },
-  { label: "4th Period", time: "12:25 – 13:20", isBreak: false, period: 4 },
-  { label: "Lunch", time: "13:20 – 14:00", isBreak: true },
-  { label: "5th Period", time: "14:00 – 14:55", isBreak: false, period: 5 },
-  { label: "6th Period", time: "14:55 – 15:50", isBreak: false, period: 6 },
-];
+export { DAYS, PERIODS } from "./timetable";
 
 const timetableCache = new Map<string, TimetableRow[]>();
 
@@ -609,57 +591,16 @@ export function getTimetable(classId: string): TimetableRow[] {
   const cls = getClass(classId);
   if (!cls) return [];
 
-  const subjects = subjectsFor(cls.deptId, cls.year);
-  const local = mulberry32(hash(`tt-${classId}`));
-  const order = [...subjects];
-  for (let i = order.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(local() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-
-  const grid: (TimetableCell | null)[][] = DAYS.map(() => new Array(6).fill(null));
-  let cursor = 0;
-
-  for (let day = 0; day < DAYS.length; day += 1) {
-    const periodsToday = day === 5 ? 3 : 6;
-    for (let periodIndex = 0; periodIndex < periodsToday; periodIndex += 1) {
-      const subject = order[cursor % order.length];
-      cursor += 1;
-      grid[day][periodIndex] = {
-        subject: subject.name,
-        code: subject.code,
-        faculty: subject.facultyName,
-        room: `${cls.deptCode}-STU-${cls.year}0${cls.section === "A" ? "1" : "2"}`,
-        kind: "Theory",
-      };
-    }
-  }
-
-  const labDay = 1 + Math.floor(local() * 4);
-  const labSubject = order[2 % order.length];
-  grid[labDay][4] = {
-    subject: `Studio: ${labSubject.name}`,
-    code: labSubject.code,
-    faculty: labSubject.facultyName,
-    room: `${cls.deptCode}-LAB-1`,
-    kind: "Lab",
-  };
-  grid[labDay][5] = {
-    subject: `Studio: ${labSubject.name}`,
-    code: labSubject.code,
-    faculty: labSubject.facultyName,
-    room: `${cls.deptCode}-LAB-1`,
-    kind: "Lab",
-  };
-
-  const rows: TimetableRow[] = PERIODS.map((slot) => ({
-    label: slot.label,
-    time: slot.time,
-    isBreak: slot.isBreak,
-    cells: DAYS.map((_, dayIndex) =>
-      slot.period ? grid[dayIndex][slot.period - 1] : null,
-    ),
-  }));
+  const rows = buildTimetable(
+    {
+      id: cls.id,
+      deptId: cls.deptId,
+      deptCode: cls.deptCode,
+      year: cls.year,
+      section: cls.section,
+    },
+    subjectsFor(cls.deptId, cls.year),
+  );
 
   timetableCache.set(classId, rows);
   return rows;

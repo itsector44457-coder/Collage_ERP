@@ -1,18 +1,17 @@
 import { AttendanceMarker } from "@/components/attendance-marker";
 import { PageHeader, SectionCard } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
-import { CLASSES, getFaculty, STUDENTS, subjectsForFaculty } from "@/lib/data";
+import { CLASSES, getFaculty, STUDENTS, SUBJECTS, subjectsForFaculty } from "@/lib/data";
 
 export default async function StaffAttendancePage() {
   const session = await requireRole("staff");
   const faculty = getFaculty(session.id);
-  const subjects = faculty ? subjectsForFaculty(faculty.id) : [];
 
-  const classes = CLASSES.filter((cls) =>
-    subjects.some((subject) => subject.deptId === cls.deptId && subject.year === cls.year),
-  ).map((cls) => ({
+  const classes = CLASSES.map((cls) => ({
     id: cls.id,
     label: `${cls.deptCode} · Year ${cls.year} · Section ${cls.section}`,
+    deptId: cls.deptId,
+    year: cls.year,
   }));
 
   const studentsByClass: Record<string, { id: string; name: string; roll: string }[]> = {};
@@ -21,6 +20,13 @@ export default async function StaffAttendancePage() {
       .sort((a, b) => a.roll.localeCompare(b.roll))
       .map((student) => ({ id: student.id, name: student.name, roll: student.roll }));
   }
+
+  // Curriculum allotment (seeded data) — locally added subjects are merged inside
+  // the marker, which reads the same localStorage overlay as Courses & Subjects.
+  const curriculum = faculty ? subjectsForFaculty(faculty.id) : [];
+  const curriculumClasses = classes.filter((cls) =>
+    curriculum.some((subject) => subject.deptId === cls.deptId && subject.year === cls.year),
+  );
 
   return (
     <>
@@ -32,7 +38,12 @@ export default async function StaffAttendancePage() {
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <AttendanceMarker classes={classes} studentsByClass={studentsByClass} />
+          <AttendanceMarker
+            classes={classes}
+            studentsByClass={studentsByClass}
+            baseSubjects={SUBJECTS}
+            facultyId={faculty?.id ?? ""}
+          />
         </div>
 
         <div className="space-y-5">
@@ -53,9 +64,9 @@ export default async function StaffAttendancePage() {
             </p>
           </SectionCard>
 
-          <SectionCard title="Sections allotted">
+          <SectionCard title="Sections in the curriculum" description="Seeded allotment">
             <ul className="space-y-1.5 text-sm">
-              {classes.map((cls) => (
+              {curriculumClasses.map((cls) => (
                 <li key={cls.id} className="flex items-center justify-between border-b border-line/60 pb-1.5 last:border-0">
                   <span className="text-ink">{cls.label}</span>
                   <span className="text-xs text-muted">
@@ -64,6 +75,10 @@ export default async function StaffAttendancePage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-3 text-[11px] text-muted">
+              Subjects added by the Principal on Courses &amp; Subjects also appear in the section
+              selector above.
+            </p>
           </SectionCard>
         </div>
       </div>

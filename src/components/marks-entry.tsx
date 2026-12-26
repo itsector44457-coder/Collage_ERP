@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { savedMarks, saveMarks } from "@/lib/demo-store";
+import { useSubjects } from "@/lib/records";
+import type { Subject } from "@/lib/types";
 import { cn } from "./ui";
 
 interface StudentRow {
@@ -15,22 +17,62 @@ interface SubjectOption {
   name: string;
 }
 
+interface ClassOption {
+  id: string;
+  label: string;
+  deptId: string;
+  year: number;
+}
+
 export function MarksEntry({
-  classOptions,
-  subjectsByClass,
+  classes,
   studentsByClass,
+  baseSubjects,
+  facultyId,
 }: {
-  classOptions: { id: string; label: string }[];
-  subjectsByClass: Record<string, SubjectOption[]>;
+  classes: ClassOption[];
   studentsByClass: Record<string, StudentRow[]>;
+  baseSubjects: Subject[];
+  facultyId: string;
 }) {
-  const [classId, setClassId] = useState(classOptions[0]?.id ?? "");
+  const allSubjects = useSubjects(baseSubjects);
+
+  // Sections and subject codes come from the (seeded + locally added) allotment,
+  // so a subject added on Courses & Subjects is instantly available here.
+  const allotted = useMemo(() => {
+    const mine = allSubjects.filter((subject) => subject.facultyId === facultyId);
+    return classes.filter((cls) =>
+      mine.some((subject) => subject.deptId === cls.deptId && subject.year === cls.year),
+    );
+  }, [classes, allSubjects, facultyId]);
+
+  const subjectsByClass = useMemo(() => {
+    const mine = allSubjects.filter((subject) => subject.facultyId === facultyId);
+    const map: Record<string, SubjectOption[]> = {};
+    for (const cls of allotted) {
+      map[cls.id] = mine
+        .filter((subject) => subject.deptId === cls.deptId && subject.year === cls.year)
+        .map((subject) => ({ code: subject.code, name: subject.name }));
+    }
+    return map;
+  }, [allotted, allSubjects, facultyId]);
+
+  const [classId, setClassId] = useState(allotted[0]?.id ?? "");
   const subjects = subjectsByClass[classId] ?? [];
-  const [subjectCode, setSubjectCode] = useState(subjects[0]?.code ?? "");
+  const [subjectCode, setSubjectCode] = useState(
+    subjectsByClass[allotted[0]?.id ?? ""]?.[0]?.code ?? "",
+  );
   const [marks, setMarks] = useState<Record<string, string>>({});
   const [flash, setFlash] = useState<string | null>(null);
 
   const students = useMemo(() => studentsByClass[classId] ?? [], [studentsByClass, classId]);
+
+  useEffect(() => {
+    if (!allotted.some((option) => option.id === classId)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setClassId(allotted[0]?.id ?? "");
+    }
+  }, [allotted, classId]);
 
   useEffect(() => {
     const available = subjectsByClass[classId] ?? [];
@@ -100,6 +142,18 @@ export function MarksEntry({
     return "F";
   }
 
+  if (allotted.length === 0) {
+    return (
+      <div className="rounded-md border border-line bg-surface px-4 py-8 text-center">
+        <p className="text-sm font-semibold text-ink">No subject is allotted to you yet</p>
+        <p className="mx-auto mt-1 max-w-md text-xs text-muted">
+          Marks entry opens once a subject in that programme and year is allotted to your faculty
+          record. The Principal can allot subjects from Courses &amp; Subjects.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-md border border-line bg-surface">
       <div className="flex flex-wrap items-end gap-3 border-b border-line bg-page px-4 py-3 sm:px-5">
@@ -110,7 +164,7 @@ export function MarksEntry({
             onChange={(event) => setClassId(event.target.value)}
             className="h-9 rounded border border-line bg-surface px-2 text-sm text-ink focus:border-navy focus:ring-1 focus:ring-navy focus:outline-none"
           >
-            {classOptions.map((option) => (
+            {allotted.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.label}
               </option>

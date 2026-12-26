@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { DataTable, PageHeader, Progress, SectionCard, StatCard } from "@/components/ui";
+import { PageHeader, SectionCard } from "@/components/ui";
+import { StaffClasses } from "@/components/records/staff-classes";
 import { requireRole } from "@/lib/auth";
 import {
   CLASSES,
@@ -8,22 +8,32 @@ import {
   getDepartment,
   getFaculty,
   STUDENTS,
-  subjectsForFaculty,
+  SUBJECTS,
 } from "@/lib/data";
 import { number } from "@/lib/format";
 
 export default async function StaffClassesPage() {
   const session = await requireRole("staff");
   const faculty = getFaculty(session.id);
-  const subjects = faculty ? subjectsForFaculty(faculty.id) : [];
 
-  const classes = CLASSES.filter((cls) =>
-    subjects.some((subject) => subject.deptId === cls.deptId && subject.year === cls.year),
-  );
-
-  const students = STUDENTS.filter((student) =>
-    classes.some((cls) => cls.id === student.classId),
-  );
+  // Every section is handed to the client view, which narrows the list against the
+  // faculty allotment — including subjects added on Courses & Subjects.
+  const classes = CLASSES.map((cls) => {
+    const stats = classAttendance(cls.id);
+    return {
+      id: cls.id,
+      label: `${cls.deptCode} · Year ${cls.year} · Sec ${cls.section}`,
+      deptId: cls.deptId,
+      deptCode: cls.deptCode,
+      year: cls.year,
+      section: cls.section,
+      classTeacher: cls.classTeacher,
+      room: cls.room,
+      strength: Number(cls.strength),
+      students: STUDENTS.filter((student) => student.classId === cls.id).length,
+      percent: stats.percent,
+    };
+  });
 
   return (
     <>
@@ -33,69 +43,7 @@ export default async function StaffClassesPage() {
         breadcrumbs={[{ label: "Home", href: "/staff" }, { label: "My Classes" }]}
       />
 
-      <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <StatCard label="Sections" value={number(classes.length)} hint="Distinct class groups" />
-        <StatCard label="Students" value={number(students.length)} accent="saffron" hint="Across all sections" />
-        <StatCard label="Subjects" value={number(subjects.length)} accent="green" hint="Allotted for the semester" />
-      </div>
-
-      <SectionCard
-        title="Allotted sections"
-        description="Room, class teacher and live attendance for each section."
-        bodyClassName="px-0 py-0"
-      >
-        <DataTable
-          columns={[
-            { label: "Class" },
-            { label: "Subjects you teach" },
-            { label: "Class teacher" },
-            { label: "Room" },
-            { label: "Strength", align: "right" },
-            { label: "Attendance" },
-            { label: "Action", align: "right" },
-          ]}
-          rows={classes.map((cls) => {
-            const stats = classAttendance(cls.id);
-            const taught = subjects.filter(
-              (subject) => subject.deptId === cls.deptId && subject.year === cls.year,
-            );
-            return [
-              <div key={`${cls.id}-label`}>
-                <p className="font-medium text-ink">
-                  {cls.deptCode} · Year {cls.year} · Sec {cls.section}
-                </p>
-                <p className="font-mono text-[11px] text-muted">
-                  {cls.deptCode}-{cls.year}0{cls.section === "A" ? "1" : "2"}
-                </p>
-              </div>,
-              <ul key={`${cls.id}-subjects`} className="space-y-0.5 text-xs text-muted">
-                {taught.map((subject) => (
-                  <li key={subject.id}>
-                    <span className="font-mono text-[11px]">{subject.code}</span> · {subject.name}
-                  </li>
-                ))}
-              </ul>,
-              cls.classTeacher,
-              <span key={`${cls.id}-room`} className="font-mono text-xs">{cls.room}</span>,
-              cls.strength,
-              <div key={`${cls.id}-att`} className="w-24">
-                <Progress
-                  value={stats.percent}
-                  tone={stats.percent >= 85 ? "success" : stats.percent >= 75 ? "warning" : "danger"}
-                  showLabel
-                />
-              </div>,
-              <Link
-                key={`${cls.id}-mark`}
-                href={`/staff/attendance?class=${cls.id}`}
-                className="text-xs font-semibold text-navy hover:underline"
-              >
-                Mark attendance →
-              </Link>,
-            ];
-          })}
-        />
-      </SectionCard>
+      <StaffClasses classes={classes} baseSubjects={SUBJECTS} facultyId={faculty?.id ?? ""} />
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <SectionCard title="Department" description="Your parent department">

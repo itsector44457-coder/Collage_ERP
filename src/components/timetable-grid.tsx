@@ -1,4 +1,4 @@
-import { DAYS } from "@/lib/data";
+import { DAYS } from "@/lib/timetable";
 import type { TimetableRow } from "@/lib/types";
 import { Badge } from "./ui";
 

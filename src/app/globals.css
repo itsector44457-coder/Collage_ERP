@@ -56,8 +56,133 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
+/* ------------------------------------------------------------------ */
+/* Printing: the on-screen page is the document — no separate layout.  */
+/* ------------------------------------------------------------------ */
 @media print {
-  .no-print {
+  @page {
+    size: A4;
+    margin: 12mm 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11px;
+  }
+
+  /* Chrome, navigation and controls never reach paper */
+  .no-print,
+  [data-print="hide"] {
     display: none !important;
+  }
+
+  header,
+  aside,
+  .sticky,
+  .fixed {
+    position: static !important;
+  }
+
+  /* Use the full sheet */
+  main,
+  .print-full {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  .max-w-7xl,
+  .max-w-6xl,
+  .max-w-5xl,
+  .max-w-4xl,
+  .max-w-3xl {
+    max-width: none !important;
+  }
+
+  .overflow-x-auto,
+  .overflow-hidden,
+  .overflow-y-auto {
+    overflow: visible !important;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Tables print whole and never split a row across sheets */
+  table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    font-size: 10px;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  img,
+  .avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th,
+  td {
+    border: 1px solid #9a9a9a !important;
+    padding: 3px 5px !important;
+    color: #111111 !important;
+    background: transparent !important;
+  }
+
+  th {
+    background: #f1f1f1 !important;
+  }
+
+  a,
+  a:visited {
+    color: #111111 !important;
+    text-decoration: none !important;
+  }
+
+  .text-muted,
+  .text-white\/70,
+  .text-white\/65 {
+    color: #444444 !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: #111111 !important;
+    break-after: avoid;
+  }
+
+  .rounded,
+  .rounded-md,
+  .rounded-2xl,
+  .rounded-3xl,
+  .rounded-full {
+    border-radius: 0 !important;
+  }
+
+  .brand-strip {
+    display: none !important;
+  }
+}
+
+/* Print-only block (letterhead on every printed page) */
+.print-only {
+  display: none;
+}
+
+@media print {
+  .print-only {
+    display: block !important;
   }
 }

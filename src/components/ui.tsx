@@ -73,7 +73,7 @@ export function PageHeader({
   return (
     <div className="mb-5 border-b border-line pb-4">
       {breadcrumbs && breadcrumbs.length > 0 ? (
-        <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-xs text-muted">
+        <nav aria-label="Breadcrumb" className="no-print mb-2 flex flex-wrap items-center gap-1 text-xs text-muted">
           {breadcrumbs.map((crumb, index) => (
             <span key={`${crumb.label}-${index}`} className="flex items-center gap-1">
               {index > 0 ? <span aria-hidden>/</span> : null}
@@ -93,7 +93,7 @@ export function PageHeader({
           <h1 className="page-title text-2xl font-bold text-navy sm:text-3xl">{title}</h1>
           {subtitle ? <p className="mt-1 max-w-3xl text-sm text-muted">{subtitle}</p> : null}
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className="no-print flex flex-wrap items-center gap-2">{actions}</div> : null}
       </div>
     </div>
   );

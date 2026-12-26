@@ -57,7 +57,7 @@ export function FilterBar({
         if ((event.target as HTMLElement).tagName === "SELECT") apply();
       }}
       className={cn(
-        "mb-4 flex flex-wrap items-end gap-3 rounded-md border border-line bg-surface px-4 py-3",
+        "no-print mb-4 flex flex-wrap items-end gap-3 rounded-md border border-line bg-surface px-4 py-3",
         className,
       )}
     >

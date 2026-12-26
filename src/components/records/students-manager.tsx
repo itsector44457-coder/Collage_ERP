@@ -256,7 +256,7 @@ export function StudentsManager({
   return (
     <div>
       {/* Toolbar */}
-      <div className="mb-3 flex flex-wrap items-end gap-2 rounded-md border border-line bg-surface px-3 py-3">
+      <div className="mb-3 flex flex-wrap items-end gap-2 no-print rounded-md border border-line bg-surface px-3 py-3">
         <label className="flex min-w-40 flex-1 flex-col gap-1">
           <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">Search</span>
           <TextInput
