@@ -8,6 +8,12 @@ import { DEMO_ACCOUNTS, ROLE_LABEL } from "@/lib/auth";
 import { CLASSES, DEPARTMENTS, FACULTY, INSTITUTION, NOTICES, STUDENTS, SUBJECTS } from "@/lib/data";
 import { number } from "@/lib/format";
 
+export const metadata: Metadata = {
+  title: "ES Graphics Institute, Bhopal · Design, Animation & Digital Media",
+  description:
+    "A design campus in Bhopal for graphic design, animation and VFX, UI/UX and multimedia production — with a role-based ERP for students, faculty and the principal.",
+};
+
 const PROGRAMME_COPY: Record<string, string> = {
   gd: "Typography, branding, packaging and print production. Build visual systems that carry an idea across every medium.",
   av: "Storyboarding, 3D, motion graphics and VFX. Create characters, idents and worlds for film, games and advertising.",
@@ -15,11 +21,11 @@ const PROGRAMME_COPY: Record<string, string> = {
   mp: "Cameras, sound, editing and colour grading. Tell stories for screen, social media and broadcast.",
 };
 
-const PROGRAMME_ACCENT: Record<string, string> = {
-  gd: "bg-violet-100 text-violet-800 border-violet-200",
-  av: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200",
-  ux: "bg-sky-100 text-sky-800 border-sky-200",
-  mp: "bg-amber-100 text-amber-800 border-amber-200",
+const PROGRAMME_GRAD: Record<string, string> = {
+  gd: "from-violet-600 to-fuchsia-500",
+  av: "from-fuchsia-600 to-rose-500",
+  ux: "from-sky-600 to-cyan-500",
+  mp: "from-amber-500 to-orange-500",
 };
 
 const PROGRAMME_SEATS: Record<string, number> = { gd: 120, av: 60, ux: 60, mp: 60 };
@@ -32,43 +38,42 @@ const WHY_US = [
 ];
 
 const FACILITIES = [
-  { title: "Design studios", detail: "Drafting tables, pin-up walls and daylight drafting bays for each section." },
-  { title: "Creative labs", detail: "Mac and Windows workstations with Adobe CC, Figma, Blender and Maya." },
-  { title: "Animation & VFX suite", detail: "Render farm, motion capture space and compositing bays." },
-  { title: "Sound studio", detail: "Acoustically treated recording booth with mixing desk and foley kit." },
-  { title: "Edit suites", detail: "Colour-graded editing rooms with green screen and broadcast monitoring." },
-  { title: "Exhibition gallery", detail: "Permanent student gallery plus the annual Canvas degree show." },
-  { title: "Design library", detail: "Over 6,000 titles on typography, film, theory and visual culture." },
-  { title: "Auditorium", detail: "220-seat screening room for guest lectures, juries and film festivals." },
+  { icon: "studio", title: "Design studios", detail: "Drafting tables, pin-up walls and daylight bays for each section." },
+  { icon: "lab", title: "Creative labs", detail: "Mac and Windows workstations with Adobe CC, Figma, Blender and Maya." },
+  { icon: "vfx", title: "Animation & VFX", detail: "Render farm, motion capture space and compositing bays." },
+  { icon: "sound", title: "Sound studio", detail: "Treated recording booth with mixing desk and foley kit." },
+  { icon: "edit", title: "Edit suites", detail: "Colour-graded rooms with green screen and broadcast monitoring." },
+  { icon: "gallery", title: "Exhibition gallery", detail: "Permanent student gallery plus the annual Canvas show." },
+  { icon: "library", title: "Design library", detail: "6,000+ titles on typography, film, theory and visual culture." },
+  { icon: "mic", title: "Auditorium", detail: "220-seat screening room for lectures, juries and festivals." },
 ];
 
-const WORK = [
+const GALLERY_PREVIEW = [
   {
-    src: "/images/work-1.webp",
-    alt: "Abstract geometric poster artwork",
-    title: "Geometric poster series",
-    meta: "Graphic Design · Year 3",
-    width: 832,
-    height: 1248,
+    src: "/images/gallery-editorial.webp",
+    width: 1200,
+    height: 800,
+    title: "Quarterly magazine spread",
+    meta: "Editorial · Year 2",
+    alt: "Editorial magazine spread with a duotone photograph",
   },
   {
-    src: "/images/work-2.webp",
-    alt: "3D render of glossy abstract ribbons",
-    title: "Motion ident for a music app",
-    meta: "Animation & VFX · Year 4",
-    width: 1000,
-    height: 1000,
+    src: "/images/gallery-character.webp",
+    width: 1024,
+    height: 1024,
+    title: "Roku, the studio mascot",
+    meta: "3D character · Year 3",
+    alt: "3D render of a violet and cream robot mascot",
   },
   {
-    src: "/images/work-3.webp",
-    alt: "UI design concept with floating phone frames",
-    title: "Booking app design system",
-    meta: "UI/UX Design · Year 3",
-    width: 1000,
-    height: 667,
+    src: "/images/gallery-packaging.webp",
+    width: 1024,
+    height: 1024,
+    title: "Bean & Bloom packaging",
+    meta: "Packaging · Year 3",
+    alt: "Product photograph of minimal chocolate packaging",
   },
 ];
-
 
 const WALKTHROUGH = [
   {
@@ -91,11 +96,79 @@ const WALKTHROUGH = [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "ES Graphics Institute, Bhopal · Design, Animation & Digital Media",
-  description:
-    "ES Graphics Institute, Bhopal — a design institute offering graphic design, animation and VFX, UI/UX and multimedia production, with a role-based ERP for students, faculty and the principal.",
-};
+function FacilityIcon({ name }: { name: string }) {
+  const common = {
+    width: 18,
+    height: 18,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+
+  switch (name) {
+    case "studio":
+      return (
+        <svg {...common} aria-hidden>
+          <path d="M12 19l7-7 3 3-7 7-3-3z" />
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+          <path d="M2 2l7.6 7.6" />
+          <circle cx="11" cy="11" r="2" />
+        </svg>
+      );
+    case "lab":
+      return (
+        <svg {...common} aria-hidden>
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+      );
+    case "vfx":
+      return (
+        <svg {...common} aria-hidden>
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <path d="M3.3 7L12 12l8.7-5M12 22V12" />
+        </svg>
+      );
+    case "sound":
+      return (
+        <svg {...common} aria-hidden>
+          <path d="M3 12h2l2-6 3 14 3-11 2 3h6" />
+        </svg>
+      );
+    case "edit":
+      return (
+        <svg {...common} aria-hidden>
+          <rect x="2" y="3" width="20" height="18" rx="2" />
+          <path d="M7 3v18M17 3v18M2 9h5M2 15h5M17 9h5M17 15h5" />
+        </svg>
+      );
+    case "gallery":
+      return (
+        <svg {...common} aria-hidden>
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M21 15l-5-5L5 21" />
+        </svg>
+      );
+    case "library":
+      return (
+        <svg {...common} aria-hidden>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common} aria-hidden>
+          <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z" />
+          <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8" />
+        </svg>
+      );
+  }
+}
 
 export default function HomePage() {
   const students = STUDENTS.length;
@@ -113,131 +186,223 @@ export default function HomePage() {
 
   return (
     <div className="bg-white">
-      <div className="brand-strip h-1 w-full" aria-hidden />
-
       <SiteHeader active="Home" />
 
       {/* hero */}
-      <section className="border-b border-line bg-page">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-start lg:py-16">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded border border-amber-300/70 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
-              Academic year {INSTITUTION.academicYear} · {INSTITUTION.term}
-            </p>
-            <h1 className="mt-5 font-serif text-4xl leading-[1.1] text-navy sm:text-5xl">
-              One campus for the next generation of designers.
-            </h1>
-            <p className="mt-4 max-w-xl text-[15px] leading-7 text-muted">
-              {INSTITUTION.name} is a design institute in Bhopal offering graphic design, animation
-              and VFX, UI/UX and multimedia production. Admissions, attendance, time tables, fees,
-              examinations and results are managed online from a single role-based ERP.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
+      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#fbf9ff_0%,#f3edff_55%,#ffffff_100%)]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-violet-300/40 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-0 top-24 h-72 w-72 rounded-full bg-fuchsia-300/30 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-amber-200/30 blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 lg:pb-20 lg:pt-16">
+          <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+            <div>
               <Link
-                href="/login"
-                className="rounded bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-navy-dark"
+                href="/admissions"
+                className="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-amber-800 shadow-sm backdrop-blur transition hover:border-amber-400"
               >
-                Open demo portal
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                Admissions open · Autumn 2027
+                <span aria-hidden>→</span>
               </Link>
-              <a
-                href="#programmes"
-                className="rounded border border-navy/25 bg-white px-5 py-2.5 text-sm font-semibold text-navy hover:bg-page"
-              >
-                Explore programmes
-              </a>
-            </div>
 
-            <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {stats.map((stat) => (
-                <div key={stat.label} className="rounded border border-line bg-white px-4 py-3">
-                  <dt className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
-                    {stat.label}
-                  </dt>
-                  <dd className="mt-1 font-serif text-2xl leading-none text-navy">
-                    {number(stat.value)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+              <h1 className="mt-6 font-serif text-[2.6rem] leading-[1.04] tracking-tight text-navy sm:text-5xl lg:text-6xl">
+                A design campus
+                <br />
+                <span className="bg-gradient-to-r from-navy-light via-fuchsia-600 to-amber-500 bg-clip-text text-transparent">
+                  built like a studio.
+                </span>
+              </h1>
 
-          {/* demo sign-in card */}
-          <div className="rounded-lg border border-line bg-white shadow-sm">
-            <div className="border-b border-line bg-page px-4 py-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                Demo sign-in
+              <p className="mt-5 max-w-xl text-[15px] leading-7 text-muted">
+                {INSTITUTION.name} teaches graphic design, animation and VFX, UI/UX and multimedia
+                production in Bhopal. Studios, juries, attendance, fees and results all run through
+                one role-based ERP.
               </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/login"
+                  className="rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-navy/20 transition hover:bg-navy-dark"
+                >
+                  Open demo portal
+                </Link>
+                <a
+                  href="#programmes"
+                  className="rounded-full border border-navy/20 bg-white/80 px-6 py-3 text-sm font-semibold text-navy backdrop-blur transition hover:border-navy/40"
+                >
+                  Explore programmes
+                </a>
+              </div>
+
+              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-muted">
+                {["4-year studio programmes", "Barkatullah University affiliated", "Portfolio-first juries"].map(
+                  (point) => (
+                    <li key={point} className="flex items-center gap-1.5">
+                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4">
+                          <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      {point}
+                    </li>
+                  ),
+                )}
+              </ul>
             </div>
-            <ul className="divide-y divide-line">
-              {(["admin", "staff", "student"] as const).map((role) => {
-                const account = DEMO_ACCOUNTS.find((item) => item.role === role);
-                return (
-                  <li key={role} className="px-4 py-3">
-                    <p className="text-sm font-semibold text-ink">{ROLE_LABEL[role]}</p>
-                    <p className="mt-0.5 text-[11.5px] text-muted">
-                      {role === "admin" && "Institute-wide dashboard, staff, fees, exams, exports"}
-                      {role === "staff" && "Attendance, marks entry, class time table"}
-                      {role === "student" && "Results, attendance, fee payment, notices"}
+
+            <div>
+              <div className="overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-2xl shadow-navy/10 ring-1 ring-line">
+                <Image
+                  src="/images/hero-studio.webp"
+                  alt="Students working at drafting tables in the design studio"
+                  width={1280}
+                  height={720}
+                  priority
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <div className="flex items-center justify-between gap-3 px-5 py-3.5">
+                  <div>
+                    <p className="text-[12.5px] font-semibold text-ink">Inside the studio</p>
+                    <p className="text-[11px] text-muted">
+                      {CLASSES[0]?.room ?? "GD-STU-301"} · daylight drafting bays
                     </p>
-                    {account ? (
-                      <p className="mt-1 truncate font-mono text-[11px] text-navy">{account.email}</p>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="border-t border-line px-4 py-3">
-              <p className="text-[11.5px] text-muted">
-                Password for all demo accounts:{" "}
-                <span className="font-mono text-[11.5px] font-semibold text-ink">demo123</span>
-              </p>
-              <Link
-                href="/login"
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-navy hover:text-navy-dark"
-              >
-                Go to login →
-              </Link>
+                  </div>
+                  <span className="rounded-full bg-navy/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-navy">
+                    {INSTITUTION.academicYear}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-4 rounded-2xl border border-line bg-white/90 p-4 shadow-xl shadow-navy/5 backdrop-blur">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
+                    Demo sign-in
+                  </p>
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    Live data
+                  </span>
+                </div>
+                <ul className="mt-2.5 space-y-1.5">
+                  {(["admin", "staff", "student"] as const).map((role) => {
+                    const account = DEMO_ACCOUNTS.find((item) => item.role === role);
+                    return (
+                      <li
+                        key={role}
+                        className="flex items-center justify-between gap-2 rounded-xl bg-page/80 px-3 py-1.5"
+                      >
+                        <span className="text-[12px] font-semibold text-ink">{ROLE_LABEL[role]}</span>
+                        <span className="truncate font-mono text-[10px] text-muted">
+                          {account?.email ?? ""}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-2.5 flex items-center justify-between text-[11px]">
+                  <span className="text-muted">
+                    Password <span className="font-mono font-semibold text-ink">demo123</span>
+                  </span>
+                  <Link href="/login" className="font-semibold text-navy hover:text-navy-dark">
+                    Go to login →
+                  </Link>
+                </div>
+              </div>
             </div>
           </div>
+
+          <dl className="relative z-10 mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-lg shadow-navy/5 sm:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="bg-white px-5 py-4">
+                <dt className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
+                  {stat.label}
+                </dt>
+                <dd className="mt-1 font-serif text-3xl leading-none text-navy">
+                  {number(stat.value)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* walkthrough */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
-        <SectionHeading
-          eyebrow="For the review meeting"
-          title="Presenting to the Principal — 3-minute walkthrough"
-          description="Sign in with the demo accounts (password demo123) and follow this order. Every screen is live and editable."
-        />
-        <div className="mt-7 grid gap-4 md:grid-cols-3">
-          {WALKTHROUGH.map((step, index) => (
-            <div key={step.role} className="rounded-lg border border-line bg-white p-5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">
-                {index + 1}
-              </span>
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-navy-light">
-                {step.role}
-              </p>
-              <h3 className="mt-1 font-serif text-lg text-navy">{step.title}</h3>
-              <p className="mt-2 text-[13px] leading-6 text-muted">{step.detail}</p>
-            </div>
-          ))}
+      {/* programmes */}
+      <section id="programmes" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <SectionHeading
+            eyebrow="Programmes"
+            title="Four studios, one design campus"
+            description="Four years across eight semesters, starting with a common foundation in drawing, colour, typography and design history."
+          />
+          <Link
+            href="/admissions"
+            className="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-navy shadow-sm transition hover:border-navy/30"
+          >
+            Admissions 2027 →
+          </Link>
+        </div>
+
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {DEPARTMENTS.map((dept) => {
+            const deptSubjects = SUBJECTS.filter((subject) => subject.deptId === dept.id).length;
+            return (
+              <article
+                key={dept.id}
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-navy/10"
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r",
+                    PROGRAMME_GRAD[dept.id] ?? "from-navy to-navy-light",
+                  )}
+                />
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <span className="rounded-full bg-page px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-navy">
+                    {dept.code}
+                  </span>
+                  <span className="text-[10.5px] text-muted">Since {dept.established}</span>
+                </div>
+                <h3 className="mt-3 font-serif text-xl leading-snug text-navy">{dept.name}</h3>
+                <p className="mt-2 flex-1 text-[12.5px] leading-6 text-muted">
+                  {PROGRAMME_COPY[dept.id] ?? ""}
+                </p>
+                <p className="mt-4 text-[11px] text-muted">
+                  4 years · {number(PROGRAMME_SEATS[dept.id] ?? dept.intake)} seats · {deptSubjects}{" "}
+                  subjects
+                </p>
+                <p className="mt-3 truncate border-t border-line pt-3 text-[11px] text-muted">
+                  Head · <span className="font-medium text-ink">{dept.hod}</span>
+                </p>
+              </article>
+            );
+          })}
         </div>
       </section>
 
       {/* about */}
-      <section id="about" className="scroll-mt-24 border-y border-line bg-page">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:items-center">
+      <section id="about" className="scroll-mt-24 border-y border-line bg-[linear-gradient(180deg,#fbf9ff,#f5f1fd)]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:py-20">
           <div>
             <SectionHeading
               eyebrow="About the institute"
               title="Design education built around the studio"
-              description={`Established in 2009, ${INSTITUTION.name} runs a four-year design programme shaped by professional practice. Studios, labs and critique rooms are timetabled like a working design office, and every semester ends with a jury.`}
+              description={`Established in 2009, ${INSTITUTION.name} runs every semester like a working design office — a studio brief, a critique cycle and a jury at the end.`}
             />
             <ul className="mt-6 space-y-3">
               {WHY_US.map((point) => (
                 <li key={point} className="flex gap-3 text-[13.5px] leading-6 text-ink/80">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy/10 text-navy">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-navy-light to-fuchsia-600 text-white">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                       <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
@@ -246,226 +411,231 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-              <p>
-                <span className="block font-serif text-xl text-navy">2009</span>
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted">Established</span>
-              </p>
-              <p>
-                <span className="block font-serif text-xl text-navy">{number(students)}</span>
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted">Students on roll</span>
-              </p>
-              <p>
-                <span className="block font-serif text-xl text-navy">{number(subjects)}</span>
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted">Subjects taught</span>
-              </p>
-              <p>
-                <span className="block font-serif text-xl text-navy">4 yrs</span>
-                <span className="text-[11px] uppercase tracking-[0.12em] text-muted">Per programme</span>
-              </p>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold">
-              <Link href="/faculty" className="text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">
-                Meet the faculty →
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/faculty"
+                className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-navy-dark"
+              >
+                Meet the faculty
               </Link>
-              <Link href="/gallery" className="text-navy underline decoration-navy/30 underline-offset-4 hover:decoration-navy">
-                Browse the student gallery →
+              <Link
+                href="/gallery"
+                className="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-navy shadow-sm transition hover:border-navy/30"
+              >
+                Browse student work
               </Link>
             </div>
           </div>
-          <figure className="overflow-hidden rounded-lg border border-line bg-white shadow-sm">
-            <Image
-              src="/images/hero-studio.webp"
-              alt="Students working at drafting tables in the design studio"
-              width={1280}
-              height={720}
-              priority
-              className="h-auto w-full object-cover"
-            />
-            <figcaption className="border-t border-line px-4 py-3 text-xs text-muted">
-              Design studio · {CLASSES[0]?.room ?? "GD-STU-301"} · daylight drafting bays for every section
-            </figcaption>
-          </figure>
-        </div>
-      </section>
 
-      {/* programmes */}
-      <section id="programmes" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <SectionHeading
-          eyebrow="Programmes"
-          title="Four programmes. One design campus."
-          description="Each programme runs for four years across eight semesters, with a common foundation year in drawing, colour, typography and design history."
-        />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {DEPARTMENTS.map((dept) => {
-            const deptSubjects = SUBJECTS.filter((subject) => subject.deptId === dept.id).length;
-            return (
-              <article key={dept.id} className="flex flex-col rounded-lg border border-line bg-white p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <span
-                    className={cn(
-                      "rounded border px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em]",
-                      PROGRAMME_ACCENT[dept.id] ?? "bg-page text-navy border-line",
-                    )}
-                  >
-                    {dept.code}
-                  </span>
-                  <span className="text-[11px] text-muted">Since {dept.established}</span>
-                </div>
-                <h3 className="mt-3 font-serif text-xl text-navy">{dept.name}</h3>
-                <p className="mt-2 flex-1 text-[13px] leading-6 text-muted">
-                  {PROGRAMME_COPY[dept.id] ?? ""}
+          <div className="relative">
+            <div className="overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-xl shadow-navy/10 ring-1 ring-line">
+              <Image
+                src="/images/gallery-editorial.webp"
+                alt="Studio critique in progress with printed layouts on the table"
+                width={1200}
+                height={800}
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-4 sm:absolute sm:-bottom-8 sm:-left-6 sm:mt-0 sm:w-64 sm:grid-cols-1">
+              <div className="rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+                <p className="font-serif text-2xl leading-none text-navy">{number(subjects)}</p>
+                <p className="mt-1 text-[10.5px] uppercase tracking-[0.12em] text-muted">
+                  Subjects taught
                 </p>
-                <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-3 text-center">
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-[0.1em] text-muted">Duration</dt>
-                    <dd className="text-[12.5px] font-semibold text-ink">4 years</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-[0.1em] text-muted">Seats</dt>
-                    <dd className="text-[12.5px] font-semibold text-ink">
-                      {number(PROGRAMME_SEATS[dept.id] ?? dept.intake)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-[0.1em] text-muted">Subjects</dt>
-                    <dd className="text-[12.5px] font-semibold text-ink">{deptSubjects}</dd>
-                  </div>
-                </dl>
-                <p className="mt-3 text-[11.5px] text-muted">Head of programme · {dept.hod}</p>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="mt-8 flex flex-col gap-3 rounded-lg border border-amber-300/70 bg-amber-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-serif text-lg text-amber-900">Admissions open for Autumn 2027</p>
-            <p className="text-[12.5px] text-amber-800">
-              Entrance portfolio review · {INSTITUTION.phone} · {INSTITUTION.email}
-            </p>
+              </div>
+              <div className="rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+                <p className="font-serif text-2xl leading-none text-navy">8</p>
+                <p className="mt-1 text-[10.5px] uppercase tracking-[0.12em] text-muted">
+                  Studios & labs
+                </p>
+              </div>
+            </div>
           </div>
-          <Link
-            href="/admissions"
-            className="inline-flex w-fit items-center rounded bg-navy px-4 py-2 text-xs font-semibold text-white hover:bg-navy-dark"
-          >
-            Apply &amp; enquire online
-          </Link>
         </div>
       </section>
 
       {/* facilities */}
-      <section id="facilities" className="scroll-mt-24 border-y border-line bg-page">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-          <SectionHeading
-            eyebrow="Campus & facilities"
-            title="Studios, labs and rooms timetabled for practice"
-            description="Every section has an allotted studio, and laboratory time is protected in the weekly time table."
-          />
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {FACILITIES.map((facility) => (
-              <div key={facility.title} className="rounded-lg border border-line bg-white p-4">
-                <h3 className="text-[13px] font-semibold text-navy">{facility.title}</h3>
-                <p className="mt-1.5 text-[12px] leading-5 text-muted">{facility.detail}</p>
-              </div>
-            ))}
-          </div>
+      <section id="facilities" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+        <SectionHeading
+          eyebrow="Campus & facilities"
+          title="Rooms timetabled for making"
+          description="Every section gets an allotted studio and protected lab time in the weekly time table."
+        />
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {FACILITIES.map((facility) => (
+            <div
+              key={facility.title}
+              className="rounded-2xl border border-line bg-gradient-to-b from-white to-page/60 p-4 shadow-sm transition hover:shadow-md"
+            >
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-navy to-navy-light text-white shadow-sm">
+                <FacilityIcon name={facility.icon} />
+              </span>
+              <h3 className="mt-3 text-[13px] font-semibold text-navy">{facility.title}</h3>
+              <p className="mt-1 text-[11.5px] leading-5 text-muted">{facility.detail}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* student work */}
-      <section id="work" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <SectionHeading
-          eyebrow="Student work"
-          title="Work from the studios"
-          description="Selected outcomes from third and fourth year studio briefs, shown at the annual Canvas degree show."
-        />
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          {WORK.map((work) => (
-            <figure key={work.src} className="overflow-hidden rounded-lg border border-line bg-white">
+      {/* gallery preview */}
+      <section id="work" className="scroll-mt-24 border-y border-line bg-page">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading
+              eyebrow="Student work"
+              title="Straight from the studios"
+              description="Selected outcomes from the third and fourth year briefs, shown at Canvas — the annual degree show."
+            />
+            <Link
+              href="/gallery"
+              className="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-navy shadow-sm transition hover:border-navy/30"
+            >
+              Open gallery →
+            </Link>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-3 sm:grid-rows-2">
+            <figure className="group relative overflow-hidden rounded-[2rem] border border-line bg-white shadow-sm sm:col-span-2 sm:row-span-2">
               <Image
-                src={work.src}
-                alt={work.alt}
-                width={work.width}
-                height={work.height}
-                className="aspect-[4/3] w-full object-cover"
+                src={GALLERY_PREVIEW[0].src}
+                alt={GALLERY_PREVIEW[0].alt}
+                width={GALLERY_PREVIEW[0].width}
+                height={GALLERY_PREVIEW[0].height}
+                sizes="(min-width: 640px) 60vw, 100vw"
+                className="h-60 w-full object-cover transition duration-500 group-hover:scale-[1.02] sm:h-full"
               />
-              <figcaption className="px-4 py-3">
-                <p className="text-[13px] font-semibold text-ink">{work.title}</p>
-                <p className="mt-0.5 text-[11px] text-muted">{work.meta}</p>
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-dark/85 via-navy-dark/40 to-transparent p-5 pt-10 text-white">
+                <p className="text-sm font-semibold">{GALLERY_PREVIEW[0].title}</p>
+                <p className="text-[11px] text-white/70">{GALLERY_PREVIEW[0].meta}</p>
               </figcaption>
             </figure>
-          ))}
-        </div>
-        <div className="mt-6">
-          <Link
-            href="/gallery"
-            className="inline-flex rounded border border-navy/25 bg-white px-4 py-2 text-xs font-semibold text-navy hover:bg-page"
-          >
-            View the full gallery →
-          </Link>
+
+            {GALLERY_PREVIEW.slice(1).map((item) => (
+              <figure
+                key={item.src}
+                className="group relative overflow-hidden rounded-[1.5rem] border border-line bg-white shadow-sm"
+              >
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  width={item.width}
+                  height={item.height}
+                  sizes="(min-width: 640px) 33vw, 100vw"
+                  className="h-48 w-full object-cover transition duration-500 group-hover:scale-[1.03] sm:h-full"
+                />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-dark/85 via-navy-dark/30 to-transparent p-3 pt-8 text-white">
+                  <p className="text-[12.5px] font-semibold">{item.title}</p>
+                  <p className="text-[10.5px] text-white/70">{item.meta}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* placements */}
-      <section className="bg-navy text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-300">
-              Placements &amp; internships
-            </p>
-            <h2 className="mt-2 font-serif text-3xl leading-tight">
-              Studio practice that leads to work
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-white/75">
-              Final-year students take a six-week industry internship and present their portfolio to
-              visiting studios during the Canvas degree show. Placement cell support continues for a
-              year after graduation.
-            </p>
-            <p className="mt-4 text-[12.5px] text-white/60">
-              Roles offered: graphic designer · motion designer · UI designer · video editor · art
-              director · packaging designer
-            </p>
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+        <div className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(120deg,#2b0f5e_0%,#4c1d95_45%,#7c3aed_100%)] px-6 py-10 text-white shadow-2xl shadow-navy/20 sm:px-10">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-fuchsia-500/30 blur-3xl"
+          />
+          <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-amber-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+                Placements & internships
+              </p>
+              <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">
+                Studio practice that leads to work
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-white/70">
+                Final-year students take a six-week industry internship and present their portfolio to
+                visiting studios at Canvas. Placement support continues for a year after graduation.
+              </p>
+              <p className="mt-4 text-[12px] text-white/50">
+                Roles offered: graphic designer · motion designer · UI designer · video editor · art
+                director · packaging designer
+              </p>
+            </div>
+            <dl className="grid grid-cols-3 gap-3">
+              {[
+                { label: "Placement rate", value: "94%" },
+                { label: "Studio partners", value: "40+" },
+                { label: "Average package", value: "₹4.2 L" },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur"
+                >
+                  <dt className="text-[9.5px] uppercase tracking-[0.12em] text-white/55">
+                    {item.label}
+                  </dt>
+                  <dd className="mt-1 font-serif text-2xl leading-none text-white">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {[
-              { label: "Placement rate", value: "94%" },
-              { label: "Studio partners", value: "40+" },
-              { label: "Average package", value: "₹4.2 L" },
-            ].map((item) => (
-              <div key={item.label} className="rounded border border-white/15 bg-white/5 px-4 py-3">
-                <dt className="text-[10px] uppercase tracking-[0.14em] text-white/55">{item.label}</dt>
-                <dd className="mt-1 font-serif text-2xl leading-none text-white">{item.value}</dd>
+        </div>
+      </section>
+
+      {/* walkthrough */}
+      <section className="border-y border-line bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <SectionHeading
+            eyebrow="For the review meeting"
+            title="Presenting to the Principal — 3-minute walkthrough"
+            description="Sign in with the demo accounts (password demo123) and follow this order. Every screen is live and editable."
+          />
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {WALKTHROUGH.map((step, index) => (
+              <div
+                key={step.role}
+                className="rounded-2xl border border-line bg-gradient-to-b from-white to-page/70 p-5 shadow-sm"
+              >
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-navy to-navy-light text-sm font-bold text-white shadow-sm">
+                  {index + 1}
+                </span>
+                <p className="mt-3 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-navy-light">
+                  {step.role}
+                </p>
+                <h3 className="mt-1 font-serif text-lg text-navy">{step.title}</h3>
+                <p className="mt-2 text-[12.5px] leading-6 text-muted">{step.detail}</p>
               </div>
             ))}
-          </dl>
+          </div>
         </div>
       </section>
 
       {/* notices */}
-      <section id="notices" className="scroll-mt-24 border-y border-line bg-page">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.95fr_1.05fr]">
+      <section id="notices" className="scroll-mt-24 bg-page">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:py-20">
           <div>
             <SectionHeading
               eyebrow="Notice board"
               title="Latest circulars"
-              description="Notices published by the institute office appear here and on the student portal. Open a role to read the full circular."
+              description="Notices published by the institute office appear here and on the student portal."
             />
-            <div className="mt-6 rounded-lg border border-line bg-white p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+            <div className="mt-6 rounded-2xl border border-line bg-white p-5 shadow-sm">
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
                 Office hours
               </p>
-              <p className="mt-1 text-[13px] leading-6 text-ink/80">
+              <p className="mt-2 text-[13px] leading-6 text-ink/80">
                 Monday to Saturday · 09:30 to 17:00
                 <br />
                 Academic office, ground floor · {INSTITUTION.phone}
               </p>
             </div>
           </div>
-          <div className="rounded-lg border border-line bg-white p-4 sm:p-5">
-            <div className="mb-3 flex items-center justify-between">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
               <h3 className="font-serif text-lg text-navy">Published notices</h3>
-              <Link href="/login" className="text-xs font-semibold text-navy hover:text-navy-dark">
+              <Link
+                href="/login"
+                className="rounded-full border border-line px-3 py-1 text-[11px] font-semibold text-navy transition hover:border-navy/30"
+              >
                 View all →
               </Link>
             </div>
@@ -474,40 +644,79 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* contact */}
-      <section id="contact" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <SectionHeading eyebrow="Contact" title="Visit the campus" />
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
-          <div className="rounded-lg border border-line bg-white p-5">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Address</h3>
-            <p className="mt-2 text-[13.5px] leading-6 text-ink/80">{INSTITUTION.address}</p>
-            <p className="mt-2 text-[12px] text-muted">{INSTITUTION.affiliation}</p>
-          </div>
-          <div className="rounded-lg border border-line bg-white p-5">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-              Admissions office
-            </h3>
-            <p className="mt-2 text-[13.5px] leading-6 text-ink/80">
-              {INSTITUTION.phone}
-              <br />
-              {INSTITUTION.email}
+      {/* admissions CTA */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="flex flex-col gap-5 rounded-[2rem] border border-line bg-[linear-gradient(120deg,#fff7ed,#fdf2f8)] px-6 py-8 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-10">
+          <div>
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-amber-700">
+              Admissions open · Autumn 2027
             </p>
-            <p className="mt-2 text-[12px] text-muted">Principal · {INSTITUTION.principal}</p>
-          </div>
-          <div className="overflow-hidden rounded-lg border border-line bg-navy p-5 text-white">
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
-              How to reach
-            </h3>
-            <p className="mt-2 text-[13px] leading-6 text-white/80">
-              Zone-II, Maharana Pratap Nagar — 10 minutes from Habibganj railway station and 25
-              minutes from Bhopal airport.
+            <h2 className="mt-2 font-serif text-2xl leading-tight text-navy sm:text-3xl">
+              Come build a portfolio with us.
+            </h2>
+            <p className="mt-1 text-[12.5px] text-muted">
+              Portfolio review · {INSTITUTION.phone} · {INSTITUTION.email}
             </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
             <Link
-              href="/login"
-              className="mt-4 inline-flex rounded bg-white px-3 py-1.5 text-[11.5px] font-semibold text-navy hover:bg-page"
+              href="/admissions"
+              className="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-navy/20 transition hover:bg-navy-dark"
             >
-              Sign in to the portal
+              Apply & enquire
             </Link>
+            <Link
+              href="/faculty"
+              className="rounded-full border border-navy/20 bg-white px-5 py-2.5 text-sm font-semibold text-navy transition hover:border-navy/40"
+            >
+              Meet the faculty
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* contact */}
+      <section id="contact" className="scroll-mt-24 border-t border-line bg-page">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <SectionHeading eyebrow="Contact" title="Visit the campus" />
+          <div className="mt-8 grid gap-4 lg:grid-cols-3">
+            <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+              <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
+                Address
+              </h3>
+              <p className="mt-2 text-[13.5px] leading-6 text-ink/80">{INSTITUTION.address}</p>
+              <p className="mt-2 text-[12px] text-muted">{INSTITUTION.affiliation}</p>
+            </div>
+            <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
+              <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
+                Admissions office
+              </h3>
+              <p className="mt-2 text-[13.5px] leading-6 text-ink/80">
+                {INSTITUTION.phone}
+                <br />
+                {INSTITUTION.email}
+              </p>
+              <p className="mt-2 text-[12px] text-muted">Principal · {INSTITUTION.principal}</p>
+            </div>
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-dark to-navy-light p-5 text-white shadow-lg">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-fuchsia-500/30 blur-2xl"
+              />
+              <h3 className="relative text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                How to reach
+              </h3>
+              <p className="relative mt-2 text-[13px] leading-6 text-white/80">
+                Zone-II, Maharana Pratap Nagar — 10 minutes from Habibganj railway station and 25
+                minutes from Bhopal airport.
+              </p>
+              <Link
+                href="/login"
+                className="relative mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[11.5px] font-semibold text-navy transition hover:bg-page"
+              >
+                Sign in to the portal
+              </Link>
+            </div>
           </div>
         </div>
       </section>

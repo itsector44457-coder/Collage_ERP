@@ -46,7 +46,7 @@ export default function FacultyPage() {
             { label: "Programmes", value: number(DEPARTMENTS.length) },
             { label: "Avg. experience", value: `${averageExperience} yrs` },
           ].map((stat) => (
-            <div key={stat.label} className="rounded border border-line bg-white px-4 py-3">
+            <div key={stat.label} className="rounded-2xl border border-line bg-white px-4 py-3 shadow-sm">
               <dt className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
                 {stat.label}
               </dt>
@@ -65,7 +65,7 @@ export default function FacultyPage() {
         />
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DEPARTMENTS.map((dept) => (
-            <div key={dept.id} className="rounded-lg border border-line bg-white p-4">
+            <div key={dept.id} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
               <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-navy-light">
                 {dept.code}
               </p>
@@ -103,7 +103,7 @@ export default function FacultyPage() {
                   return (
                     <article
                       key={member.id}
-                      className="flex flex-col rounded-lg border border-line bg-white p-5"
+                      className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:shadow-md"
                     >
                       <div className="flex items-center gap-3">
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy/10 font-serif text-sm font-semibold text-navy">
@@ -172,7 +172,7 @@ export default function FacultyPage() {
       })}
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col gap-4 rounded-lg border border-line bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-serif text-xl text-navy">Want to teach with us?</h2>
             <p className="mt-1 text-[12.5px] text-muted">
@@ -182,7 +182,7 @@ export default function FacultyPage() {
           </div>
           <Link
             href="/#contact"
-            className="inline-flex w-fit rounded bg-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-dark"
+            className="inline-flex w-fit rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-navy/20 transition hover:bg-navy-dark"
           >
             Contact the academic office
           </Link>

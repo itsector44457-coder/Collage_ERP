@@ -208,9 +208,11 @@ src/
 
 - Palette: deep violet → fuchsia → amber brand gradient; the portal itself uses a calm
   violet-on-white institutional theme with clear tables.
-- The public site is a formal college homepage — serif display headings (Georgia), a violet
-  utility strip and header, alternating white/lilac bands, bordered stat cards and a
-  three-column footer — while the portal stays dense and table-first for daily use.
+- The public site is a modern institutional website: soft gradient-mesh hero with a
+  gradient-clipped headline, image-first studio card, glass demo-sign-in panel, a divided stat
+  strip, gradient-topped programme cards, icon facility grid, asymmetric gallery collage, a deep
+  violet placements band, rounded-pill filters and buttons, and a four-column footer. Serif
+  display type (Georgia) keeps it academic; the portal stays dense and table-first for daily use.
 - Responsive: sidebar collapses into a drawer under `lg`; every table scrolls horizontally on
   phones; forms are single-column on small screens.
 - Printed time tables and grade sheets use a `print` stylesheet; the PDF versions are built by

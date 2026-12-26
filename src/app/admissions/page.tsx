@@ -41,7 +41,7 @@ export default function AdmissionsPage() {
         <AdmissionForm programmes={DEPARTMENTS.map((dept) => ({ id: dept.id, code: dept.code, name: dept.name }))} />
 
         <div className="space-y-4">
-          <div className="rounded-lg border border-line bg-white p-5">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
             <h2 className="font-serif text-lg text-navy">Eligibility</h2>
             <ul className="mt-2 space-y-2 text-[12.5px] leading-6 text-muted">
               <li>• 10+2 in any stream (arts, science or commerce) from a recognised board.</li>
@@ -54,7 +54,7 @@ export default function AdmissionsPage() {
             </ul>
           </div>
 
-          <div className="rounded-lg border border-line bg-page p-5">
+          <div className="rounded-2xl border border-line bg-page p-5">
             <h2 className="font-serif text-lg text-navy">Documents checklist</h2>
             <ul className="mt-2 grid gap-1.5 text-[12.5px] text-ink/80">
               {DOCUMENTS.map((document) => (
@@ -68,7 +68,7 @@ export default function AdmissionsPage() {
             </ul>
           </div>
 
-          <div className="rounded-lg border border-line bg-white p-5">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
             <h2 className="font-serif text-lg text-navy">Important dates</h2>
             <dl className="mt-2 divide-y divide-line text-[12.5px]">
               {DATES.map((item) => (
@@ -80,7 +80,7 @@ export default function AdmissionsPage() {
             </dl>
           </div>
 
-          <div className="rounded-lg bg-navy p-5 text-white">
+          <div className="rounded-2xl bg-gradient-to-br from-navy-dark to-navy-light p-5 text-white shadow-lg">
             <h2 className="font-serif text-lg">Admissions office</h2>
             <p className="mt-2 text-[12.5px] leading-6 text-white/80">
               {INSTITUTION.address}
@@ -91,7 +91,7 @@ export default function AdmissionsPage() {
             </p>
             <Link
               href="/#contact"
-              className="mt-3 inline-flex rounded bg-white px-3 py-1.5 text-[11.5px] font-semibold text-navy hover:bg-page"
+              className="mt-3 inline-flex rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-navy hover:bg-page"
             >
               Campus visit directions
             </Link>
@@ -108,7 +108,7 @@ export default function AdmissionsPage() {
           />
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {DEPARTMENTS.map((dept) => (
-              <div key={dept.id} className="rounded-lg border border-line bg-white p-4">
+              <div key={dept.id} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
                 <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-navy-light">
                   {dept.code}
                 </p>

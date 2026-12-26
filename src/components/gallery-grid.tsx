@@ -25,7 +25,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             aria-selected={medium === option}
             onClick={() => setMedium(option)}
             className={cn(
-              "rounded border px-3 py-1.5 text-xs font-semibold transition",
+              "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
               medium === option
                 ? "border-navy bg-navy text-white"
                 : "border-line bg-white text-ink hover:bg-page",
@@ -46,7 +46,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             key={item.id}
             type="button"
             onClick={() => setActive(item)}
-            className="group overflow-hidden rounded-lg border border-line bg-white text-left hover:border-navy/40"
+            className="group overflow-hidden rounded-2xl border border-line bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-navy/30 hover:shadow-lg"
           >
             <span className="relative block aspect-[4/3] overflow-hidden bg-page">
               <Image
@@ -82,7 +82,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
           onClick={() => setActive(null)}
         >
           <div
-            className="w-full max-w-3xl rounded-lg border border-line bg-white p-3"
+            className="w-full max-w-3xl rounded-2xl border border-line bg-white p-3 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 px-1 pb-2">
