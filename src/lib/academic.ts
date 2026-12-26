@@ -23,6 +23,17 @@ import type { Student } from "./types";
  * store (so the students list, fees, attendance and reports all move together).
  */
 
+/** Where a student stood before a run, so the run can be undone. */
+export interface RunSnapshot {
+  id: string;
+  year: number;
+  semester: number;
+  classId: string;
+  status: Student["status"];
+  passOutSession?: string;
+  passOutDate?: string;
+}
+
 export interface PromotionRun {
   id: string;
   at: string;
@@ -34,10 +45,32 @@ export interface PromotionRun {
   graduated: number;
   retained: number;
   actor: string;
+  /** True when the run moved students into a new academic year (or graduated them). */
+  crossesYear: boolean;
+  /** Kept for older stored runs; a run never moves the session on by itself. */
+  advanced?: boolean;
+  /** Previous positions of the students this run touched (latest runs only). */
+  snapshots?: RunSnapshot[];
+}
+
+export interface SessionEvent {
+  id: string;
+  from: string;
+  to: string;
+  at: string;
+  actor: string;
 }
 
 export interface AcademicState {
   currentSession: string;
+  /** Every time the office opened the next academic year. */
+  sessionLog: SessionEvent[];
+  /**
+   * Sessions from which the office has already opened the next year. A session
+   * can be rolled over only once — running promotion again (for the remaining
+   * students) moves them forward but never bumps the label a second time.
+   */
+  rolledFrom: string[];
   history: PromotionRun[];
 }
 
@@ -51,7 +84,14 @@ export const DEFAULT_SESSION = INSTITUTION.academicYear;
  */
 export const ACADEMIC_SESSION_COOKIE = "esg_academic_session";
 
-const EMPTY: AcademicState = { currentSession: DEFAULT_SESSION, history: [] };
+const EMPTY: AcademicState = {
+  currentSession: DEFAULT_SESSION,
+  sessionLog: [],
+  rolledFrom: [],
+  history: [],
+};
+/** How many runs keep their student snapshots (undo support). */
+const SNAPSHOT_RUNS = 5;
 const listeners = new Set<() => void>();
 let current: AcademicState | null = null;
 
@@ -62,6 +102,12 @@ function normalise(raw: unknown): AcademicState {
       typeof input.currentSession === "string" && input.currentSession.trim()
         ? input.currentSession
         : DEFAULT_SESSION,
+    sessionLog: Array.isArray(input.sessionLog)
+      ? (input.sessionLog as SessionEvent[]).filter((row) => row && typeof row.from === "string")
+      : [],
+    rolledFrom: Array.isArray(input.rolledFrom)
+      ? (input.rolledFrom as string[]).filter((label) => typeof label === "string")
+      : [],
     history: Array.isArray(input.history) ? (input.history as PromotionRun[]) : [],
   };
 }
@@ -131,22 +177,23 @@ export function useAcademic() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const setSession = useCallback((session: string) => {
-    persist({ ...getSnapshot(), currentSession: session });
+    setSessionLabel(session);
   }, []);
+
+  const canUndo = Boolean(state.history[0]?.snapshots);
+  /** True when the current session has already been closed once. */
+  const sessionRolled = state.rolledFrom.includes(state.currentSession);
 
   const recordRun = useCallback((run: PromotionRun) => {
     const snapshot = getSnapshot();
-    persist({
-      currentSession: run.toSession,
-      history: [run, ...snapshot.history].slice(0, 25),
-    });
+    persist({ ...snapshot, history: [run, ...snapshot.history].slice(0, 25) });
   }, []);
 
   const reset = useCallback(() => {
     persist(EMPTY);
   }, []);
 
-  return { state, setSession, recordRun, reset };
+  return { state, setSession, recordRun, reset, canUndo, sessionRolled };
 }
 
 /* ------------------------------------------------------------------ */
@@ -332,29 +379,32 @@ export function promotedStudent(step: PromotionStep): Student {
 }
 
 /**
- * Apply the steps the office selected, log the run and move the session on when
- * the run completes an academic year (or graduates students).
+ * Apply the steps the office selected and log the run.
+ *
+ * A promotion only moves students. The academic session is opened separately by
+ * `openNextSession`, so promoting two batches in the same term can never push
+ * the session label forward twice — the label changes once per year, when the
+ * office closes the session.
  */
 export function applyPromotion({
   steps,
   fromSession,
   actor,
   mode,
-  advanceSession,
 }: {
   steps: PromotionStep[];
   fromSession: string;
   actor: string;
   mode: StepMode;
-  /** Override the automatic decision (rarely needed). */
-  advanceSession?: boolean;
 }): PromotionRun {
   const applied = steps.filter((step) => step.action !== "keep");
-  const autoAdvance = applied.some(
+  const before = getSnapshot();
+
+  // Session stays exactly where the office put it — promotion only moves students.
+  const crossesYear = applied.some(
     (step) => step.action === "graduate" || !step.holdsSession,
   );
-  const advance = advanceSession ?? autoAdvance;
-  const toSession = advance ? nextSessionLabel(fromSession) : fromSession;
+  const toSession = fromSession;
 
   const today = new Date().toISOString().slice(0, 10);
   updateStudents([
@@ -373,9 +423,21 @@ export function applyPromotion({
       .map((step) => ({ ...step.student, status: "Detained" as const })),
   ]);
 
+  const snapshots: RunSnapshot[] = steps
+    .filter((step) => step.action !== "keep" || step.notes.length > 0)
+    .map((step) => ({
+      id: step.student.id,
+      year: step.student.year,
+      semester: step.fromSem,
+      classId: step.student.classId,
+      status: step.student.status,
+      passOutSession: step.student.passOutSession,
+      passOutDate: step.student.passOutDate,
+    }));
+
   const run: PromotionRun = {
     id: `promo-${Date.now().toString(36)}`,
-    at: new Date().toISOString().slice(0, 10),
+    at: today,
     fromSession,
     toSession,
     mode,
@@ -383,11 +445,128 @@ export function applyPromotion({
     graduated: applied.filter((step) => step.action === "graduate").length,
     retained: steps.filter((step) => step.action === "keep" && step.notes.length > 0).length,
     actor,
+    crossesYear,
+    snapshots,
   };
 
-  const snapshot = getSnapshot();
-  persist({ currentSession: toSession, history: [run, ...snapshot.history].slice(0, 25) });
+  // Only the newest runs keep their snapshots — older history stays light.
+  const history = [run, ...before.history]
+    .slice(0, 25)
+    .map((item, index) =>
+      index < SNAPSHOT_RUNS ? item : { ...item, snapshots: undefined },
+    );
+
+  persist({
+    currentSession: before.currentSession,
+    sessionLog: before.sessionLog,
+    rolledFrom: before.rolledFrom,
+    history,
+  });
   return run;
+}
+
+/**
+ * Close the current session and open the next one.
+ *
+ * Runs once per session: `rolledFrom` remembers the labels that have already
+ * been closed, so a second click cannot push 2027–28 to 2028–29 by mistake.
+ */
+export function openNextSession({
+  actor,
+  force = false,
+}: {
+  actor: string;
+  /** Correct a wrong label even if this session was already closed once. */
+  force?: boolean;
+}): SessionEvent | null {
+  const snapshot = getSnapshot();
+  const from = snapshot.currentSession;
+  // A label that was closed once cannot be closed again by mistake.
+  if (!force && snapshot.rolledFrom.includes(from)) return null;
+  // The year was just opened and nothing has happened in it yet — promoting a
+  // batch (or force) is what unlocks the next rollover, so double clicks cannot
+  // walk the session forward two years at a time.
+  const justOpened = snapshot.sessionLog[0]?.to === from;
+  const used = snapshot.history.some((run) => run.fromSession === from);
+  if (!force && justOpened && !used) return null;
+  const to = nextSessionLabel(from);
+  const event: SessionEvent = {
+    id: `sess-${Date.now().toString(36)}`,
+    from,
+    to,
+    at: new Date().toISOString().slice(0, 10),
+    actor,
+  };
+  persist({
+    currentSession: to,
+    sessionLog: [event, ...snapshot.sessionLog].slice(0, 25),
+    rolledFrom: [...new Set([...snapshot.rolledFrom, from])],
+    history: snapshot.history,
+  });
+  return event;
+}
+
+/* ------------------------------------------------------------------ */
+/* Corrections: undo a run, reset the session, set the label by hand   */
+/* ------------------------------------------------------------------ */
+
+/** Resolve a student by id — the console passes its merged list. */
+export type StudentResolver = (id: string) => Student | undefined;
+
+/** Put every student touched by the latest run back where they were. */
+export function undoLastRun(resolve: StudentResolver): PromotionRun | null {
+  const snapshot = getSnapshot();
+  const [run] = snapshot.history;
+  if (!run?.snapshots) return null;
+
+  const restored: Student[] = [];
+  for (const item of run.snapshots) {
+    const student = resolve(item.id);
+    if (!student) continue;
+    restored.push({
+      ...student,
+      year: item.year,
+      semester: item.semester,
+      classId: item.classId,
+      status: item.status,
+      passOutSession: item.passOutSession,
+      passOutDate: item.passOutDate,
+    });
+  }
+  updateStudents(restored);
+
+  persist({
+    ...snapshot,
+    history: snapshot.history.slice(1),
+  });
+  return run;
+}
+
+/** Undo every run that still has snapshots, then clear the promotion history. */
+export function resetSession(resolve: StudentResolver): number {
+  let undone = 0;
+  let guard = 0;
+  while (guard < 30) {
+    const [run] = getSnapshot().history;
+    if (!run) break;
+    guard += 1;
+    if (run.snapshots) {
+      undoLastRun(resolve);
+      undone += 1;
+      continue;
+    }
+    // No snapshot (older run) — drop it from history and keep going.
+    persist({ ...getSnapshot(), history: getSnapshot().history.slice(1) });
+  }
+  persist(EMPTY);
+  return undone;
+}
+
+/** Let the office correct the session label by hand (e.g. after testing). */
+export function setSessionLabel(label: string): void {
+  const value = label.trim();
+  if (!value) return;
+  persist({ ...getSnapshot(), currentSession: value });
 }
 
 export function useCurrentSession(): string {

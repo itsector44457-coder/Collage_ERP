@@ -16,7 +16,11 @@ import {
   applyPromotion,
   DEFAULT_RULES,
   nextSessionLabel,
+  openNextSession,
   planStep,
+  resetSession,
+  setSessionLabel,
+  undoLastRun,
   useAcademic,
   type DeptInfo,
   type PromotionRules,
@@ -61,7 +65,7 @@ export function PromotionConsole({
 }) {
   const records = useRecords();
   const students = useMemo(() => mergeList<Student>(STUDENTS, records.students), [records.students]);
-  const { state, reset } = useAcademic();
+  const { state, canUndo } = useAcademic();
 
   const deptMap = useMemo(
     () => Object.fromEntries(departments.map((dept) => [dept.id, dept])) as Record<string, DeptInfo>,
@@ -77,6 +81,7 @@ export function PromotionConsole({
   const [deselected, setDeselected] = useState<Record<string, true>>({});
   const [confirming, setConfirming] = useState(false);
   const [result, setResult] = useState<PromotionRun | null>(null);
+  const [correctSession, setCorrectSession] = useState("");
 
   const onRoll = useMemo(
     () => students.filter((student) => student.status !== "Passed out"),
@@ -123,10 +128,76 @@ export function PromotionConsole({
   const willGraduate = movingSteps.filter((step) => step.action === "graduate").length;
   const heldCount = new Set(selectedHeld.map((step) => step.student.id)).size;
 
-  const advances =
+  /** The selected students would cross into a new academic year. */
+  const crossesYear =
     movingSteps.some((step) => step.action === "graduate") ||
     movingSteps.some((step) => !step.holdsSession);
-  const nextSession = advances ? nextSessionLabel(state.currentSession) : state.currentSession;
+  const nextSession = nextSessionLabel(state.currentSession);
+  /** The current session has already been closed once — no second rollover. */
+  const alreadyOpened = state.rolledFrom.includes(state.currentSession);
+  /** The year was just opened and nothing has run in it yet. */
+  const freshYear =
+    state.sessionLog[0]?.to === state.currentSession &&
+    !state.history.some((run) => run.fromSession === state.currentSession);
+  const closeBlocked = alreadyOpened || freshYear;
+  const closeButtonLabel = alreadyOpened
+    ? `Open ${nextSession} again`
+    : freshYear
+      ? `Close ${state.currentSession} anyway`
+      : `Close ${state.currentSession} → open ${nextSession}`;
+  const studentsInNextYear = steps.some((step) => !step.holdsSession && step.action === "promote");
+
+  function openSession(force = false) {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(
+        force
+          ? `Open ${nextSession} again? Only do this if you closed the year by mistake.`
+          : `Close ${state.currentSession} and open ${nextSession}? Promoted students already sit in the next year — their records, fees and timetables stay as they are.`,
+      )
+    ) {
+      return;
+    }
+    const opened = openNextSession({ actor, force });
+    if (!opened) {
+      window.alert(
+        `Session ${state.currentSession} cannot move to ${nextSession} yet — promote the passing batch first, or use “Close ${state.currentSession} anyway”.`,
+      );
+      return;
+    }
+    setResult(null);
+  }
+
+  function undoLatest() {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm("Undo the last promotion? Every student in that run goes back to their previous semester.")
+    ) {
+      return;
+    }
+    undoLastRun(resolveStudent);
+    setResult(null);
+    setDeselected({});
+  }
+
+  function resetEverything() {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(
+        "Undo every promotion in the history, restore the students and set the session back to the seeded year?",
+      )
+    ) {
+      return;
+    }
+    resetSession(resolveStudent);
+    setResult(null);
+    setDeselected({});
+    setCorrectSession("");
+  }
+
+  function resolveStudent(id: string) {
+    return students.find((student) => student.id === id);
+  }
 
   const alumni = students.filter((student) => student.status === "Passed out").length;
   const allVisibleSelected = pageRows.every((step) => !deselected[step.student.id]);
@@ -179,7 +250,13 @@ export function PromotionConsole({
         <StatCard
           label="Current session"
           value={state.currentSession}
-          hint={`Run opens ${nextSession}`}
+          hint={
+            alreadyOpened
+              ? `${nextSession} is already opened from here`
+              : freshYear
+                ? `${state.currentSession} was just opened — promote, then close`
+                : `Next session ${nextSession} opens only when you close this one`
+          }
           accent="navy"
         />
         <StatCard
@@ -201,6 +278,90 @@ export function PromotionConsole({
           accent={heldCount > 0 ? "danger" : "navy"}
         />
       </div>
+
+      {/* Session rollover — the only place the session label moves */}
+      <SectionCard
+        title="Academic session"
+        description="The session changes once, when you close the year. Promotion runs never touch it — so repeated promotions cannot push the year forward."
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-page px-3 py-3">
+          <div>
+            <p className="flex flex-wrap items-center gap-2 text-sm text-ink">
+              Running session <strong className="text-base">{state.currentSession}</strong>
+              <Badge tone={alreadyOpened ? "warning" : "success"}>
+                {alreadyOpened ? `${nextSession} already opened` : "Open"}
+              </Badge>
+            </p>
+            <p className="mt-0.5 text-[11.5px] text-muted">
+              {alreadyOpened
+                ? `This year was closed once already and ${nextSession} is the live session — correct the label below if the office needs a different year.`
+                : freshYear
+                  ? `${state.currentSession} has only just been opened and no promotion has run in it. Promote the passing batch first, or close it anyway if the year is genuinely finished.`
+                  : crossesYear || studentsInNextYear
+                    ? `Students have already crossed into the next year. When the year is done, close ${state.currentSession} and open ${nextSession}.`
+                    : `Close the year only after the final-semester students are passed out. The next label will be ${nextSession}.`}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className={closeBlocked ? SECONDARY_BUTTON : PRIMARY_BUTTON}
+              onClick={() => openSession(closeBlocked)}
+            >
+              {closeButtonLabel}
+            </button>
+          </div>
+        </div>
+
+        <details className="mt-3 rounded-md border border-line bg-surface px-3 py-2">
+          <summary className="cursor-pointer text-[13px] font-semibold text-ink">
+            Correct the session label or reopen a closed year
+          </summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+            <Field
+              label="Session label"
+              hint="Format like 2026–27. Use this when the office wants a different starting year."
+            >
+              <TextInput
+                value={correctSession}
+                placeholder={state.currentSession}
+                onChange={(event) => setCorrectSession(event.target.value)}
+              />
+            </Field>
+            <button
+              type="button"
+              className={SECONDARY_BUTTON}
+              disabled={!correctSession.trim() || correctSession.trim() === state.currentSession}
+              onClick={() => {
+                setSessionLabel(correctSession.trim());
+                setCorrectSession("");
+                setResult(null);
+              }}
+            >
+              Save label
+            </button>
+          </div>
+          <p className="mt-2 text-[11.5px] text-muted">
+            Changing the label does not move any student. It only relabels the year the office is
+            working in.
+          </p>
+        </details>
+
+        {state.sessionLog.length > 0 ? (
+          <ul className="mt-3 divide-y divide-line text-sm">
+            {state.sessionLog.slice(0, 5).map((event) => (
+              <li key={event.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <p className="font-medium text-ink">
+                  {event.from} → {event.to}
+                </p>
+                <p className="text-[11px] text-muted">
+                  {event.at} · by {event.actor}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </SectionCard>
 
       {/* One-click promotion */}
       <SectionCard
@@ -239,15 +400,10 @@ export function PromotionConsole({
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-page px-3 py-3">
           <div className="text-sm text-ink">
             <p>
-              Session <strong>{state.currentSession}</strong>
-              {advances ? (
-                <>
-                  {" "}
-                  → <strong className="text-emerald-700">{nextSession}</strong>
-                </>
-              ) : (
-                <span className="text-muted"> (stays the same for a mid-year semester step)</span>
-              )}
+              Session <strong>{state.currentSession}</strong>{" "}
+              <span className="text-muted">
+                (promotion never changes the session — you close the year yourself)
+              </span>
             </p>
             <p className="mt-0.5 text-[11.5px] text-muted">
               {number(willPromote)} promoted · {number(willGraduate)} marked passed out
@@ -322,9 +478,8 @@ export function PromotionConsole({
         {result ? (
           <div className="mt-3 rounded border border-emerald-200 bg-emerald-50 px-3 py-3 text-sm text-emerald-800">
             <p className="font-semibold">
-              Done — {number(result.promoted)} promoted, {number(result.graduated)} passed out,
-              session {result.fromSession}
-              {result.toSession !== result.fromSession ? ` → ${result.toSession}` : " continues"}.
+              Done — {number(result.promoted)} promoted, {number(result.graduated)} passed out · session{" "}
+              {result.fromSession} is still open.
             </p>
             <p className="mt-1 text-[12.5px]">
               Students list, class allotment and fee demand already read the new semester. Passed-out
@@ -548,21 +703,19 @@ export function PromotionConsole({
           title="Promotion history"
           description="Last 25 runs — stored in this browser"
           action={
-            <button
-              type="button"
-              className={DANGER_BUTTON}
-              onClick={() => {
-                if (
-                  typeof window !== "undefined" &&
-                  window.confirm("Reset the session and clear the promotion history?")
-                ) {
-                  reset();
-                  setResult(null);
-                }
-              }}
-            >
-              Reset session
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className={SECONDARY_BUTTON}
+                disabled={!canUndo}
+                onClick={undoLatest}
+              >
+                Undo last promotion
+              </button>
+              <button type="button" className={DANGER_BUTTON} onClick={resetEverything}>
+                Reset session
+              </button>
+            </div>
           }
         >
           {state.history.length === 0 ? (
@@ -573,9 +726,11 @@ export function PromotionConsole({
                 <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <div>
                     <p className="font-medium text-ink">
-                      {item.fromSession} → {item.toSession}
+                      Promotion run
                       <span className="ml-2 text-[11px] font-normal text-muted">
-                        {item.mode === "semester" ? "semester-wise" : "year-wise"}
+                        {item.mode === "semester" ? "semester-wise" : "year-wise"} · session{" "}
+                        {item.fromSession}
+                        {item.crossesYear ? ` · crossed into ${nextSessionLabel(item.fromSession)}` : ""}
                       </span>
                     </p>
                     <p className="text-[11px] text-muted">
@@ -596,9 +751,7 @@ export function PromotionConsole({
       {confirming ? (
         <Modal
           title="Confirm promotion"
-          description={`${MODES.find((item) => item.value === mode)?.title} · session ${state.currentSession}${
-            advances ? ` → ${nextSession}` : " continues"
-          }`}
+          description={`${MODES.find((item) => item.value === mode)?.title} · session ${state.currentSession} stays`}
           onClose={() => setConfirming(false)}
           footer={
             <>
@@ -626,21 +779,22 @@ export function PromotionConsole({
               </li>
             ) : null}
             <li>
-              Session: <strong>{state.currentSession}</strong>
-              {advances ? (
+              Session stays <strong>{state.currentSession}</strong>
+              {crossesYear ? (
                 <>
                   {" "}
-                  → <strong>{nextSession}</strong>
+                  — students cross into the next year, so{" "}
+                  <strong>{nextSession}</strong> can be opened next
                 </>
               ) : (
-                " (unchanged — semester step inside the same session)"
+                " (mid-year semester step)"
               )}
             </li>
           </ul>
           <p className="mt-3 rounded border border-line bg-page px-3 py-2 text-[11.5px] text-muted">
             Roll numbers, admission year, attendance, marks and fee receipts stay on the same
-            student record. This cannot be undone from here — use “Reset local data” on the
-            dashboard for a clean demo.
+            student record. Changed your mind? <strong className="text-ink">Undo last promotion</strong>{" "}
+            in the session card puts every student back.
           </p>
         </Modal>
       ) : null}
