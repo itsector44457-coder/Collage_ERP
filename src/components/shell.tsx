@@ -7,6 +7,7 @@ import type { NavGroup } from "@/lib/nav";
 import type { Session } from "@/lib/types";
 import { INSTITUTION } from "@/lib/data";
 import { cn } from "./ui";
+import { PrintButton } from "./print-button";
 
 function Seal({ small = false }: { small?: boolean }) {
   return (
@@ -70,9 +71,9 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-page">
-      <div className="brand-strip h-1.5 w-full" aria-hidden />
+      <div className="no-print brand-strip h-1.5 w-full" aria-hidden />
 
-      <header className="sticky top-0 z-30 bg-navy text-white shadow-sm">
+      <header className="no-print sticky top-0 z-30 bg-navy text-white shadow-sm">
         <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
           <button
             type="button"
@@ -112,6 +113,11 @@ export function PortalShell({
             </div>
           </div>
 
+          <PrintButton
+            label="Print"
+            className="rounded border border-white/30 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/10"
+          />
+
           <Link
             href="/logout"
             className="rounded border border-white/30 px-2.5 py-1.5 text-xs font-semibold hover:bg-white/10"
@@ -130,15 +136,27 @@ export function PortalShell({
       </header>
 
       <div className="mx-auto flex w-full max-w-7xl flex-1">
-        <aside className="hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
+        <aside className="no-print hidden w-64 shrink-0 border-r border-line bg-surface lg:block">
           <div className="sticky top-[86px] max-h-[calc(100vh-86px)] overflow-y-auto">
             {navList}
           </div>
         </aside>
 
-        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6">
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 sm:py-6 print:px-0 print:py-0">
+          <div className="print-only mb-4 border-b-2 border-black pb-2">
+            <p className="font-serif text-[15px] font-bold text-black">
+              {INSTITUTION.name}, {INSTITUTION.city}
+            </p>
+            <p className="text-[10px] text-black">
+              {INSTITUTION.address} · {INSTITUTION.affiliation}
+            </p>
+            <p className="text-[10px] text-black">
+              {INSTITUTION.phone} · {INSTITUTION.email} · Academic year {INSTITUTION.academicYear} (
+              {INSTITUTION.term}) · {session.designation}: {session.name}
+            </p>
+          </div>
           {children}
-          <footer className="mt-10 border-t border-line pt-4 text-[11px] leading-5 text-muted">
+          <footer className="no-print mt-10 border-t border-line pt-4 text-[11px] leading-5 text-muted">
             <p className="font-medium text-ink">
               Demonstration portal — {INSTITUTION.name}
             </p>
@@ -152,7 +170,7 @@ export function PortalShell({
       </div>
 
       {open ? (
-        <div className="fixed inset-0 z-40 lg:hidden">
+        <div className="no-print fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
             aria-label="Close navigation"

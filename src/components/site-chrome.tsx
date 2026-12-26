@@ -65,7 +65,7 @@ const SOCIALS = [
  */
 export function SiteHeader({ active, overlay = false }: { active?: string; overlay?: boolean }) {
   const utility = (
-    <div className={cn("border-b border-white/10", overlay ? "bg-[#150a2b]/80 backdrop-blur-md" : "bg-navy-dark")}>
+    <div className={cn("no-print border-b border-white/10", overlay ? "bg-[#150a2b]/80 backdrop-blur-md" : "bg-navy-dark")}>
       <div className="mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 py-2.5 text-[11.5px] text-white/65 [scrollbar-width:none] sm:px-6 [&::-webkit-scrollbar]:hidden">
         <nav aria-label="Quick links" className="flex items-center gap-4 whitespace-nowrap font-medium text-white/80">
           {UTILITY_LINKS.map((link) => (
@@ -225,7 +225,7 @@ export function SiteHeader({ active, overlay = false }: { active?: string; overl
 
   if (overlay) {
     return (
-      <div className="absolute inset-x-0 top-0 z-40">
+      <div className="no-print absolute inset-x-0 top-0 z-40">
         {utility}
         {identity}
       </div>
@@ -234,9 +234,9 @@ export function SiteHeader({ active, overlay = false }: { active?: string; overl
 
   return (
     <>
-      <div className="brand-strip h-1 w-full" aria-hidden />
+      <div className="no-print brand-strip h-1 w-full" aria-hidden />
       {utility}
-      <header className="sticky top-0 z-40">{identity}</header>
+      <header className="no-print sticky top-0 z-40">{identity}</header>
     </>
   );
 }
