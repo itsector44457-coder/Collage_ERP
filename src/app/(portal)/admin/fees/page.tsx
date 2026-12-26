@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeeDeskLink } from "@/components/records/fee-desk-link";
 import { FeeStatementButton } from "@/components/download-buttons";
 import { PrintButton } from "@/components/print-button";
 import { FilterBar } from "@/components/filter-bar";
@@ -68,6 +69,7 @@ export default async function AdminFeesPage({
 
   return (
     <>
+      <FeeDeskLink />
       <PageHeader
         title="Fees & Accounts"
         subtitle={`Semester fee demand and collection · Academic Year ${INSTITUTION.academicYear}`}
