@@ -46,11 +46,11 @@ export default function FacultyPage() {
             { label: "Programmes", value: number(DEPARTMENTS.length) },
             { label: "Avg. experience", value: `${averageExperience} yrs` },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-line bg-white px-4 py-3 shadow-sm">
+            <div key={stat.label} className="rounded-sm border border-line bg-white px-4 py-3 shadow-sm">
               <dt className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
                 {stat.label}
               </dt>
-              <dd className="mt-1 font-serif text-2xl leading-none text-navy">{stat.value}</dd>
+              <dd className="mt-1 font-serif text-2xl leading-none text-brand">{stat.value}</dd>
             </div>
           ))}
         </dl>
@@ -65,11 +65,11 @@ export default function FacultyPage() {
         />
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DEPARTMENTS.map((dept) => (
-            <div key={dept.id} className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-              <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-navy-light">
+            <div key={dept.id} className="rounded-sm border border-line bg-white p-4 shadow-sm">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-brand-light">
                 {dept.code}
               </p>
-              <p className="mt-1 font-serif text-base leading-tight text-navy">{dept.hod}</p>
+              <p className="mt-1 font-serif text-base leading-tight text-brand">{dept.hod}</p>
               <p className="mt-1 text-[11.5px] text-muted">Head · {dept.name}</p>
               <p className="mt-2 text-[11px] text-muted">Sanctioned intake {dept.intake}</p>
             </div>
@@ -86,10 +86,10 @@ export default function FacultyPage() {
             <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
               <div className="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-navy-light">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-light">
                     {dept.code}
                   </p>
-                  <h2 className="mt-1 font-serif text-2xl text-navy">{dept.name}</h2>
+                  <h2 className="mt-1 font-serif text-2xl text-brand">{dept.name}</h2>
                 </div>
                 <p className="text-[11.5px] text-muted">
                   {members.length} faculty · {SUBJECTS.filter((s) => s.deptId === dept.id).length}{" "}
@@ -103,10 +103,10 @@ export default function FacultyPage() {
                   return (
                     <article
                       key={member.id}
-                      className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:shadow-md"
+                      className="flex flex-col rounded-sm border border-line bg-white p-5 shadow-sm transition hover:shadow-md"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy/10 font-serif text-sm font-semibold text-navy">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/10 font-serif text-sm font-semibold text-brand">
                           {initials(member.name)}
                         </span>
                         <div className="min-w-0">
@@ -156,7 +156,7 @@ export default function FacultyPage() {
                       <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3 text-[11px]">
                         <a
                           href={`mailto:${member.email}`}
-                          className="break-all font-medium text-navy hover:text-navy-dark"
+                          className="break-all font-medium text-brand hover:text-brand-dark"
                         >
                           {member.email}
                         </a>
@@ -172,9 +172,9 @@ export default function FacultyPage() {
       })}
 
       <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-sm border border-line bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-serif text-xl text-navy">Want to teach with us?</h2>
+            <h2 className="font-serif text-xl text-brand">Want to teach with us?</h2>
             <p className="mt-1 text-[12.5px] text-muted">
               Send your résumé and a short teaching note — programme heads review applications every
               semester.
@@ -182,7 +182,7 @@ export default function FacultyPage() {
           </div>
           <Link
             href="/#contact"
-            className="inline-flex w-fit rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-navy/20 transition hover:bg-navy-dark"
+            className="inline-flex w-fit rounded-sm bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/20 transition hover:bg-brand-dark"
           >
             Contact the academic office
           </Link>

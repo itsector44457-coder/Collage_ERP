@@ -6,9 +6,10 @@ built with **Next.js 16** (App Router), **TypeScript** and **Tailwind CSS v4**. 
 (Director, Faculty, Student) share one data layer, and the director can **add, edit and delete**
 students, faculty and notices right from the browser.
 
-**Programmes:** BCA (3 years) · B.Sc. Computer Science (3 years) · PGDCA (1 year) · DCA
-(1 year), plus short-term certificates in Tally with GST, Web Designing and MS Office.
-Office hours 9:00 AM – 5:00 PM (Mon–Sat), morning batches from 7:30 AM.
+**Programmes:** BCA (3 years, 6 semesters) · PGDCA (1 year) · DCA (6 months) — one
+all-inclusive course fee of **₹15,000**. Office hours 9:00 AM – 5:00 PM (Mon–Sat), batches at
+7:30 AM, 11:00 AM and 4:00 PM. Counselling: Kapil Jain (`98272 76543`) and Rohit Jain
+(`98272 58203`).
 
 > **Demo data.** The institute's public details are real; every student, faculty member, fee
 > receipt and notice in the app is generated sample data.
@@ -28,31 +29,34 @@ Open <http://localhost:3000>. No database, `.env` or API key is needed.
 | ---- | ----- | -------- |
 | Director | `principal@grafixguna.in` | `demo123` |
 | Faculty | `amit.khare@grafixguna.in` | `demo123` |
-| Student | `nidhi.bose97@student.grafixguna.in` | `demo123` |
+| Student | `shruti.singh97@student.grafixguna.in` | `demo123` |
 
-The login screen has one-click buttons for all three accounts. Demo emails are also listed on
-the public website.
+The login screen has one-click buttons for all three accounts (the emails are listed there).
 
 ## What the demo covers
 
 ### Public website (`/`)
 
-An institutional college site in the style of an Indian computer institute homepage — sticky
-header with the institute seal, name and section navigation, plus:
+A classic Indian institute website in maroon-and-gold — the layout used by university and
+college portals: utility strip, identity block with seal, sticky maroon navigation, a scrolling
+notice ticker, then a two-column body with the notice board and helpdesk in the sidebar.
 
 | Section | Contents |
 | ------- | -------- |
-| Utility strip | Campus address, affiliation, phone, email, ERP portal link |
-| Hero | Academic-year badge, serif headline, demo portal CTA and a **demo sign-in** card with the three accounts and password |
-| Walkthrough | "Presenting to the Director — 3-minute walkthrough": dashboard, faculty and student steps |
-| About | Computer-lab learning points, lab photograph and institute stats |
-| Programmes | Four programme cards with duration, seats, subjects and head of programme, plus an admissions band |
-| Facilities | Eight labs, library and support facilities |
-| Student work | Three student projects from the annual exhibition |
-| After the course | Project mentoring, résumé support, teaching-assistant roles and higher-study guidance |
-| Notices | Live notice board (browser-published notices appear here) and office hours |
-| Contact | Address, admissions office, how to reach |
-| Footer | Institute details, programmes, quick links, portal links and demo note |
+| Utility strip | AISHE code, affiliation, office hours, email, phone, **ERP Login** |
+| Identity block | Round seal, institute name, tagline, "Admissions Open 2026–27" badge, Apply Now button |
+| Navigation | Home · About Us · Courses · Admission · Faculty · Gallery · Contact + counsellor link (mobile drawer via `<details>`) |
+| Notice ticker | Auto-scrolling latest circulars (pauses on hover, respects `prefers-reduced-motion`) |
+| Hero | Headline, four admission points, Apply / Explore buttons, campus photograph with fee–programme–year badge, four quick-action tiles |
+| About | Institute introduction, director's message, lab photograph and four stats |
+| Programmes | BCA / PGDCA / DCA rows with duration, eligibility, top careers and fee |
+| Facilities | Computer lab, smart classrooms, library and project lab photographs |
+| News & events | Three cards (admissions, certificate ceremony, project demo) |
+| Sidebar | Notice board, quick links, admission helpdesk (Kapil Jain / Rohit Jain, WhatsApp), subject count card |
+| Stats band | Established, course fee, first batch and Google rating |
+| Fee band | "One fee of ₹15,000 — nothing hidden" with links to the breakdown and application |
+| Gallery strip | Four campus photographs linking to the gallery |
+| Footer | Institute + AISHE, quick links, three courses, address and both counsellor numbers |
 
 Public pages beyond the homepage:
 
@@ -60,7 +64,9 @@ Public pages beyond the homepage:
 | ----- | ---- |
 | `/faculty` | Faculty directory — HOD cards, then every faculty member grouped by programme with qualification, experience, subjects, weekly load and contact |
 | `/gallery` | Student work gallery — nine pieces with a medium filter (poster, packaging, editorial, 3D, motion, UI/UX, film) and a click-to-enlarge view |
-| `/admissions` | Admission information (eligibility, documents, dates) and an **online enquiry form** that saves the enquiry in the browser |
+| `/courses` | Full course details for BCA, PGDCA and DCA — duration, eligibility, highlights, key subjects, careers, the ₹15,000 fee breakdown and the five-step admission process |
+| `/admissions` | Eligibility by course, documents checklist, dates, admission-office card and the **online enquiry form** with document upload |
+| `/contact` | Both counsellors with call/WhatsApp buttons, address and Google Maps link, batch timings, how to reach and a counselling CTA |
 | `/login` | Role-based login for the principal, faculty and students |
 
 ### Director portal (`/admin`)
@@ -68,11 +74,11 @@ Public pages beyond the homepage:
 | Page | What you can do |
 | ---- | --------------- |
 | Dashboard | Enrolment, faculty, fee collection and attendance KPIs, an SVG attendance trend, a fee-status donut, programme attendance bars, department table, low-attendance cases and notices |
-| **Students** | Search/filter, **add**, **edit**, **delete**, **view** (384 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status. **View** opens the student’s full report: initials avatar, profile, guardian, attendance with subject-wise register, semester grade sheets, fee account with receipts, class time table and student circulars — printable, and with **Download full report (PDF)** plus the ID card, bonafide, marksheet, fee statement and hall ticket buttons in one place |
+| **Students** | Search/filter, **add**, **edit**, **delete**, **view** (240 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status. **View** opens the student’s full report: initials avatar, profile, guardian, attendance with subject-wise register, semester grade sheets, fee account with receipts, class time table and student circulars — printable, and with **Download full report (PDF)** plus the ID card, bonafide, marksheet, fee statement and hall ticket buttons in one place |
 | **Faculty & Staff** | Search/filter, **add**, **edit**, **delete** (16 sample records) |
 | **Notices** | **Publish**, **edit**, **delete** and pin circulars |
-| Programmes & Sections | 4 programmes (BCA 3y, B.Sc. 3y, PGDCA 1y, DCA 1y) × 2 sections, class teacher, lab and attendance |
-| Courses & Subjects | 40 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
+| Programmes & Sections | 3 programmes (BCA 3y, PGDCA 1y, DCA 6 months) × 2 sections, class teacher, lab and attendance |
+| Courses & Subjects | 26 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
 | Labs & Classrooms | Computer labs, programming lab, Tally & accounting lab, project lab, library and smart classrooms |
 | Time Table | Period-wise weekly grid for any programme + year + section — generated in the browser from the live subject list, so it is always in sync with the PDF and the printed page |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
@@ -129,16 +135,16 @@ students, faculty and notices added or edited in the browser.
 | ----- | ---- | -------- |
 | Overview | 30 | Institute details, academic year, export timestamp, record counts, sheet index |
 | Programmes | 4 | Code, HOD, intake, students, faculty, sections, attendance %, fee demand/collected/due |
-| Students | 384 | Roll, name, programme, class, email, phone, guardian, gender, category, DOB, blood group, address, status, attendance %, fee status and dues |
+| Students | 240 | Roll, name, programme, class, email, phone, guardian, gender, category, DOB, blood group, address, status, attendance %, fee status and dues |
 | Faculty | 16 | Designation, programme, qualification, contact, experience, subjects taught, weekly periods |
-| Subjects | 80 | Code, subject, programme, year, credits, allotted faculty |
-| Sections | 16 | Lab, class teacher, strength, attendance %, fee demand and collection |
-| Time Table | 576 | Long format: programme · year · section · day · period · subject · faculty · lab · type |
-| Attendance | 384 | Periods held/attended, percentage and standing (regular / shortage) |
-| Fees | 384 | Total, paid, due, status and due date per student |
-| Fee Receipts | 318 | Every transaction: receipt number, date, student, amount, mode |
-| Fee Structure | 8 | Seven fee heads plus the all-inclusive total (≈ ₹20,300) |
-| Exams | 12 | Mid semester, end semester and practical/viva schedules |
+| Subjects | 26 | Code, subject, programme, year, credits, allotted faculty |
+| Sections | 10 | Lab, class teacher, strength, attendance %, fee demand and collection |
+| Time Table | 360 | Long format: programme · year · section · day · period · subject · faculty · lab · type |
+| Attendance | 240 | Periods held/attended, percentage and standing (regular / shortage) |
+| Fees | 240 | Total, paid, due, status and due date per student |
+| Fee Receipts | 197 | Every transaction: receipt number, date, student, amount, mode |
+| Fee Structure | 8 | Six fee heads plus the all-inclusive total (₹15,000) |
+| Exams | 9 | Mid semester, end semester and practical/viva schedules |
 | Notices | 8 | Title, category, audience, date, pinned flag and full text |
 
 Every sheet has a frozen header row, filter arrows, sized columns and Indian rupee /
@@ -250,18 +256,16 @@ src/
 
 ## Design notes
 
-- Palette: deep violet → fuchsia → amber brand gradient; the portal itself uses a calm
-  violet-on-white institutional theme with clear tables.
-- The public site follows the classic Indian institute layout: a slim navy utility strip (quick
-  links, email, phone, social tiles) above a two-tier identity header, and a **full-bleed campus
-  photograph hero** with a centred uppercase headline, gradient scrim and floating stat strip —
-  on the homepage the header floats over the photo, inner pages use a sticky white header.
-  Below that: gradient-topped programme cards, icon facility grid, asymmetric gallery collage, a
-  deep violet "after the course" band, rounded-pill filters and buttons, and a four-column footer. Serif
-  display type (Georgia) keeps it academic; the portal stays dense and table-first for daily use.
-- Campus photography lives in `public/images/campus-building.webp` (hero) and
-  `public/images/hero-studio.webp` (about section) — the images are illustrative, no real
-  campus photographs are shipped.
+- Portal palette: calm violet-on-white institutional theme with clear tables.
+- The **public website** uses the classic Indian institute palette — deep maroon (`brand`),
+  gold accents, cream bands — with a utility strip, seal block, sticky maroon navigation, a
+  scrolling notice ticker and a two-column body (notice board, quick links and helpdesk in the
+  sidebar). The **portal** keeps the calm violet-on-white admin theme so tables stay readable.
+  Serif display type (Georgia) keeps both academic.
+- Photography lives in `public/images/`: `campus-front.jpg` (hero, contact), `lab-computers.jpg`
+  (about, facilities), `classroom.jpg`, `library.jpg`, `project-work.jpg`, `admission-office.jpg`
+  and `certificate-day.jpg` (gallery, news). The photographs are illustrative — they show the
+  kind of campus, labs and classrooms the institute runs, not surveyed pictures of the building.
 - Responsive: sidebar collapses into a drawer under `lg`; every table scrolls horizontally on
   phones; forms are single-column on small screens.
 - Printed time tables and grade sheets use a `print` stylesheet; the PDF versions are built by

@@ -29,12 +29,12 @@ export default async function AdminDepartmentsPage({
     <>
       <PageHeader
         title="Programmes & Sections"
-        subtitle="BCA and B.Sc. run three academic years, PGDCA and DCA run one year — two sections per year. Lab allotment and class teachers are managed by the programme head."
+        subtitle="BCA runs three academic years; PGDCA runs one year and DCA one six-month semester — two sections per year. Lab allotment and class teachers are managed by the programme head."
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Programmes" }]}
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Programmes" value={number(DEPARTMENTS.length)} hint="Design programmes" />
+        <StatCard label="Programmes" value={number(DEPARTMENTS.length)} hint="BCA · PGDCA · DCA" />
         <StatCard label="Sanctioned intake" value={number(totalIntake)} hint="Seats approved by the academic council" accent="saffron" />
         <StatCard label="Sections running" value={number(totalSections)} hint="Each programme × its years × 2 sections" accent="green" />
         <StatCard label="Subjects offered" value={number(SUBJECTS.length)} hint="Across all programmes and years" />

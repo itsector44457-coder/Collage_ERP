@@ -9,8 +9,10 @@ export interface Department {
   established: number;
   intake: number;
   hod: string;
-  /** Years of study — BCA/B.Sc. are 3-year programmes, DCA/PGDCA are 1-year. */
+  /** Academic years used for classes, subjects and exams (DCA runs one semester in year 1). */
   years: number;
+  /** Public duration label, e.g. "3 Years (6 Semesters)". */
+  duration: string;
 }
 
 export interface Faculty {

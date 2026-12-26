@@ -25,9 +25,9 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             aria-selected={medium === option}
             onClick={() => setMedium(option)}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
+              "rounded-sm px-3.5 py-1.5 text-xs font-semibold transition",
               medium === option
-                ? "border-navy bg-navy text-white"
+                ? "border-brand bg-brand text-white"
                 : "border-line bg-white text-ink hover:bg-page",
             )}
           >
@@ -46,7 +46,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
             key={item.id}
             type="button"
             onClick={() => setActive(item)}
-            className="group overflow-hidden rounded-2xl border border-line bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-navy/30 hover:shadow-lg"
+            className="group overflow-hidden rounded-sm border border-line bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg"
           >
             <span className="relative block aspect-[4/3] overflow-hidden bg-page">
               <Image
@@ -57,7 +57,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
               />
-              <span className="absolute left-2 top-2 rounded bg-white/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-navy">
+              <span className="absolute left-2 top-2 rounded bg-white/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-brand">
                 {item.medium}
               </span>
             </span>
@@ -75,14 +75,14 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
 
       {active ? (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-navy-dark/70 p-4 sm:p-8"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-brand-dark/70 p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
           aria-label={active.title}
           onClick={() => setActive(null)}
         >
           <div
-            className="w-full max-w-3xl rounded-2xl border border-line bg-white p-3 shadow-2xl"
+            className="w-full max-w-3xl rounded-sm border border-line bg-white p-3 shadow-2xl"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 px-1 pb-2">

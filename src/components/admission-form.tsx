@@ -34,7 +34,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
   const [submitted, setSubmitted] = useState<Enquiry | null>(null);
 
   const input =
-    "h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus:border-navy focus:ring-1 focus:ring-navy focus:outline-none";
+    "h-11 w-full rounded-sm border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none";
   const label = "text-[11px] font-semibold uppercase tracking-wide text-muted";
 
   async function pickFiles(fileList: FileList | null) {
@@ -114,7 +114,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
 
   if (submitted) {
     return (
-      <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm sm:p-6">
+      <div className="rounded-sm border border-emerald-200 bg-emerald-50 p-5 shadow-sm sm:p-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700">
           Enquiry received
         </p>
@@ -156,7 +156,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
               setMessage("");
               setDocuments([]);
             }}
-            className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-white hover:bg-navy-dark"
+            className="rounded-sm bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-dark"
           >
             Submit another enquiry
           </button>
@@ -184,10 +184,10 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
   return (
     <form
       onSubmit={submit}
-      className="grid gap-3 rounded-3xl border border-line bg-white p-5 shadow-lg shadow-navy/5 sm:grid-cols-2 sm:p-6"
+      className="grid gap-3 rounded-sm border border-line bg-white p-5 shadow-lg shadow-brand/5 sm:grid-cols-2 sm:p-6"
     >
       <div className="sm:col-span-2">
-        <h2 className="font-serif text-xl text-navy">Admission enquiry</h2>
+        <h2 className="font-serif text-xl text-brand">Admission enquiry</h2>
         <p className="mt-1 text-[12.5px] text-muted">
           Fill this form and the admissions office will call you back. Fields marked * are required.
         </p>
@@ -266,7 +266,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
       <label className="flex flex-col gap-1 sm:col-span-2">
         <span className={label}>Message</span>
         <textarea
-          className="min-h-24 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-navy focus:ring-1 focus:ring-navy focus:outline-none"
+          className="min-h-24 w-full rounded-sm border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:ring-1 focus:ring-brand focus:outline-none"
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           placeholder="Portfolio, eligibility or campus visit questions"
@@ -276,7 +276,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
       <div className="flex flex-col gap-2 sm:col-span-2">
         <span className={label}>Portfolio / documents (optional)</span>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-navy/30 bg-page/60 px-3 py-2 text-xs font-semibold text-navy hover:border-navy/60">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-dashed border-brand/30 bg-page/60 px-3 py-2 text-xs font-semibold text-brand hover:border-brand/60">
             Attach files
             <input
               type="file"
@@ -321,7 +321,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <button
           type="submit"
-          className="rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-navy/20 transition hover:bg-navy-dark"
+          className="rounded-sm bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand/20 transition hover:bg-brand-dark"
         >
           Submit enquiry
         </button>
