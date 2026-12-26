@@ -208,11 +208,15 @@ src/
 
 - Palette: deep violet → fuchsia → amber brand gradient; the portal itself uses a calm
   violet-on-white institutional theme with clear tables.
-- The public site is a modern institutional website: soft gradient-mesh hero with a
-  gradient-clipped headline, image-first studio card, glass demo-sign-in panel, a divided stat
-  strip, gradient-topped programme cards, icon facility grid, asymmetric gallery collage, a deep
-  violet placements band, rounded-pill filters and buttons, and a four-column footer. Serif
+- The public site follows the classic Indian institute layout: a slim navy utility strip (quick
+  links, email, phone, social tiles) above a two-tier identity header, and a **full-bleed campus
+  photograph hero** with a centred uppercase headline, gradient scrim and floating stat strip —
+  on the homepage the header floats over the photo, inner pages use a sticky white header.
+  Below that: gradient-topped programme cards, icon facility grid, asymmetric gallery collage, a
+  deep violet placements band, rounded-pill filters and buttons, and a four-column footer. Serif
   display type (Georgia) keeps it academic; the portal stays dense and table-first for daily use.
+- Campus photography lives in `public/images/campus-building.webp` (hero) and
+  `public/images/hero-studio.webp` (about section).
 - Responsive: sidebar collapses into a drawer under `lg`; every table scrolls horizontally on
   phones; forms are single-column on small screens.
 - Printed time tables and grade sheets use a `print` stylesheet; the PDF versions are built by

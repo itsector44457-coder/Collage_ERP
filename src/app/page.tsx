@@ -186,154 +186,78 @@ export default function HomePage() {
 
   return (
     <div className="bg-white">
-      <SiteHeader active="Home" />
+      <SiteHeader active="Home" overlay />
 
       {/* hero */}
-      <section className="relative overflow-hidden bg-[linear-gradient(180deg,#fbf9ff_0%,#f3edff_55%,#ffffff_100%)]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-violet-300/40 blur-3xl"
+      <section className="relative isolate flex min-h-[86vh] flex-col justify-end overflow-hidden bg-[#120a24] text-white">
+        <Image
+          src="/images/campus-building.webp"
+          alt="ES Graphics Institute campus in Bhopal — terracotta and glass facade with a landscaped entrance plaza"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover object-[50%_42%]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute right-0 top-24 h-72 w-72 rounded-full bg-fuchsia-300/30 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-amber-200/30 blur-3xl"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(11,6,22,0.88)_0%,rgba(11,6,22,0.55)_30%,rgba(11,6,22,0.22)_52%,rgba(11,6,22,0.72)_82%,rgba(11,6,22,0.95)_100%)]"
         />
 
-        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 lg:pb-20 lg:pt-16">
-          <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <div>
-              <Link
-                href="/admissions"
-                className="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-amber-800 shadow-sm backdrop-blur transition hover:border-amber-400"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                Admissions open · Autumn 2027
-                <span aria-hidden>→</span>
-              </Link>
+        <div className="mx-auto w-full max-w-6xl px-4 pb-20 pt-44 text-center sm:px-6 lg:pb-24 lg:pt-56">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-amber-200 backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            Admissions open · Autumn 2027
+          </p>
 
-              <h1 className="mt-6 font-serif text-[2.6rem] leading-[1.04] tracking-tight text-navy sm:text-5xl lg:text-6xl">
-                A design campus
-                <br />
-                <span className="bg-gradient-to-r from-navy-light via-fuchsia-600 to-amber-500 bg-clip-text text-transparent">
-                  built like a studio.
-                </span>
-              </h1>
+          <h1 className="mx-auto mt-6 max-w-5xl text-[1.7rem] font-extrabold uppercase leading-[1.2] tracking-tight text-white sm:text-4xl lg:text-[3rem] lg:leading-[1.12]">
+            Studio-based design campus
+            <span className="mx-1.5 text-amber-300/90 sm:mx-3">||</span>
+            Barkatullah University affiliated
+            <span className="mx-1.5 text-amber-300/90 sm:mx-3">||</span>
+            Bhopal
+          </h1>
 
-              <p className="mt-5 max-w-xl text-[15px] leading-7 text-muted">
-                {INSTITUTION.name} teaches graphic design, animation and VFX, UI/UX and multimedia
-                production in Bhopal. Studios, juries, attendance, fees and results all run through
-                one role-based ERP.
-              </p>
+          <p className="mx-auto mt-5 max-w-2xl text-[13.5px] leading-7 text-white/80 sm:text-[15px]">
+            Graphic design, animation &amp; VFX, UI/UX and multimedia production — taught in working
+            studios with live briefs, weekly critiques and an end-semester jury.
+          </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/login"
-                  className="rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-navy/20 transition hover:bg-navy-dark"
-                >
-                  Open demo portal
-                </Link>
-                <a
-                  href="#programmes"
-                  className="rounded-full border border-navy/20 bg-white/80 px-6 py-3 text-sm font-semibold text-navy backdrop-blur transition hover:border-navy/40"
-                >
-                  Explore programmes
-                </a>
-              </div>
-
-              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-muted">
-                {["4-year studio programmes", "Barkatullah University affiliated", "Portfolio-first juries"].map(
-                  (point) => (
-                    <li key={point} className="flex items-center gap-1.5">
-                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4">
-                          <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
-                      {point}
-                    </li>
-                  ),
-                )}
-              </ul>
-            </div>
-
-            <div>
-              <div className="overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-2xl shadow-navy/10 ring-1 ring-line">
-                <Image
-                  src="/images/hero-studio.webp"
-                  alt="Students working at drafting tables in the design studio"
-                  width={1280}
-                  height={720}
-                  priority
-                  sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-                <div className="flex items-center justify-between gap-3 px-5 py-3.5">
-                  <div>
-                    <p className="text-[12.5px] font-semibold text-ink">Inside the studio</p>
-                    <p className="text-[11px] text-muted">
-                      {CLASSES[0]?.room ?? "GD-STU-301"} · daylight drafting bays
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-navy/5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-navy">
-                    {INSTITUTION.academicYear}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-4 rounded-2xl border border-line bg-white/90 p-4 shadow-xl shadow-navy/5 backdrop-blur">
-                <div className="flex items-center justify-between">
-                  <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
-                    Demo sign-in
-                  </p>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                    Live data
-                  </span>
-                </div>
-                <ul className="mt-2.5 space-y-1.5">
-                  {(["admin", "staff", "student"] as const).map((role) => {
-                    const account = DEMO_ACCOUNTS.find((item) => item.role === role);
-                    return (
-                      <li
-                        key={role}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-page/80 px-3 py-1.5"
-                      >
-                        <span className="text-[12px] font-semibold text-ink">{ROLE_LABEL[role]}</span>
-                        <span className="truncate font-mono text-[10px] text-muted">
-                          {account?.email ?? ""}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="mt-2.5 flex items-center justify-between text-[11px]">
-                  <span className="text-muted">
-                    Password <span className="font-mono font-semibold text-ink">demo123</span>
-                  </span>
-                  <Link href="/login" className="font-semibold text-navy hover:text-navy-dark">
-                    Go to login →
-                  </Link>
-                </div>
-              </div>
-            </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/admissions"
+              className="rounded-full bg-white px-6 py-3 text-[13px] font-semibold text-navy shadow-xl shadow-black/30 transition hover:bg-amber-50"
+            >
+              Apply for admission
+            </Link>
+            <a
+              href="#programmes"
+              className="rounded-full border border-white/40 bg-white/10 px-6 py-3 text-[13px] font-semibold text-white backdrop-blur transition hover:bg-white/20"
+            >
+              Explore programmes
+            </a>
           </div>
 
-          <dl className="relative z-10 mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-lg shadow-navy/5 sm:grid-cols-4">
-            {stats.map((stat) => (
-              <div key={stat.label} className="bg-white px-5 py-4">
-                <dt className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1 font-serif text-3xl leading-none text-navy">
-                  {number(stat.value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <p className="mt-7 text-[10px] uppercase tracking-[0.18em] text-white/50 sm:text-[10.5px]">
+            {INSTITUTION.name} · Maharana Pratap Nagar, Bhopal · Est. 2009 · {INSTITUTION.academicYear}
+          </p>
         </div>
+      </section>
+
+      {/* stat strip */}
+      <section className="relative z-10 bg-white">
+        <dl className="mx-auto -mt-12 grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-2xl shadow-navy/15 sm:grid-cols-4">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="flex flex-col-reverse items-center bg-white px-5 py-5 text-center"
+            >
+              <dt className="mt-1.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-muted">
+                {stat.label}
+              </dt>
+              <dd className="font-serif text-3xl leading-none text-navy">{number(stat.value)}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       {/* programmes */}
@@ -430,8 +354,8 @@ export default function HomePage() {
           <div className="relative">
             <div className="overflow-hidden rounded-[2rem] border border-white/70 bg-white shadow-xl shadow-navy/10 ring-1 ring-line">
               <Image
-                src="/images/gallery-editorial.webp"
-                alt="Studio critique in progress with printed layouts on the table"
+                src="/images/hero-studio.webp"
+                alt="Students working at drafting tables in the design studio"
                 width={1200}
                 height={800}
                 sizes="(min-width: 1024px) 45vw, 100vw"
@@ -605,6 +529,41 @@ export default function HomePage() {
                 <p className="mt-2 text-[12.5px] leading-6 text-muted">{step.detail}</p>
               </div>
             ))}
+          </div>
+
+          <div className="mt-6 rounded-[2rem] bg-[linear-gradient(120deg,#2e1065,#4c1d95_45%,#7c3aed)] p-5 text-white shadow-xl shadow-navy/20 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                  Demo sign-in · password demo123
+                </p>
+                <p className="mt-1 font-serif text-lg leading-snug">
+                  Open the portal as the principal, a faculty member or a student.
+                </p>
+              </div>
+              <Link
+                href="/login"
+                className="rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-navy transition hover:bg-amber-50"
+              >
+                Go to login →
+              </Link>
+            </div>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+              {(["admin", "staff", "student"] as const).map((role) => {
+                const account = DEMO_ACCOUNTS.find((item) => item.role === role);
+                return (
+                  <li
+                    key={role}
+                    className="rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 backdrop-blur"
+                  >
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">
+                      {ROLE_LABEL[role]}
+                    </p>
+                    <p className="truncate font-mono text-[10.5px] text-white/80">{account?.email ?? ""}</p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
       </section>
