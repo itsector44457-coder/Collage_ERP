@@ -19,7 +19,7 @@ function Seal({ small = false }: { small?: boolean }) {
       )}
       style={{ outline: "2px solid rgba(224,122,31,0.9)", outlineOffset: "2px" }}
     >
-      ESG
+      GIG
     </span>
   );
 }
@@ -161,9 +161,9 @@ export function PortalShell({
               Demonstration portal — {INSTITUTION.name}
             </p>
             <p>
-              This is a demo application built for presentation purposes. The institute name,
-              faculty, students and all records are sample data and do not represent any real
-              design institute.
+              This is a demo application built for presentation purposes. The institute details
+              are those published by Grafix Institute, Guna; every student, faculty member, fee
+              receipt and notice shown here is generated sample data.
             </p>
           </footer>
         </main>

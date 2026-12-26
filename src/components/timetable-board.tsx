@@ -179,7 +179,7 @@ export function TimetableBoard({
               { label: "Programme", value: current.deptName },
               { label: "Class", value: `${current.deptCode}-${current.year}0${current.section === "A" ? "1" : "2"}` },
               { label: "Class teacher", value: current.classTeacher },
-              { label: "Studio", value: current.room },
+              { label: "Lab", value: current.room },
               { label: "Strength", value: current.strength },
               { label: "Term", value: academicTerm },
             ]}
@@ -205,8 +205,8 @@ export function TimetableBoard({
             ))}
           </ul>
           <p className="mt-3 text-xs text-muted">
-            Saturday: periods 1 to 3 only. Studio sessions run as two consecutive periods and are
-            marked in the grid.
+            Saturday: periods 1 to 3 only. Practical sessions run as two consecutive periods in the
+            lab and are marked in the grid.
           </p>
         </SectionCard>
       </div>

@@ -102,7 +102,7 @@ export default async function LoginPage({
                     type="email"
                     required
                     defaultValue={params.email ?? ""}
-                    placeholder="principal@esgraphics.in"
+                    placeholder="principal@grafixguna.in"
                     autoComplete="username"
                     className="mt-1 h-10 w-full rounded border border-line bg-surface px-3 text-sm text-ink focus:border-navy focus:ring-1 focus:ring-navy focus:outline-none"
                   />

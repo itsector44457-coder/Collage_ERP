@@ -5,9 +5,9 @@ import { DEPARTMENTS, FACULTY, SUBJECTS, facultySchedule } from "@/lib/data";
 import { number } from "@/lib/format";
 
 export const metadata: Metadata = {
-  title: "Faculty · ES Graphics Institute, Bhopal",
+  title: "Faculty · Grafix Institute, Guna",
   description:
-    "Meet the studio leads, designers, animators and researchers who teach at ES Graphics Institute, Bhopal.",
+    "Meet the programme heads and computer science faculty who teach at Grafix Institute, Guna.",
 };
 
 function initials(name: string): string {
@@ -36,8 +36,8 @@ export default function FacultyPage() {
 
       <PageHero
         eyebrow="Faculty"
-        title="Practising designers who teach"
-        description="Studio leads, animators, researchers and film-makers — every faculty member runs a professional practice alongside teaching, and reviews student work in weekly critique."
+        title="Teachers who code and teach"
+        description="Programmers, database specialists and mathematics teachers — every faculty member runs lab batches, sets weekly assignments and prepares students for the university examination."
       >
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:max-w-2xl sm:grid-cols-4">
           {[
@@ -61,7 +61,7 @@ export default function FacultyPage() {
         <SectionHeading
           eyebrow="Leadership"
           title="Heads of programme"
-          description="Each programme is led by a head who chairs the semester juries and mentors final-year portfolios."
+          description="Each programme is led by a head who conducts internal assessment and mentors final-year projects."
         />
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {DEPARTMENTS.map((dept) => (
@@ -176,7 +176,7 @@ export default function FacultyPage() {
           <div>
             <h2 className="font-serif text-xl text-navy">Want to teach with us?</h2>
             <p className="mt-1 text-[12.5px] text-muted">
-              Send your portfolio and a short teaching note — studio leads review applications every
+              Send your résumé and a short teaching note — programme heads review applications every
               semester.
             </p>
           </div>

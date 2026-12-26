@@ -47,7 +47,7 @@ export default async function AdminExamsPage({
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Ongoing examinations" value={number(ongoing)} hint="End semester theory papers" />
         <StatCard label="Completed" value={number(completed)} accent="green" hint="Mid semester examinations" />
-        <StatCard label="Scheduled" value={number(scheduled)} accent="saffron" hint="Portfolio review & studio viva" />
+        <StatCard label="Scheduled" value={number(scheduled)} accent="saffron" hint="Practical examination &amp; viva" />
         <StatCard label="Hall ticket eligible" value={number(eligible)} hint={`${shortAttendance} shortage · ${feeDefaulters} fee dues`} />
       </div>
 
@@ -71,7 +71,7 @@ export default async function AdminExamsPage({
               { value: "", label: "All types" },
               { value: "Mid Semester", label: "Mid Semester" },
               { value: "End Semester", label: "End Semester" },
-              { value: "Portfolio Jury", label: "Portfolio Jury / Viva" },
+              { value: "Practical / Viva", label: "Practical / Viva" },
             ],
           },
         ]}

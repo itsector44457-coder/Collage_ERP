@@ -41,9 +41,9 @@ export default async function StudentTimetablePage() {
       <div className="mt-4">
         <SectionCard title="How to read this time table" description="Notes for students">
           <ul className="list-disc space-y-2 pl-4 text-sm leading-6 text-muted">
-            <li>Theory periods are of 55 minutes each; studio sessions run for two consecutive periods.</li>
+            <li>Theory periods are of 55 minutes each; practical sessions run for two consecutive periods in the lab.</li>
             <li>Saturday has only three periods — the remaining day is used for sports and club activities.</li>
-            <li>Studio batches are displayed on the notice board of the respective programme.</li>
+            <li>Lab batches are displayed on the notice board of the respective programme.</li>
             <li>Any change in the schedule is published through the notices module.</li>
           </ul>
         </SectionCard>

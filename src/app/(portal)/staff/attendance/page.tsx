@@ -76,7 +76,7 @@ export default async function StaffAttendancePage() {
               ))}
             </ul>
             <p className="mt-3 text-[11px] text-muted">
-              Subjects added by the Principal on Courses &amp; Subjects also appear in the section
+              Subjects added at the office on Courses &amp; Subjects also appear in the section
               selector above.
             </p>
           </SectionCard>

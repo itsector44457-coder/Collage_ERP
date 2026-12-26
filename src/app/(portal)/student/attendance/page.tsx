@@ -108,7 +108,7 @@ export default async function StudentAttendancePage() {
             <p className="text-sm leading-6 text-muted">
               If a subject falls below 75%, the class teacher informs the guardian and the student
               must attend remedial classes. A consolidated shortage list is reviewed by the
-              Principal before hall tickets are issued.
+              office before hall tickets are issued.
             </p>
           </SectionCard>
         </div>

@@ -33,7 +33,6 @@ const YEARS = [
   { value: "1", label: "1st Year" },
   { value: "2", label: "2nd Year" },
   { value: "3", label: "3rd Year" },
-  { value: "4", label: "4th Year" },
 ];
 const SECTIONS = [
   { value: "A", label: "Section A" },
@@ -549,7 +548,7 @@ export function StudentsManager({
                 type="email"
                 value={form.email}
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
-                placeholder="student@student.esgraphics.in"
+                placeholder="student@student.grafixguna.in"
               />
             </Field>
 

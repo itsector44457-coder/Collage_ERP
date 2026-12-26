@@ -40,7 +40,7 @@ export default function AdminDashboard() {
   return (
     <>
       <PageHeader
-        title="Principal's Dashboard"
+        title="Director's Dashboard"
         subtitle={`${INSTITUTION.name} · Academic Year ${ACADEMIC_YEAR} · ${INSTITUTION.term}`}
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Dashboard" }]}
         actions={

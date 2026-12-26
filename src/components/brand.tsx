@@ -3,7 +3,7 @@ import { cn } from "./ui";
 /** Gradient brand mark used on the public site and login screen. */
 export function BrandMark({
   className,
-  label = "esg",
+  label = "GIG",
 }: {
   className?: string;
   label?: string;

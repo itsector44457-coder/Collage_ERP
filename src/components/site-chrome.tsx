@@ -23,8 +23,8 @@ export function Seal({ className }: { className?: string }) {
     >
       <span className="absolute inset-[3px] rounded-full border border-navy/35" />
       <span className="flex flex-col items-center leading-none">
-        <span className="text-[13px] font-black tracking-tight">ESG</span>
-        <span className="mt-1 text-[4.5px] font-semibold uppercase tracking-[0.16em]">Bhopal</span>
+        <span className="text-[13px] font-black tracking-tight">GIG</span>
+        <span className="mt-1 text-[4.5px] font-semibold uppercase tracking-[0.16em]">Guna</span>
       </span>
     </span>
   );
@@ -321,7 +321,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-[12.5px]">
             <li>
               <Link href="/login" className="transition hover:text-white">
-                Principal / Faculty / Student login
+                Director / Faculty / Student login
               </Link>
             </li>
             <li>
@@ -344,7 +344,7 @@ export function SiteFooter() {
       </div>
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-[11px] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© 2026 {INSTITUTION.name}, Bhopal. All rights reserved.</p>
+          <p>© 2026 {INSTITUTION.name}, Guna (MP). All rights reserved.</p>
           <p className="text-white/40">Demo build for institutional review · data resets with the browser</p>
         </div>
       </div>

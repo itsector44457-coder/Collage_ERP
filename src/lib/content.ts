@@ -37,11 +37,11 @@ export const DEPARTMENT_SUMMARY_MODULES = [
   {
     title: "Notices & Circulars",
     description:
-      "Principal and department circulars published to students, faculty or the entire campus.",
+      "Office and department circulars published to students, faculty or the entire campus.",
   },
   {
     title: "Role-based Access",
     description:
-      "Separate portals for the Principal, faculty and students — each sees only what they need.",
+      "Separate portals for the director, faculty and students — each sees only what they need.",
   },
 ];

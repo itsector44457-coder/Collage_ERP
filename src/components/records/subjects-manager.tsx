@@ -204,7 +204,7 @@ export function SubjectsManager({
           <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">Year</span>
           <SelectInput value={year} onChange={(event) => setYear(event.target.value)}>
             <option value="">All years</option>
-            {[1, 2, 3, 4].map((value) => (
+            {[1, 2, 3].map((value) => (
               <option key={value} value={String(value)}>
                 {YEAR_LABEL[value]} Year
               </option>
@@ -369,7 +369,7 @@ export function SubjectsManager({
                   });
                 }}
               >
-                {[1, 2, 3, 4].map((value) => (
+                {[1, 2, 3].map((value) => (
                   <option key={value} value={String(value)}>
                     {YEAR_LABEL[value]} Year
                   </option>

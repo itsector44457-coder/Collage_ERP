@@ -175,7 +175,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
           </p>
         ) : null}
         <p className="mt-3 text-[11px] text-emerald-800/70">
-          Principal can see this enquiry under Administration → Admission enquiries.
+          office can see this enquiry under Administration → Admission enquiries.
         </p>
       </div>
     );

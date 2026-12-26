@@ -6,7 +6,7 @@ import type { Faculty, Notice, Student, Subject } from "./types";
 /**
  * Demo-friendly local record store.
  *
- * The seeded dataset in `data.ts` stays untouched; anything the Principal adds,
+ * The seeded dataset in `data.ts` stays untouched; anything the office adds,
  * edits or deletes in the browser is layered on top of it and persisted in
  * localStorage. That keeps the demo simple (no database) while still letting the
  * portal be edited live during a presentation.

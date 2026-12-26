@@ -148,7 +148,7 @@ export function MarksEntry({
         <p className="text-sm font-semibold text-ink">No subject is allotted to you yet</p>
         <p className="mx-auto mt-1 max-w-md text-xs text-muted">
           Marks entry opens once a subject in that programme and year is allotted to your faculty
-          record. The Principal can allot subjects from Courses &amp; Subjects.
+          record. The office can allot subjects from Courses &amp; Subjects.
         </p>
       </div>
     );

@@ -21,7 +21,7 @@ const DESIGNATIONS = [
   "Associate Professor",
   "Assistant Professor",
   "Visiting Faculty",
-  "Studio Instructor",
+  "Lab Instructor",
 ];
 
 interface FormState {
@@ -272,7 +272,7 @@ export function FacultyManager({
                 type="email"
                 value={form.email}
                 onChange={(event) => setForm({ ...form, email: event.target.value })}
-                placeholder="name@esgraphics.in"
+                placeholder="name@grafixguna.in"
               />
             </Field>
 

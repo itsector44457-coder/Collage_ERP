@@ -5,9 +5,9 @@ import { PageHero, SectionHeading, SiteFooter, SiteHeader } from "@/components/s
 import { DEPARTMENTS, INSTITUTION, SUBJECTS } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Admissions & enquiry · ES Graphics Institute, Bhopal",
+  title: "Admissions & enquiry · Grafix Institute, Guna",
   description:
-    "Admissions for the next design batch at ES Graphics Institute, Bhopal — programmes, eligibility, documents and an online enquiry form.",
+    "Admissions 2026–27 at Grafix Institute, Guna — BCA, B.Sc. Computer Science, PGDCA, DCA and certificate courses, with eligibility, documents and an online enquiry form.",
 };
 
 const DOCUMENTS = [
@@ -16,13 +16,13 @@ const DOCUMENTS = [
   "Category certificate (if applicable)",
   "Aadhaar card copy",
   "Six passport photographs",
-  "Portfolio of 6–8 creative works (PDF or print)",
+  "Domicile certificate (MP candidates) and gap certificate, if applicable",
 ];
 
 const DATES = [
-  { label: "Enquiry window", value: "Open now" },
-  { label: "Portfolio review", value: "Second week of May" },
-  { label: "First list", value: "Last week of May" },
+  { label: "Admissions 2026–27", value: "Open now" },
+  { label: "Morning batch", value: "Starts 7:30 AM" },
+  { label: "Merit list", value: "Rolling, on 10+2 marks" },
   { label: "Session begins", value: "1 August 2027" },
 ];
 
@@ -33,8 +33,8 @@ export default function AdmissionsPage() {
 
       <PageHero
         eyebrow="Admissions"
-        title="Admissions open for Autumn 2027"
-        description="Four-year design programmes in graphic design, animation and VFX, UI/UX and multimedia production. Selection is through a portfolio review and a short interview — no entrance exam for the design programmes."
+        title="Admissions open for the 2026–27 session"
+        description="BCA, B.Sc. Computer Science, PGDCA and DCA affiliated to Makhanlal Chaturvedi National University (MCU), Bhopal — plus short-term certificates in Tally with GST, Web Designing and MS Office. Admission is merit-based on 10+2 marks; no separate entrance test."
       />
 
       <section className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
@@ -44,13 +44,10 @@ export default function AdmissionsPage() {
           <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
             <h2 className="font-serif text-lg text-navy">Eligibility</h2>
             <ul className="mt-2 space-y-2 text-[12.5px] leading-6 text-muted">
-              <li>• 10+2 in any stream (arts, science or commerce) from a recognised board.</li>
-              <li>• Minimum 50% aggregate; relaxation as per state rules.</li>
-              <li>
-                • Portfolio of 6–8 works — sketches, posters, photography, code, film clips or
-                anything that shows how you think.
-              </li>
-              <li>• No entrance test for design programmes; the jury reviews the portfolio.</li>
+              <li>• BCA / B.Sc.: 10+2 in any stream from a recognised board, minimum 45% aggregate.</li>
+              <li>• PGDCA: any bachelor&apos;s degree; DCA: 10+2 or equivalent.</li>
+              <li>• Certificate courses (Tally with GST, Web Designing, MS Office): open to 10+2 pass students and working professionals.</li>
+              <li>• Merit-based admission on qualifying marks; seats are filled on a rolling basis.</li>
             </ul>
           </div>
 
@@ -87,7 +84,7 @@ export default function AdmissionsPage() {
               <br />
               {INSTITUTION.phone} · {INSTITUTION.email}
               <br />
-              Monday to Saturday, 09:30 – 17:00
+              Monday to Saturday, 9:00 AM – 5:00 PM · morning batches from 7:30 AM
             </p>
             <Link
               href="/#contact"
@@ -103,8 +100,8 @@ export default function AdmissionsPage() {
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           <SectionHeading
             eyebrow="Programmes"
-            title="Choose your studio"
-            description={`${SUBJECTS.length} subjects across four programmes, taught in studio batches of 60 students.`}
+            title="Choose your programme"
+            description={`${SUBJECTS.length} subjects across four programmes, taught in lab batches with one student per computer.`}
           />
           <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {DEPARTMENTS.map((dept) => (
@@ -114,8 +111,30 @@ export default function AdmissionsPage() {
                 </p>
                 <p className="mt-1 font-serif text-base leading-tight text-navy">{dept.name}</p>
                 <p className="mt-1 text-[11px] text-muted">
-                  4 years · intake {dept.intake} · head {dept.hod}
+                  {dept.years} {dept.years === 1 ? "year" : "years"} · intake {dept.intake} · head {dept.hod}
                 </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-line bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <SectionHeading
+            eyebrow="Short-term certificates"
+            title="Skill courses alongside the degrees"
+            description="Three to six month certificate batches with a printed certificate from the institute — morning and evening timings."
+          />
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {[
+              { title: "Tally with GST", detail: "Tally Prime, GST returns, payroll and accounting practice on live data sets." },
+              { title: "Web Designing", detail: "HTML, CSS, JavaScript, responsive layouts and a hosted portfolio site." },
+              { title: "MS Office", detail: "Word, Excel, PowerPoint, typing speed and internet basics for office work." },
+            ].map((course) => (
+              <div key={course.title} className="rounded-2xl border border-line bg-page p-4">
+                <p className="text-[13px] font-semibold text-navy">{course.title}</p>
+                <p className="mt-1 text-[11.5px] leading-5 text-muted">{course.detail}</p>
               </div>
             ))}
           </div>

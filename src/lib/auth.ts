@@ -7,8 +7,8 @@ const COOKIE_NAME = "esg_session";
 
 const staffUser = FACULTY.find((f) => f.name === "Mr. Amit Khare") ?? FACULTY[2];
 const studentUser =
-  STUDENTS.find((s) => s.classId === "gd-3-A" && s.gender === "Female") ??
-  STUDENTS.find((s) => s.classId === "gd-3-A") ??
+  STUDENTS.find((s) => s.classId === "bca-3-A" && s.gender === "Female") ??
+  STUDENTS.find((s) => s.classId === "bca-3-A") ??
   STUDENTS[0];
 
 export const DEMO_ACCOUNTS: {
@@ -23,10 +23,10 @@ export const DEMO_ACCOUNTS: {
   {
     role: "admin",
     id: "principal",
-    email: "principal@esgraphics.in",
+    email: "principal@grafixguna.in",
     password: "demo123",
-    name: "Dr. R. K. Shrivastava",
-    designation: "Principal",
+    name: "Director, Grafix Institute",
+    designation: "Director",
     summary: "Full institute control — students, staff, fees, exams and reports.",
   },
   {
@@ -56,7 +56,7 @@ export const ROLE_HOME: Record<Role, string> = {
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
-  admin: "Principal / Administration",
+  admin: "Director / Administration",
   staff: "Faculty",
   student: "Student",
 };
