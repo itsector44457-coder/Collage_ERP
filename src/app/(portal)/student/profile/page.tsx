@@ -1,3 +1,4 @@
+import { IdCardButton, BonafideButton } from "@/components/download-buttons";
 import {
   Badge,
   KeyValue,
@@ -22,6 +23,23 @@ export default async function StudentProfilePage() {
   const attendance = getStudentAttendance(student.id);
   const fee = getFee(student.id);
   const results = getResults(student.id);
+  const identity = {
+    name: student.name,
+    roll: student.roll,
+    programme: student.deptName,
+    year: student.year,
+    section: student.section,
+    guardian: student.guardian,
+    guardianPhone: student.guardianPhone,
+    email: student.email,
+    phone: student.phone,
+    dob: prettyDate(student.dob),
+    bloodGroup: student.bloodGroup,
+    address: student.address,
+    admissionYear: student.admissionYear,
+    category: student.category,
+    gender: student.gender,
+  };
   const cgpa =
     results.length === 0
       ? 0
@@ -33,7 +51,13 @@ export default async function StudentProfilePage() {
         title="My Profile"
         subtitle="Personal, academic and contact details as recorded in the institute register."
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "My Profile" }]}
-        actions={<Badge tone={student.status === "Active" ? "success" : "danger"}>{student.status}</Badge>}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={student.status === "Active" ? "success" : "danger"}>{student.status}</Badge>
+            <IdCardButton student={identity} />
+            <BonafideButton student={identity} />
+          </div>
+        }
       />
 
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -92,7 +116,7 @@ export default async function StudentProfilePage() {
               items={[
                 { label: "Guardian", value: student.guardian },
                 { label: "Guardian mobile", value: student.guardianPhone },
-                { label: "Relation", value: student.gender === "Male" ? "Father" : "Father / Mother" },
+                { label: "Relation", value: "Father / Guardian" },
                 { label: "Emergency", value: student.guardianPhone },
               ]}
             />

@@ -2,13 +2,18 @@
 
 import { useState } from "react";
 import {
+  downloadBonafide,
   downloadClassTimetable,
   downloadFacultySchedule,
   downloadFeeReceipt,
   downloadFeeStatement,
+  downloadHallTicket,
+  downloadIdCard,
   downloadMarksheet,
   type PdfFeeRecord,
   type PdfFeeTransaction,
+  type PdfIdentityStudent,
+  type PdfPaper,
   type PdfSemester,
   type PdfStudent,
   type PdfTimetableRow,
@@ -167,6 +172,58 @@ export function FacultyScheduleButton({
       label="Download schedule PDF"
       variant="outline"
       onDownload={() => downloadFacultySchedule({ facultyName, designation, schedule })}
+    />
+  );
+}
+
+export function BonafideButton({
+  student,
+  purpose,
+}: {
+  student: PdfIdentityStudent;
+  purpose?: string;
+}) {
+  return (
+    <DownloadButton
+      label="Bonafide certificate"
+      variant="outline"
+      onDownload={() => downloadBonafide({ student, purpose })}
+    />
+  );
+}
+
+export function IdCardButton({ student }: { student: PdfIdentityStudent }) {
+  return (
+    <DownloadButton
+      label="Download ID card"
+      variant="outline"
+      onDownload={() => downloadIdCard({ student })}
+    />
+  );
+}
+
+export function HallTicketButton({
+  student,
+  examTitle,
+  examType,
+  seatNo,
+  papers,
+  eligibility,
+}: {
+  student: PdfIdentityStudent;
+  examTitle: string;
+  examType: string;
+  seatNo: string;
+  papers: PdfPaper[];
+  eligibility?: string;
+}) {
+  return (
+    <DownloadButton
+      label="Hall ticket"
+      variant="outline"
+      onDownload={() =>
+        downloadHallTicket({ student, examTitle, examType, seatNo, papers, eligibility })
+      }
     />
   );
 }

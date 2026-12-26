@@ -74,8 +74,16 @@ institute letterhead, academic year, page numbers and signature blocks.
 | Principal → Fees | Fee statement for any student in the ledger | *Download fee statement* (per row) |
 | Time Table (admin + student) | Class time table in landscape, breaks shaded, Saturday shown as a short day | *Download time table PDF* |
 | Faculty → Time Table | Personal schedule grouped by working day | *Download schedule PDF* |
+| Student → Profile | Bonafide certificate — A4, framed, watermark, round seal, Principal signature, purpose line | *Bonafide certificate* |
+| Student → Profile | Identity card — front (photo box, roll number, blood group) and back (address, contacts, signatures) with cut guides | *Download ID card* |
+| Student → Results | Examination hall ticket — seat number, paper-wise date/time/room schedule, eligibility line, instructions, invigilator signatures | *Hall ticket* |
 
 The print buttons (`Print`, browser print-to-PDF) are kept alongside the PDF buttons.
+
+The hall ticket is built from the student's own programme/year subjects, skips Sundays, alternates
+morning (09:30–12:30) and afternoon (14:00–17:00) slots and derives a seat number from the roll
+number. The identity card is laid out at 92 × 58 mm with a dashed cut border so it can be printed
+on card stock and trimmed.
 
 > PDFs use the built-in Helvetica font, which has no ₹ glyph, so amounts inside the documents
 > read `Rs. 55,000`. The portal screens still show ₹.
@@ -118,7 +126,7 @@ src/
     ├── data.ts                 # deterministic demo dataset + aggregates
     ├── records.ts              # localStorage overlay for added/edited/deleted records
     ├── auth.ts                 # demo accounts, session cookie, role guards
-    ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables
+    ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables, certificate, ID card
     ├── demo-store.ts           # attendance + marks persistence
     ├── format.ts               # INR, date and attendance helpers
     └── query.ts                # filtering and pagination helpers
