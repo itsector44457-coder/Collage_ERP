@@ -77,13 +77,15 @@ Public pages beyond the homepage:
 | **Students** | Search/filter, **add**, **edit**, **delete**, **view** (240 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status. **View** opens the student’s full report: initials avatar, profile, guardian, attendance with subject-wise register, semester grade sheets, fee account with receipts, class time table and student circulars — printable, and with **Download full report (PDF)** plus the ID card, bonafide, marksheet, fee statement and hall ticket buttons in one place |
 | **Faculty & Staff** | Search/filter, **add**, **edit**, **delete** (16 sample records) |
 | **Notices** | **Publish**, **edit**, **delete** and pin circulars |
-| Programmes & Sections | 3 programmes (BCA 3y, PGDCA 1y, DCA 6 months) × 2 sections, class teacher, lab and attendance |
+| **Programmes & Sections** | **Add / edit / delete programmes** (code, full name, short name, years, semesters, sanctioned intake, established, head of programme) on top of the three seeded ones. Every saved programme gets Year 1–N × Section A/B classes, appears in the subject basket, students form, fee desk and time-table picker, and can carry its own **subjects added straight from the programme card**. Cards show live subjects / sections / students, plus the full section table and the subject basket with per-subject delete |
 | Courses & Subjects | 26 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
 | **Labs & Classrooms** | Room register seeded with 25 rooms (classrooms, computer labs, Tally lab, project lab, library, seminar hall, server room). **Add / edit / delete** rooms, **allot or release** a lab or classroom to any section, put a room under **maintenance**, and filter by type, programme or status. Allotment is persisted (`esg.rooms.v1`) and the class **time table + its PDF follow the allotted room**; the student report shows the same lab. Capacity, machine count and section-wise allotment status are summarised as stat cards |
 | **Alumni & Certificates** | Pass-out register: every passed-out student keeps their roll number, programme, admission year, the **session they left in**, contact and fee position — nothing is deleted when a session closes. Search / programme / pass-out-session filters, four counters (alumni, certificates issued, programmes, dues left at leaving) and a **certificate register**. Issue printable **Transfer, Character, Migration and Bonafide** certificates with an automatic serial (`GIG/TC/2026-27/001`), purpose line and director signature; any certificate can be reprinted or removed from the register |
 | **Session & Promotion** | One-click promotion. Every student on roll is pre-selected; untick anyone who should stay, narrow by programme or semester, then press **Promote N students**. Two clear modes — **Semester-wise** (Sem 1 → 2 stays in the same session, Sem 2 → 3 opens the next session, BCA stops after Sem 6) and **Year-wise** (Sem 1 → 3, Sem 3 → 5, final year passes out). Optional attendance / fee-due checks sit in a collapsed panel and are off by default. A confirmation dialog shows exactly what will happen, and the history keeps the last 25 runs with promoted / passed-out counts. Roll numbers, attendance, marks and receipts stay on the same student record |
 | Time Table | Period-wise weekly grid for any programme + year + section, generated in the browser from the live subject list. **Editable**: click any period to change subject, faculty, room or type, keep the period free, or undo the edit — saved in this browser (`esg.timetable.v1`) and shown on the student and faculty views too. The PDF and print use the same edited rows |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
+| **Faculty Leave** | Leave register: pending / approved counted as stat cards, who is away today, new application (type, dates with auto day count, reason), approve / reject / delete, and per-row decision record |
+| **Library** | Book catalogue (14 seeded titles, programme-wise, copies, shelf, ISBN) with add / edit / delete, **issue a copy to a student** with a 7/14/21/30-day loan, an issued register with **₹2 per late day fine**, one-click return and last-25 return history |
 | Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF, plus a printable **Fee defaulters & reminder list** (highest dues first, with guardian contacts) |
 | **Fee Collection** | Live collection desk: session-wise demand for every student (₹15,000 all-inclusive per session), search by name/roll/programme, status filter, four counters (demand, collected, outstanding, receipts this session), part or full payment with mode and note, printable receipt after every collection, and a list of this session's collections with delete. Seeded receipts count only for the seeded session, so a new session after promotion starts with a fresh demand |
 | Examinations | Mid/end semester + **practical/viva** schedules, hall-ticket eligibility, and paper-wise dates generated from the live subject list (new subjects appear with a **New** badge) |
@@ -180,7 +182,9 @@ Printing uses the web page itself — no separate document layout, no export ste
 3. The change appears in the table immediately and is stored in this browser
    (`localStorage`, key `esg.records.v2`; rooms use `esg.rooms.v1`, sessions and
    promotion history use `esg.academic.v1`, fee collections use `esg.fees.v1`, time-table
-   edits use `esg.timetable.v1`, issued certificates use `esg.certificates.v1`). The live session
+   edits use `esg.timetable.v1`, issued certificates use `esg.certificates.v1`, programmes
+   use `esg.programmes.v1`, library issue/return uses `esg.library.v1` and faculty leave uses
+   `esg.leave.v1`). The live session
    label is also mirrored into the `esg_academic_session` cookie so server-rendered headers and
    print letterheads show the promoted session. **Reset local data** clears all of these stores in
    one click.
@@ -256,6 +260,9 @@ src/
 │   ├── timetable-board.tsx     # browser-generated time table, period editor, print/PDF toolbar
 │   ├── faculty-schedule-board.tsx # faculty weekly schedule from the live subject list
 │   ├── alumni-register.tsx     # pass-out register + printable certificates
+│   ├── programmes-manager.tsx  # programme CRUD + subject creation
+│   ├── library-board.tsx       # catalogue, issue/return desk with fines
+│   ├── leave-board.tsx         # faculty leave register with approvals
 │   ├── attendance-marker.tsx   # faculty attendance entry
 │   ├── marks-entry.tsx         # faculty marks entry
 │   ├── fee-payment.tsx         # student portal payment (writes a real receipt)
@@ -282,6 +289,9 @@ src/
     ├── timetable.ts            # pure deterministic time-table / faculty-schedule builder + edit overlays
     ├── timetable-store.ts      # saved period edits per class (esg.timetable.v1)
     ├── semester.ts             # semester ↔ year helpers (BCA 6, PGDCA 2, DCA 1)
+    ├── programmes.ts           # add/edit programmes + generated classes (esg.programmes.v1)
+    ├── library.ts              # book catalogue, issues, returns and fines (esg.library.v1)
+    ├── leave.ts                # faculty leave applications + approvals (esg.leave.v1)
     ├── format.ts               # INR, date and attendance helpers
     └── query.ts                # filtering and pagination helpers
 ```

@@ -6,6 +6,9 @@ import { resetAcademicStore } from "@/lib/academic";
 import { resetCertificates } from "@/lib/certificates";
 import { clearEnquiries } from "@/lib/enquiries";
 import { resetFeeStore } from "@/lib/fees";
+import { resetLeave } from "@/lib/leave";
+import { resetLibrary } from "@/lib/library";
+import { resetProgrammes } from "@/lib/programmes";
 import { localChangeSummary, resetLocalRecords, useRecords } from "@/lib/records";
 import { resetRooms } from "@/lib/rooms";
 import { resetTimetableStore } from "@/lib/timetable-store";
@@ -13,7 +16,7 @@ import { resetTimetableStore } from "@/lib/timetable-store";
 /**
  * One button, one clean demo: every store this browser holds is cleared —
  * student edits, fees, session + promotion history, time-table edits,
- * certificates, enquiries and room allotment.
+ * certificates, enquiries, room allotment, programmes, library and leave.
  */
 function resetEverything(): void {
   resetLocalRecords();
@@ -23,6 +26,9 @@ function resetEverything(): void {
   resetCertificates();
   clearEnquiries();
   resetRooms();
+  resetProgrammes();
+  resetLibrary();
+  resetLeave();
 }
 
 export function LocalEditsBanner() {

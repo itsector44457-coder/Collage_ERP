@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/ui";
 import { FeeDesk, type FeeDeskRow } from "@/components/records/fee-desk";
-import { DEPARTMENTS, FEES, getStudent, INSTITUTION } from "@/lib/data";
+import { FEES, getStudent, INSTITUTION } from "@/lib/data";
 
 export default function AdminCollectionPage() {
   const rows: FeeDeskRow[] = FEES.flatMap((fee) => {
@@ -17,7 +17,6 @@ export default function AdminCollectionPage() {
       />
       <FeeDesk
         baseRows={rows}
-        departments={DEPARTMENTS.map((dept) => ({ id: dept.id, code: dept.code }))}
         actor={INSTITUTION.principal === "Office of the Director" ? "Accounts desk" : INSTITUTION.principal}
       />
     </>

@@ -24,6 +24,7 @@ import {
   type FeePayment,
 } from "@/lib/fees";
 import { inr, number, prettyDate } from "@/lib/format";
+import { useProgrammes } from "@/lib/programmes";
 import { mergeList, useRecords } from "@/lib/records";
 import type { FeeRecord, Student } from "@/lib/types";
 
@@ -34,15 +35,10 @@ export interface FeeDeskRow {
 
 const PAGE_SIZE = 25;
 
-export function FeeDesk({
-  baseRows,
-  departments,
-  actor,
-}: {
-  baseRows: FeeDeskRow[];
-  departments: { id: string; code: string }[];
-  actor: string;
-}) {
+export function FeeDesk({ baseRows, actor }: { baseRows: FeeDeskRow[]; actor: string }) {
+  // Live programme list so a newly added programme is billable too.
+  const { programmes } = useProgrammes();
+  const departments = programmes.map((dept) => ({ id: dept.id, code: dept.code }));
   const records = useRecords();
   const { state: academic } = useAcademic();
   const session = academic.currentSession;

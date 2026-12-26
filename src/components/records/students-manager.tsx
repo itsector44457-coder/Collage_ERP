@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Badge, DataTable, Progress, cn, statusTone } from "@/components/ui";
 import { attendanceTone, number } from "@/lib/format";
+import { useProgrammes } from "@/lib/programmes";
 import { addStudent, deleteStudent, mergeList, updateStudent, useRecords } from "@/lib/records";
 import type { Student } from "@/lib/types";
 import {
@@ -69,6 +70,11 @@ interface FormState {
   status: string;
 }
 
+/** Kept outside the component so no impure call happens during render. */
+function newStudentId(): string {
+  return `local-stu-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
 function blankForm(deptId: string, admissionYear = 2026): FormState {
   return {
     name: "",
@@ -91,14 +97,16 @@ function blankForm(deptId: string, admissionYear = 2026): FormState {
   };
 }
 
-export function StudentsManager({
-  base,
-  departments,
-}: {
-  base: StudentRow[];
-  departments: DepartmentOption[];
-}) {
+export function StudentsManager({ base }: { base: StudentRow[] }) {
   const records = useRecords();
+  // Live programme list — a programme added on Programs & Sections can be allotted here.
+  const { programmes } = useProgrammes();
+  const departments: DepartmentOption[] = programmes.map((dept) => ({
+    id: dept.id,
+    code: dept.code,
+    name: dept.name,
+    semesters: dept.semesters,
+  }));
   const students = useMemo(() => {
     const byId = new Map(base.map((student) => [student.id, student]));
     return mergeList<Student>(base, records.students).map((student) => ({
@@ -210,7 +218,7 @@ export function StudentsManager({
     const baseStudent: Student =
       existing ??
       ({
-        id: `local-stu-${Date.now()}`,
+        id: newStudentId(),
         roll: form.roll,
         name: form.name,
         deptId: department.id,

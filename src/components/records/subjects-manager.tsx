@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Badge, DataTable, StatCard, cn } from "@/components/ui";
+import { useProgrammes } from "@/lib/programmes";
 import { addSubject, deleteSubject, mergeList, updateSubject, useRecords } from "@/lib/records";
 import type { Subject } from "@/lib/types";
 import {
@@ -46,13 +47,18 @@ function blankForm(deptId: string, year = "1"): FormState {
 
 export function SubjectsManager({
   base,
-  departments,
   faculty,
 }: {
   base: Subject[];
-  departments: DepartmentOption[];
   faculty: FacultyOption[];
 }) {
+  // Live programme list: seeded programmes plus anything added on Programs & Sections.
+  const { programmes } = useProgrammes();
+  const departments: DepartmentOption[] = programmes.map((dept) => ({
+    id: dept.id,
+    code: dept.code,
+    name: dept.name,
+  }));
   const records = useRecords();
   const subjects = useMemo(() => mergeList<Subject>(base, records.subjects), [base, records.subjects]);
 

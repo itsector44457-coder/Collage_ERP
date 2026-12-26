@@ -1,19 +1,12 @@
 import { StudentsManager, type StudentRow } from "@/components/records/students-manager";
 import { PageHeader, SectionCard } from "@/components/ui";
-import { DEPARTMENTS, FEES, getStudentAttendance, STUDENTS } from "@/lib/data";
+import { FEES, getStudentAttendance, STUDENTS } from "@/lib/data";
 
 export default function AdminStudentsPage() {
   const base: StudentRow[] = STUDENTS.map((student) => ({
     ...student,
     attendance: getStudentAttendance(student.id).percent,
     feeStatus: FEES.find((fee) => fee.studentId === student.id)?.status,
-  }));
-
-  const departments = DEPARTMENTS.map((dept) => ({
-    id: dept.id,
-    code: dept.code,
-    name: dept.name,
-    semesters: dept.semesters,
   }));
 
   return (
@@ -29,7 +22,7 @@ export default function AdminStudentsPage() {
         }
       />
 
-      <StudentsManager base={base} departments={departments} />
+      <StudentsManager base={base} />
 
       <div className="mt-5">
         <SectionCard title="How editing works" description="Simple on purpose">
