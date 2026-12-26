@@ -32,8 +32,22 @@ the public website.
 
 ### Public website (`/`)
 
-Hero illustration, four programme cards, why-us section, student work gallery (generated
-artwork), campus/facilities, live notices and a demo-access panel.
+An institutional college site in the style of an Indian design institute homepage — sticky
+header with the ESG seal, institute name and section navigation, plus:
+
+| Section | Contents |
+| ------- | -------- |
+| Utility strip | Campus address, affiliation, phone, email, ERP portal link |
+| Hero | Academic-year badge, serif headline, demo portal CTA and a **demo sign-in** card with the three accounts and password |
+| Walkthrough | "Presenting to the Principal — 3-minute walkthrough": dashboard, faculty and student steps |
+| About | Studio-based learning points, library image and institute stats |
+| Programmes | Four programme cards with duration, seats, subjects and head of programme, plus an admissions band |
+| Facilities | Eight studios, labs and support facilities |
+| Student work | Three studio outcomes from the degree show |
+| Placements | Placement rate, studio partners, average package and roles offered |
+| Notices | Live notice board (browser-published notices appear here) and office hours |
+| Contact | Address, admissions office, how to reach |
+| Footer | Institute details, programmes, quick links, portal links and demo note |
 
 ### Principal portal (`/admin`)
 
@@ -168,6 +182,9 @@ src/
 
 - Palette: deep violet → fuchsia → amber brand gradient; the portal itself uses a calm
   violet-on-white institutional theme with clear tables.
+- The public site is a formal college homepage — serif display headings (Georgia), a violet
+  utility strip and header, alternating white/lilac bands, bordered stat cards and a
+  three-column footer — while the portal stays dense and table-first for daily use.
 - Responsive: sidebar collapses into a drawer under `lg`; every table scrolls horizontally on
   phones; forms are single-column on small screens.
 - Printed time tables and grade sheets use a `print` stylesheet; the PDF versions are built by
