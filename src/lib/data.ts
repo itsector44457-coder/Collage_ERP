@@ -97,6 +97,7 @@ export const DEPARTMENTS: Department[] = [
     intake: 120,
     hod: "Prof. Rajesh Tiwari",
     years: 3,
+    semesters: 6,
     duration: "3 Years (6 Semesters)",
   },
   {
@@ -108,6 +109,7 @@ export const DEPARTMENTS: Department[] = [
     intake: 60,
     hod: "Prof. Deepak Jain",
     years: 1,
+    semesters: 2,
     duration: "1 Year (2 Semesters)",
   },
   {
@@ -119,6 +121,7 @@ export const DEPARTMENTS: Department[] = [
     intake: 60,
     hod: "Prof. Neha Saxena",
     years: 1,
+    semesters: 1,
     duration: "6 Months (1 Semester)",
   },
 ];
@@ -300,6 +303,7 @@ for (const dept of DEPARTMENTS) {
           deptCode: dept.code,
           deptName: dept.name,
           year,
+          semester: Math.min(dept.semesters, (year - 1) * 2 + 1),
           section,
           classId,
           email: `${first.toLowerCase()}.${last.toLowerCase()}${deptSequence}@student.grafixguna.in`,

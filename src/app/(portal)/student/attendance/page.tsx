@@ -23,7 +23,7 @@ export default async function StudentAttendancePage() {
     <>
       <PageHeader
         title="Attendance"
-        subtitle={`${student.roll} · ${student.deptCode} Year ${student.year} Section ${student.section} · Current semester`}
+        subtitle={`${student.roll} · ${student.deptCode} · Sem ${student.semester ?? 1} · Year ${student.year} · Section ${student.section}`}
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "Attendance" }]}
       />
 

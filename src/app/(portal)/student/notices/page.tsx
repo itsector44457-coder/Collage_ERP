@@ -10,7 +10,7 @@ export default async function StudentNoticesPage() {
     <>
       <PageHeader
         title="Notices & Circulars"
-        subtitle={`${student.deptCode} · Year ${student.year} · Section ${student.section} — announcements from the Director's office and the programmes.`}
+        subtitle={`${student.deptCode} · Sem ${student.semester ?? 1} · Year ${student.year} · Section ${student.section} — announcements from the Director's office and the programmes.`}
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "Notices" }]}
       />
 

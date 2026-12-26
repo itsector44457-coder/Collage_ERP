@@ -3,6 +3,13 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { updateStudents } from "./records";
 import { INSTITUTION } from "./data";
+import {
+  isOddSemester,
+  semesterOf,
+  totalSemesters,
+  yearOfSemester,
+  type SemesterProgramme,
+} from "./semester";
 import type { Student } from "./types";
 
 /**
@@ -21,6 +28,8 @@ export interface PromotionRun {
   at: string;
   fromSession: string;
   toSession: string;
+  /** "semester" = one step inside/over the year, "year" = full academic year. */
+  mode: StepMode;
   promoted: number;
   graduated: number;
   retained: number;
@@ -119,142 +128,219 @@ export function useAcademic() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Promotion planning                                                  */
+/* Promotion planning (simple: one step per student)                   */
 /* ------------------------------------------------------------------ */
 
-export type PromotionAction = "promote" | "graduate" | "retain";
+/** Promote one semester (Sem 1 → 2) or one full year (Sem 1 → 3). */
+export type StepMode = "semester" | "year";
 
-export interface PromotionRow {
+export type StepAction = "promote" | "graduate" | "keep";
+
+export interface PromotionStep {
   student: Student;
-  action: PromotionAction;
+  action: StepAction;
+  fromSem: number;
+  toSem: number;
   fromYear: number;
   toYear: number;
-  attendance: number;
-  due: number;
-  /** Why the student is retained (empty when eligible). */
-  reason: string;
-  eligible: boolean;
+  /** "Sem 3 → Sem 4" or "Sem 6 → Passed out". */
+  label: string;
+  /** Where the student lands, e.g. "BCA · Sem 4 · Year 2 · Sec A". */
+  target: string;
+  /** Semester step inside the same academic year — the session label stays. */
+  holdsSession: boolean;
+  /** Why the student is held back (empty when the step is clean). */
+  notes: string[];
 }
 
-export interface PromotionOptions {
+export interface PromotionRules {
+  checkAttendance: boolean;
   minAttendance: number;
-  requireFees: boolean;
-  graduateFinalYear: boolean;
+  checkFees: boolean;
 }
 
-export const DEFAULT_OPTIONS: PromotionOptions = {
+export const DEFAULT_RULES: PromotionRules = {
+  checkAttendance: false,
   minAttendance: 75,
-  requireFees: true,
-  graduateFinalYear: true,
+  checkFees: false,
 };
 
+export type DeptInfo = SemesterProgramme & { code: string; name: string };
+
 /**
- * Decide what happens to every student at the end of the session.
- * Final-year students graduate; everyone else moves up a year unless they are
- * short of attendance or have fee dues (when those checks are switched on).
+ * The single step a student takes when the office promotes them.
+ * Semester programmes walk one semester at a time (BCA Sem 1 → 2 … 6 → pass out),
+ * yearly promotion jumps to the first semester of the next year.
  */
-export function buildPromotionPlan({
-  students,
-  deptYears,
-  attendanceOf,
-  dueOf,
-  options,
+export function planStep({
+  student,
+  dept,
+  mode,
+  rules = DEFAULT_RULES,
+  attendance = 100,
+  due = 0,
 }: {
-  students: Student[];
-  deptYears: Record<string, number>;
-  attendanceOf: (student: Student) => number;
-  dueOf: (student: Student) => number;
-  options: PromotionOptions;
-}): PromotionRow[] {
-  return students
-    .filter((student) => student.status !== "Passed out")
-    .map((student) => {
-      const years = deptYears[student.deptId] ?? 3;
-      const attendance = Math.round(attendanceOf(student) * 10) / 10;
-      const due = dueOf(student);
-      const isFinalYear = student.year >= years;
+  student: Student;
+  dept?: DeptInfo;
+  mode: StepMode;
+  rules?: PromotionRules;
+  attendance?: number;
+  due?: number;
+}): PromotionStep {
+  const fromSem = semesterOf(student, dept);
+  const fromYear = student.year;
+  const total = totalSemesters(dept);
 
-      const attendanceShort = attendance < options.minAttendance;
-      const feesShort = options.requireFees && due > 0;
+  const notes: string[] = [];
+  if (rules.checkAttendance && attendance < rules.minAttendance) {
+    notes.push(`Attendance ${attendance}% below ${rules.minAttendance}%`);
+  }
+  if (rules.checkFees && due > 0) {
+    notes.push(`Fee dues ₹${due.toLocaleString("en-IN")}`);
+  }
 
-      if (isFinalYear && options.graduateFinalYear) {
-        return {
-          student,
-          action: "graduate" as const,
-          fromYear: student.year,
-          toYear: student.year,
-          attendance,
-          due,
-          reason: attendanceShort || feesShort ? "Graduating with clearance pending" : "",
-          eligible: true,
-        };
-      }
+  const graduateStep = (): PromotionStep => ({
+    student,
+    action: "graduate",
+    fromSem,
+    toSem: fromSem,
+    fromYear,
+    toYear: fromYear,
+    label: `Sem ${fromSem} → Passed out`,
+    target: "Passed out · alumni",
+    holdsSession: false,
+    notes,
+  });
 
-      const reasons: string[] = [];
-      if (attendanceShort) reasons.push(`Attendance ${attendance}% below ${options.minAttendance}%`);
-      if (feesShort) reasons.push(`Fee dues ₹${due.toLocaleString("en-IN")}`);
+  if (student.status === "Passed out") {
+    return {
+      student,
+      action: "keep",
+      fromSem,
+      toSem: fromSem,
+      fromYear,
+      toYear: fromYear,
+      label: "Already passed out",
+      target: "Passed out · alumni",
+      holdsSession: true,
+      notes: [],
+    };
+  }
 
-      if (reasons.length > 0) {
-        return {
-          student,
-          action: "retain" as const,
-          fromYear: student.year,
-          toYear: student.year,
-          attendance,
-          due,
-          reason: reasons.join(" · "),
-          eligible: false,
-        };
-      }
+  if (notes.length > 0) {
+    return {
+      student,
+      action: "keep",
+      fromSem,
+      toSem: fromSem,
+      fromYear,
+      toYear: fromYear,
+      label: `Sem ${fromSem} → held back`,
+      target: "Stays in the same class",
+      holdsSession: true,
+      notes,
+    };
+  }
 
-      return {
-        student,
-        action: isFinalYear ? ("retain" as const) : ("promote" as const),
-        fromYear: student.year,
-        toYear: isFinalYear ? student.year : student.year + 1,
-        attendance,
-        due,
-        reason: isFinalYear ? "Final year — graduation is switched off" : "",
-        eligible: !isFinalYear,
-      };
-    });
+  const toSem =
+    mode === "semester" ? fromSem + 1 : Math.ceil(fromSem / 2) * 2 + 1;
+
+  if (toSem > total) return graduateStep();
+
+  const toYear = yearOfSemester(toSem);
+  const target = `${student.deptCode} · Sem ${toSem} · Year ${toYear} · Sec ${student.section}`;
+
+  return {
+    student,
+    action: "promote",
+    fromSem,
+    toSem,
+    fromYear,
+    toYear,
+    label: `Sem ${fromSem} → Sem ${toSem}`,
+    target,
+    holdsSession: mode === "semester" && isOddSemester(fromSem),
+    notes: [],
+  };
 }
 
-/** The student record after the run: same identity, next year or alumni. */
-export function promotedStudent(row: PromotionRow): Student {
-  if (row.action === "promote") {
-    const nextYear = row.fromYear + 1;
+/** Plan for a whole list of students. */
+export function planSteps({
+  students,
+  departments,
+  mode,
+  rules = DEFAULT_RULES,
+  attendanceOf,
+  dueOf,
+}: {
+  students: Student[];
+  departments: Record<string, DeptInfo>;
+  mode: StepMode;
+  rules?: PromotionRules;
+  attendanceOf: (student: Student) => number;
+  dueOf: (student: Student) => number;
+}): PromotionStep[] {
+  return students.map((student) =>
+    planStep({
+      student,
+      dept: departments[student.deptId],
+      mode,
+      rules,
+      attendance: attendanceOf(student),
+      due: dueOf(student),
+    }),
+  );
+}
+
+/** The student record after the run: same identity, next semester or alumni. */
+export function promotedStudent(step: PromotionStep): Student {
+  if (step.action === "promote") {
     return {
-      ...row.student,
-      year: nextYear,
-      classId: `${row.student.deptId}-${nextYear}-${row.student.section}`,
+      ...step.student,
+      year: step.toYear,
+      semester: step.toSem,
+      classId: `${step.student.deptId}-${step.toYear}-${step.student.section}`,
       status: "Active",
     };
   }
-  if (row.action === "graduate") {
-    return { ...row.student, status: "Passed out" };
+  if (step.action === "graduate") {
+    return { ...step.student, semester: step.fromSem, status: "Passed out" };
   }
-  return { ...row.student, status: "Detained" };
+  return { ...step.student, status: "Detained" };
 }
 
-/** Apply a confirmed plan, log the run and open the next session. */
+/**
+ * Apply the steps the office selected, log the run and move the session on when
+ * the run completes an academic year (or graduates students).
+ */
 export function applyPromotion({
-  promotionRows,
-  retainedRows = [],
+  steps,
   fromSession,
   actor,
+  mode,
+  advanceSession,
 }: {
-  promotionRows: PromotionRow[];
-  retainedRows?: PromotionRow[];
+  steps: PromotionStep[];
   fromSession: string;
   actor: string;
+  mode: StepMode;
+  /** Override the automatic decision (rarely needed). */
+  advanceSession?: boolean;
 }): PromotionRun {
-  const toSession = nextSessionLabel(fromSession);
+  const applied = steps.filter((step) => step.action !== "keep");
+  const autoAdvance = applied.some(
+    (step) => step.action === "graduate" || !step.holdsSession,
+  );
+  const advance = advanceSession ?? autoAdvance;
+  const toSession = advance ? nextSessionLabel(fromSession) : fromSession;
+
   updateStudents([
-    ...promotionRows.map(promotedStudent),
-    // Students who did not clear the session stay in the same year and are
-    // marked detained, so the next session shows them correctly.
-    ...retainedRows.map((row) => ({ ...row.student, status: "Detained" as const })),
+    ...applied.filter((step) => step.action === "promote").map(promotedStudent),
+    ...applied.filter((step) => step.action === "graduate").map(promotedStudent),
+    // Students held by the attendance / fee check stay in the same class.
+    ...steps
+      .filter((step) => step.action === "keep" && step.notes.length > 0)
+      .map((step) => ({ ...step.student, status: "Detained" as const })),
   ]);
 
   const run: PromotionRun = {
@@ -262,49 +348,16 @@ export function applyPromotion({
     at: new Date().toISOString().slice(0, 10),
     fromSession,
     toSession,
-    promoted: promotionRows.filter((row) => row.action === "promote").length,
-    graduated: promotionRows.filter((row) => row.action === "graduate").length,
-    retained: retainedRows.length,
+    mode,
+    promoted: applied.filter((step) => step.action === "promote").length,
+    graduated: applied.filter((step) => step.action === "graduate").length,
+    retained: steps.filter((step) => step.action === "keep" && step.notes.length > 0).length,
     actor,
   };
 
   const snapshot = getSnapshot();
   persist({ currentSession: toSession, history: [run, ...snapshot.history].slice(0, 25) });
   return run;
-}
-
-/** Group plan rows by programme + year for the preview table. */
-export function groupPlan(rows: PromotionRow[]) {
-  const groups = new Map<
-    string,
-    {
-      key: string;
-      deptId: string;
-      deptName: string;
-      year: number;
-      action: PromotionAction;
-      rows: PromotionRow[];
-    }
-  >();
-
-  for (const row of rows) {
-    const key = `${row.student.deptId}-${row.fromYear}`;
-    const existing = groups.get(key);
-    if (existing) {
-      existing.rows.push(row);
-      continue;
-    }
-    groups.set(key, {
-      key,
-      deptId: row.student.deptId,
-      deptName: row.student.deptName,
-      year: row.fromYear,
-      action: row.action,
-      rows: [row],
-    });
-  }
-
-  return [...groups.values()].sort((a, b) => a.deptName.localeCompare(b.deptName) || a.year - b.year);
 }
 
 export function useCurrentSession(): string {

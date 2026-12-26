@@ -139,6 +139,7 @@ export function buildFacultySchedule(
   facultyId: string,
   classes: TimetableClassInfo[],
   subjects: Subject[],
+  overrides: Record<string, Record<string, CellValue>> = {},
 ): { day: string; rows: FacultyScheduleSlot[] }[] {
   const taught = subjects.filter((subject) => subject.facultyId === facultyId);
   const taughtNames = new Set(taught.flatMap((subject) => [subject.name, `Practical: ${subject.name}`]));
@@ -149,7 +150,7 @@ export function buildFacultySchedule(
   return DAYS.map((day, dayIndex) => {
     const rows: FacultyScheduleSlot[] = [];
     for (const cls of mine) {
-      const timetable = buildTimetable(cls, subjects);
+      const timetable = applyOverrides(buildTimetable(cls, subjects), cls.id, overrides);
       for (const row of timetable) {
         if (row.isBreak) continue;
         const cell = row.cells[dayIndex];
@@ -166,4 +167,54 @@ export function buildFacultySchedule(
     }
     return { day, rows: rows.slice(0, 5) };
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Editable time table helpers (pure — storage lives in timetable-store) */
+/* ------------------------------------------------------------------ */
+
+/** A cell written by the office, or `null` for a period kept free. */
+export type CellValue = TimetableCell | null;
+
+export function slotKey(day: number, period: number): string {
+  return `${day}:${period}`;
+}
+
+/** Lay the office's edits over the generated rows. */
+export function applyOverrides(
+  rows: TimetableRow[],
+  classId: string,
+  overrides: Record<string, Record<string, CellValue>>,
+): TimetableRow[] {
+  const classSlots = overrides[classId];
+  if (!classSlots || Object.keys(classSlots).length === 0) return rows;
+
+  return rows.map((row, rowIndex) => {
+    const period = PERIODS[rowIndex]?.period;
+    if (!period) return row;
+    let changed = false;
+    const cells = row.cells.map((cell, day) => {
+      const key = slotKey(day, period);
+      if (!(key in classSlots)) return cell;
+      changed = true;
+      return classSlots[key];
+    });
+    return changed ? { ...row, cells } : row;
+  });
+}
+
+/** Number of edited periods for one class. */
+export function overrideCount(
+  overrides: Record<string, Record<string, CellValue>>,
+  classId: string,
+): number {
+  return Object.keys(overrides[classId] ?? {}).length;
+}
+
+/** "day:period" keys that the office edited for one class. */
+export function editedSlotKeys(
+  overrides: Record<string, Record<string, CellValue>>,
+  classId: string,
+): Set<string> {
+  return new Set(Object.keys(overrides[classId] ?? {}));
 }

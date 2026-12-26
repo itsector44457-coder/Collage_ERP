@@ -13,6 +13,7 @@ export default function AdminStudentsPage() {
     id: dept.id,
     code: dept.code,
     name: dept.name,
+    semesters: dept.semesters,
   }));
 
   return (

@@ -80,8 +80,8 @@ Public pages beyond the homepage:
 | Programmes & Sections | 3 programmes (BCA 3y, PGDCA 1y, DCA 6 months) × 2 sections, class teacher, lab and attendance |
 | Courses & Subjects | 26 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
 | **Labs & Classrooms** | Room register seeded with 25 rooms (classrooms, computer labs, Tally lab, project lab, library, seminar hall, server room). **Add / edit / delete** rooms, **allot or release** a lab or classroom to any section, put a room under **maintenance**, and filter by type, programme or status. Allotment is persisted (`esg.rooms.v1`) and the class **time table + its PDF follow the allotted room**; the student report shows the same lab. Capacity, machine count and section-wise allotment status are summarised as stat cards |
-| **Session & Promotion** | Year-end promotion console: current session card, rules (minimum attendance %, fee-dues hold, mark final-year as passed out), preview of every programme-year group with eligible/held-back counts, per-group include and per-student "include anyway" overrides, run with a confirmation summary, promotion history (last 25 runs) and an alumni register. Promoted students move to the next class, final-year students are marked **Passed out**, retained students are marked **Detained** — roll numbers, attendance, marks and receipts stay attached |
-| Time Table | Period-wise weekly grid for any programme + year + section — generated in the browser from the live subject list, so it is always in sync with the PDF and the printed page |
+| **Session & Promotion** | One-click promotion. Every student on roll is pre-selected; untick anyone who should stay, narrow by programme or semester, then press **Promote N students**. Two clear modes — **Semester-wise** (Sem 1 → 2 stays in the same session, Sem 2 → 3 opens the next session, BCA stops after Sem 6) and **Year-wise** (Sem 1 → 3, Sem 3 → 5, final year passes out). Optional attendance / fee-due checks sit in a collapsed panel and are off by default. A confirmation dialog shows exactly what will happen, and the history keeps the last 25 runs with promoted / passed-out counts. Roll numbers, attendance, marks and receipts stay on the same student record |
+| Time Table | Period-wise weekly grid for any programme + year + section, generated in the browser from the live subject list. **Editable**: click any period to change subject, faculty, room or type, keep the period free, or undo the edit — saved in this browser (`esg.timetable.v1`) and shown on the student and faculty views too. The PDF and print use the same edited rows |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
 | Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF, plus a printable **Fee defaulters & reminder list** (highest dues first, with guardian contacts) |
 | **Fee Collection** | Live collection desk: session-wise demand for every student (₹15,000 all-inclusive per session), search by name/roll/programme, status filter, four counters (demand, collected, outstanding, receipts this session), part or full payment with mode and note, printable receipt after every collection, and a list of this session's collections with delete. Seeded receipts count only for the seeded session, so a new session after promotion starts with a fresh demand |
@@ -178,7 +178,8 @@ Printing uses the web page itself — no separate document layout, no export ste
 2. Use **+ Add**, **Edit** or **Delete** — a small form opens in a dialog.
 3. The change appears in the table immediately and is stored in this browser
    (`localStorage`, key `esg.records.v2`; rooms use `esg.rooms.v1`, sessions and
-   promotion history use `esg.academic.v1`, fee collections use `esg.fees.v1`).
+   promotion history use `esg.academic.v1`, fee collections use `esg.fees.v1`, time-table
+   edits use `esg.timetable.v1`).
 4. The seeded sample data is never modified. The dashboard banner has a
    **Reset local data** button before your next demo.
 
@@ -186,9 +187,11 @@ Fee collections are session-tagged: the sample receipts belong to the seeded ses
 a promotion run every student starts the new session with a fresh ₹15,000 demand and each new
 payment lands in that session's ledger with its own receipt number.
 
-Year-end promotion writes the same records: promoted students move to the next class, final-year
-students become **Passed out** alumni and students who miss the attendance or fee rules are marked
-**Detained**. Roll numbers, attendance, marks and receipts stay on the same student id, and every
+Promotion writes the same records. Every programme is semester-based — BCA 6 semesters over 3 years,
+PGDCA 2 semesters, DCA 1 semester — so a student's position is `Sem 3 · Year 2 · Sec A`. Semester-wise
+promotion steps one semester at a time (Sem 1 → 2 inside the same session, Sem 2 → 3 with the next
+session label), year-wise promotion jumps a full year (Sem 1 → 3), and the last semester becomes
+**Passed out**. Students held by the optional attendance / fee checks are marked **Detained**. Roll numbers, attendance, marks and receipts stay on the same student id, and every
 run is listed in the promotion history with its counts.
 
 Every student field is editable: programme (branch), year, section, roll number — with an **Auto**
@@ -241,7 +244,7 @@ src/
 │   ├── charts.tsx              # dependency-free SVG trend / donut / bar charts
 │   ├── exam-papers-board.tsx   # paper-wise exam dates from the live subject list
 │   ├── timetable-grid.tsx      # shared weekly timetable grid
-│   ├── timetable-board.tsx     # browser-generated time table + print/PDF toolbar
+│   ├── timetable-board.tsx     # browser-generated time table, period editor, print/PDF toolbar
 │   ├── faculty-schedule-board.tsx # faculty weekly schedule from the live subject list
 │   ├── attendance-marker.tsx   # faculty attendance entry
 │   ├── marks-entry.tsx         # faculty marks entry
@@ -264,7 +267,9 @@ src/
     ├── excel.ts                # master workbook: one sheet per data set
     ├── xlsx.ts                 # tiny OOXML writer (styled headers, filters, formats)
     ├── demo-store.ts           # attendance + marks persistence
-    ├── timetable.ts            # pure deterministic time-table / faculty-schedule builder
+    ├── timetable.ts            # pure deterministic time-table / faculty-schedule builder + edit overlays
+    ├── timetable-store.ts      # saved period edits per class (esg.timetable.v1)
+    ├── semester.ts             # semester ↔ year helpers (BCA 6, PGDCA 2, DCA 1)
     ├── format.ts               # INR, date and attendance helpers
     └── query.ts                # filtering and pagination helpers
 ```

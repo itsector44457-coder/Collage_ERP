@@ -6,6 +6,7 @@ import { PrintButton } from "@/components/print-button";
 import { DataTable, SectionCard } from "@/components/ui";
 import { useSubjects } from "@/lib/records";
 import { buildFacultySchedule, type TimetableClassInfo } from "@/lib/timetable";
+import { useTimetable } from "@/lib/timetable-store";
 import type { Subject } from "@/lib/types";
 
 /**
@@ -28,9 +29,10 @@ export function FacultyScheduleBoard({
   academicTerm: string;
 }) {
   const subjects = useSubjects(baseSubjects);
+  const { classes: overrides } = useTimetable();
   const schedule = useMemo(
-    () => buildFacultySchedule(facultyId, classes, subjects),
-    [facultyId, classes, subjects],
+    () => buildFacultySchedule(facultyId, classes, subjects, overrides),
+    [facultyId, classes, subjects, overrides],
   );
 
   const periodCount = schedule.reduce((sum, day) => sum + day.rows.length, 0);

@@ -5,33 +5,66 @@ import { TimetableButton } from "@/components/download-buttons";
 import { PrintButton } from "@/components/print-button";
 import { TimetableGrid } from "@/components/timetable-grid";
 import { KeyValue, SectionCard } from "@/components/ui";
+import {
+  Field,
+  Modal,
+  PRIMARY_BUTTON,
+  SECONDARY_BUTTON,
+  SelectInput,
+  TextInput,
+} from "@/components/records/form-kit";
 import { useSubjects } from "@/lib/records";
 import { allottedRoomFor, useRooms } from "@/lib/rooms";
-import { buildTimetable, type TimetableClassInfo } from "@/lib/timetable";
-import type { Subject } from "@/lib/types";
+import {
+  applyOverrides,
+  buildTimetable,
+  editedSlotKeys,
+  PERIODS,
+  slotKey,
+  type TimetableClassInfo,
+} from "@/lib/timetable";
+import { useTimetable } from "@/lib/timetable-store";
+import type { Subject, TimetableCell } from "@/lib/types";
+import { DAYS } from "@/lib/timetable";
 
 const YEAR_LABEL: Record<number, string> = { 1: "1st Year", 2: "2nd Year", 3: "3rd Year", 4: "4th Year" };
 
+interface Editing {
+  day: number;
+  period: number;
+  cell: TimetableCell | null;
+  subject: string;
+  code: string;
+  faculty: string;
+  room: string;
+  kind: "Theory" | "Lab";
+}
+
 /**
  * Weekly time table for one class, generated in the browser from the merged
- * subject list (seeded curriculum + subjects added on Courses & Subjects).
- * The PDF download uses exactly the same rows, so screen and print always match.
+ * subject list (seeded curriculum + subjects added on Courses & Subjects) and
+ * then overlaid with whatever the office edited — one period at a time, saved
+ * in this browser. The PDF download uses the same rows.
  */
 export function TimetableBoard({
   classes,
   baseSubjects,
   initialClassId,
   lockClass = false,
+  editable = false,
   academicTerm,
 }: {
   classes: TimetableClassInfo[];
   baseSubjects: Subject[];
   initialClassId?: string;
   lockClass?: boolean;
+  /** Admin only: click a period to change subject, faculty, room or free it. */
+  editable?: boolean;
   academicTerm: string;
 }) {
   const subjects = useSubjects(baseSubjects);
   const { rooms } = useRooms();
+  const { classes: overrides, setCell, revertCell, resetClass } = useTimetable();
 
   const departments = useMemo(() => {
     const seen = new Map<string, { id: string; code: string; name: string }>();
@@ -44,6 +77,9 @@ export function TimetableBoard({
   }, [classes]);
 
   const [classId, setClassId] = useState(initialClassId ?? classes[0]?.id ?? "");
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const [error, setError] = useState("");
+
   const current = classes.find((cls) => cls.id === classId) ?? classes[0];
 
   // The Labs & Classrooms allotment wins over the seeded room number, so a
@@ -51,9 +87,29 @@ export function TimetableBoard({
   const allottedRoom = current ? allottedRoomFor(rooms, current.id, "lab") : undefined;
   const effectiveRoom = allottedRoom ?? current?.room;
 
-  const rows = useMemo(
+  const generated = useMemo(
     () => (current ? buildTimetable({ ...current, room: effectiveRoom ?? current.room }, subjects) : []),
     [current, subjects, effectiveRoom],
+  );
+
+  const rows = useMemo(
+    () => (current ? applyOverrides(generated, current.id, overrides) : []),
+    [generated, overrides, current],
+  );
+
+  const editedSlots = useMemo(
+    () => (current ? editedSlotKeys(overrides, current.id) : new Set<string>()),
+    [overrides, current],
+  );
+
+  const classSubjects = useMemo(
+    () =>
+      current
+        ? subjects.filter(
+            (subject) => subject.deptId === current.deptId && subject.year === current.year,
+          )
+        : [],
+    [subjects, current],
   );
 
   if (!current) {
@@ -74,6 +130,51 @@ export function TimetableBoard({
       ) ?? classes.find((cls) => cls.deptId === nextDept && cls.year === nextYear);
     if (match) setClassId(match.id);
   }
+
+  function openEditor(day: number, period: number, cell: TimetableCell | null) {
+    if (!editable) return;
+    setError("");
+    setEditing({
+      day,
+      period,
+      cell,
+      subject: cell?.subject ?? "",
+      code: cell?.code ?? "",
+      faculty: cell?.faculty ?? "",
+      room: cell?.room ?? effectiveRoom ?? current?.room ?? "",
+      kind: cell?.kind ?? "Theory",
+    });
+  }
+
+  function saveEditor() {
+    if (!editing || !current) return;
+    if (!editing.subject.trim()) {
+      setError("Pick a subject (or mark the period free).");
+      return;
+    }
+    setCell(current.id, editing.day, editing.period, {
+      subject: editing.subject.trim(),
+      code: editing.code.trim(),
+      faculty: editing.faculty.trim(),
+      room: editing.room.trim(),
+      kind: editing.kind,
+    });
+    setEditing(null);
+  }
+
+  function freePeriod() {
+    if (!editing || !current) return;
+    setCell(current.id, editing.day, editing.period, null);
+    setEditing(null);
+  }
+
+  function undoPeriod() {
+    if (!editing || !current) return;
+    revertCell(current.id, editing.day, editing.period);
+    setEditing(null);
+  }
+
+  const editedCount = editedSlots.size;
 
   return (
     <div className="space-y-4">
@@ -155,6 +256,24 @@ export function TimetableBoard({
             </label>
 
             <div className="ml-auto flex flex-wrap items-center gap-2">
+              {editable && editedCount > 0 ? (
+                <button
+                  type="button"
+                  className={SECONDARY_BUTTON}
+                  onClick={() => {
+                    if (
+                      typeof window !== "undefined" &&
+                      window.confirm(
+                        `Undo all ${editedCount} edits on ${current.label} and go back to the generated time table?`,
+                      )
+                    ) {
+                      resetClass(current.id);
+                    }
+                  }}
+                >
+                  Undo {editedCount} edit{editedCount === 1 ? "" : "s"}
+                </button>
+              ) : null}
               <PrintButton label="Print time table" />
               <TimetableButton
                 className={current.label}
@@ -165,6 +284,14 @@ export function TimetableBoard({
               />
             </div>
           </div>
+
+          {editable ? (
+            <p className="mt-2 rounded border border-navy/20 bg-navy/5 px-2.5 py-1.5 text-[11.5px] text-navy">
+              <strong>Edit mode:</strong> click any period to change the subject, faculty or room, or
+              to keep it free. Changes save in this browser and appear on the student and faculty
+              views too.
+            </p>
+          ) : null}
         </div>
       )}
 
@@ -174,7 +301,11 @@ export function TimetableBoard({
         bodyClassName="px-0 py-0 sm:px-0"
       >
         <div className="px-3 py-3 sm:px-4">
-          <TimetableGrid rows={rows} />
+          <TimetableGrid
+            rows={rows}
+            onEdit={editable ? openEditor : undefined}
+            editedSlots={editedSlots}
+          />
         </div>
       </SectionCard>
 
@@ -195,19 +326,13 @@ export function TimetableBoard({
 
         <SectionCard title="Period timings" description="Institute-wide bell schedule">
           <ul className="space-y-1.5 text-sm">
-            {[
-              ["1st Period", "09:30 – 10:25"],
-              ["2nd Period", "10:25 – 11:20"],
-              ["Short Break", "11:20 – 11:30"],
-              ["3rd Period", "11:30 – 12:25"],
-              ["4th Period", "12:25 – 13:20"],
-              ["Lunch Break", "13:20 – 14:00"],
-              ["5th Period", "14:00 – 14:55"],
-              ["6th Period", "14:55 – 15:50"],
-            ].map(([label, time]) => (
-              <li key={label} className="flex items-center justify-between border-b border-line/60 pb-1 last:border-0">
-                <span className="text-ink">{label}</span>
-                <span className="font-mono text-xs text-muted">{time}</span>
+            {PERIODS.map((slot) => (
+              <li
+                key={slot.label}
+                className="flex items-center justify-between border-b border-line/60 pb-1 last:border-0"
+              >
+                <span className="text-ink">{slot.label}</span>
+                <span className="font-mono text-xs text-muted">{slot.time}</span>
               </li>
             ))}
           </ul>
@@ -217,6 +342,123 @@ export function TimetableBoard({
           </p>
         </SectionCard>
       </div>
+
+      {editing ? (
+        <Modal
+          title={`Edit ${DAYS[editing.day]} · ${PERIODS.find((slot) => slot.period === editing.period)?.label ?? `Period ${editing.period}`}`}
+          description={`${current.label} · ${PERIODS.find((slot) => slot.period === editing.period)?.time ?? ""}`}
+          onClose={() => setEditing(null)}
+          footer={
+            <>
+              <button type="button" className={SECONDARY_BUTTON} onClick={() => setEditing(null)}>
+                Cancel
+              </button>
+              {overrides[current.id]?.[slotKey(editing.day, editing.period)] !== undefined ? (
+                <button type="button" className={SECONDARY_BUTTON} onClick={undoPeriod}>
+                  Undo this edit
+                </button>
+              ) : null}
+              <button type="button" className={SECONDARY_BUTTON} onClick={freePeriod}>
+                Keep period free
+              </button>
+              <button type="button" className={PRIMARY_BUTTON} onClick={saveEditor}>
+                Save period
+              </button>
+            </>
+          }
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Subject *" hint="From this class curriculum">
+              <SelectInput
+                value={editing.subject}
+                onChange={(event) => {
+                  const picked = classSubjects.find((subject) => subject.name === event.target.value);
+                  setEditing({
+                    ...editing,
+                    subject: event.target.value,
+                    code: picked?.code ?? editing.code,
+                    faculty: picked?.facultyName ?? editing.faculty,
+                  });
+                }}
+              >
+                <option value="">Select subject</option>
+                {classSubjects.map((subject) => (
+                  <option key={subject.id} value={subject.name}>
+                    {subject.code} — {subject.name}
+                  </option>
+                ))}
+                {editing.subject &&
+                !classSubjects.some((subject) => subject.name === editing.subject) ? (
+                  <option value={editing.subject}>{editing.subject}</option>
+                ) : null}
+              </SelectInput>
+            </Field>
+
+            <Field label="Subject code">
+              <TextInput
+                value={editing.code}
+                onChange={(event) => setEditing({ ...editing, code: event.target.value })}
+                placeholder="BCA-101"
+              />
+            </Field>
+
+            <Field label="Faculty">
+              <TextInput
+                value={editing.faculty}
+                onChange={(event) => setEditing({ ...editing, faculty: event.target.value })}
+                placeholder="Faculty name"
+              />
+            </Field>
+
+            <Field label="Room / Lab">
+              <TextInput
+                value={editing.room}
+                onChange={(event) => setEditing({ ...editing, room: event.target.value })}
+                placeholder="BCA-LAB-1"
+              />
+            </Field>
+
+            <Field label="Type">
+              <SelectInput
+                value={editing.kind}
+                onChange={(event) =>
+                  setEditing({ ...editing, kind: event.target.value === "Lab" ? "Lab" : "Theory" })
+                }
+              >
+                <option value="Theory">Theory</option>
+                <option value="Lab">Lab / practical</option>
+              </SelectInput>
+            </Field>
+
+            <div className="flex items-end">
+              <button
+                type="button"
+                className={SECONDARY_BUTTON}
+                onClick={() =>
+                  setEditing({
+                    ...editing,
+                    subject: `Practical: ${editing.subject || "Lab work"}`,
+                    kind: "Lab",
+                  })
+                }
+              >
+                Mark as practical
+              </button>
+            </div>
+          </div>
+
+          {error ? (
+            <p className="mt-3 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {error}
+            </p>
+          ) : null}
+
+          <p className="mt-3 rounded border border-line bg-page px-3 py-2 text-[11.5px] text-muted">
+            Saving writes this one period only. “Keep period free” clears the period, and “Undo this
+            edit” puts the generated period back.
+          </p>
+        </Modal>
+      ) : null}
     </div>
   );
 }
