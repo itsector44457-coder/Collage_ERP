@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { FeeStatementButton } from "@/components/download-buttons";
+import { PrintButton } from "@/components/print-button";
 import { FilterBar } from "@/components/filter-bar";
 import {
   Badge,
@@ -17,6 +19,7 @@ import {
   FEE_STRUCTURE,
   getClass,
   getDepartment,
+  getStudent,
   INSTITUTION,
 } from "@/lib/data";
 import { compactInr, inr, number, prettyDate } from "@/lib/format";
@@ -47,6 +50,10 @@ export default async function AdminFeesPage({
   const collected = FEES.reduce((sum, f) => sum + f.paid, 0);
   const outstanding = billed - collected;
   const rate = Math.round((collected / billed) * 1000) / 10;
+
+  const defaulters = FEES.filter((fee) => fee.due > 0).sort((a, b) => b.due - a.due);
+  const reminderList = defaulters.slice(0, 12);
+  const overdueCount = FEES.filter((fee) => fee.status === "Overdue").length;
 
   const recentTransactions = FEES.flatMap((fee) =>
     fee.transactions.map((txn) => ({
@@ -218,6 +225,58 @@ export default async function AdminFeesPage({
             </p>
           </SectionCard>
         </div>
+      </div>
+
+      <div className="mt-5">
+        <SectionCard
+          title={`Fee defaulters & reminder list (${number(defaulters.length)})`}
+          description="Highest outstanding balances first. Print this page to hand the reminder list to the accounts office."
+          action={<PrintButton label="Print reminder list" />}
+          bodyClassName="px-0 py-0"
+        >
+          <DataTable
+            columns={[
+              { label: "Roll No." },
+              { label: "Student" },
+              { label: "Class" },
+              { label: "Guardian contact" },
+              { label: "Due", align: "right" },
+              { label: "Due date" },
+              { label: "Status" },
+            ]}
+            rows={reminderList.map((fee, index) => {
+              return [
+                <span key={`${fee.studentId}-roll`} className="font-mono text-xs">{fee.roll}</span>,
+                <div key={`${fee.studentId}-name`}>
+                  <p className="font-medium text-ink">
+                    <Link href={`/admin/students/${fee.studentId}`} className="hover:underline">
+                      {fee.name}
+                    </Link>
+                  </p>
+                  <p className="text-[11px] text-muted">#{index + 1} on the reminder list</p>
+                </div>,
+                classLabel(fee.classId),
+                <span key={`${fee.studentId}-contact`} className="text-xs text-muted">
+                  {getStudent(fee.studentId)?.guardianPhone ?? "—"}
+                  <span className="block text-[11px]">
+                    {getStudent(fee.studentId)?.guardian ?? "Guardian not recorded"}
+                  </span>
+                </span>,
+                <span key={`${fee.studentId}-due`} className="font-semibold text-rose-700">{inr(fee.due)}</span>,
+                prettyDate(fee.dueDate),
+                <Badge key={`${fee.studentId}-status`} tone={statusTone(fee.status)}>
+                  {fee.status}
+                </Badge>,
+              ];
+            })}
+            empty="Every account is settled — no defaulters."
+            footer={
+              <span>
+                {number(overdueCount)} accounts are past the due date · {inr(defaulters.reduce((sum, fee) => sum + fee.due, 0))} outstanding
+              </span>
+            }
+          />
+        </SectionCard>
       </div>
     </>
   );

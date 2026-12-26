@@ -10,12 +10,14 @@ import {
   downloadHallTicket,
   downloadIdCard,
   downloadMarksheet,
+  downloadStudentReport,
   type PdfFeeRecord,
   type PdfFeeTransaction,
   type PdfIdentityStudent,
   type PdfPaper,
   type PdfSemester,
   type PdfStudent,
+  type PdfStudentReport,
   type PdfTimetableRow,
 } from "@/lib/pdf";
 
@@ -198,6 +200,17 @@ export function IdCardButton({ student }: { student: PdfIdentityStudent }) {
       label="Download ID card"
       variant="outline"
       onDownload={() => downloadIdCard({ student })}
+    />
+  );
+}
+
+export function StudentReportButton({ report }: { report: PdfStudentReport }) {
+  return (
+    <DownloadButton
+      label="Download full report (PDF)"
+      busyLabel="Building report…"
+      variant="outline"
+      onDownload={() => downloadStudentReport(report)}
     />
   );
 }
