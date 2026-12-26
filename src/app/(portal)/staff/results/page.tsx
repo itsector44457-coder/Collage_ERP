@@ -1,30 +1,23 @@
 import { MarksEntry } from "@/components/marks-entry";
 import { InlineNote, PageHeader, SectionCard } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
-import { CLASSES, getFaculty, STUDENTS, subjectsForFaculty } from "@/lib/data";
+import { CLASSES, getFaculty, STUDENTS, SUBJECTS } from "@/lib/data";
 
 export default async function StaffResultsPage() {
   const session = await requireRole("staff");
   const faculty = getFaculty(session.id);
-  const subjects = faculty ? subjectsForFaculty(faculty.id) : [];
 
-  const classes = CLASSES.filter((cls) =>
-    subjects.some((subject) => subject.deptId === cls.deptId && subject.year === cls.year),
-  );
-
-  const classOptions = classes.map((cls) => ({
+  const classes = CLASSES.map((cls) => ({
     id: cls.id,
     label: `${cls.deptCode} · Year ${cls.year} · Section ${cls.section}`,
+    deptId: cls.deptId,
+    year: cls.year,
   }));
 
-  const subjectsByClass: Record<string, { code: string; name: string }[]> = {};
+  // Section and subject lists are narrowed inside the client component against the
+  // faculty allotment, including subjects added on Courses & Subjects.
   const studentsByClass: Record<string, { id: string; name: string; roll: string }[]> = {};
-
   for (const cls of classes) {
-    subjectsByClass[cls.id] = subjects
-      .filter((subject) => subject.deptId === cls.deptId && subject.year === cls.year)
-      .map((subject) => ({ code: subject.code, name: subject.name }));
-
     studentsByClass[cls.id] = STUDENTS.filter((student) => student.classId === cls.id)
       .sort((a, b) => a.roll.localeCompare(b.roll))
       .map((student) => ({ id: student.id, name: student.name, roll: student.roll }));
@@ -41,9 +34,10 @@ export default async function StaffResultsPage() {
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <MarksEntry
-            classOptions={classOptions}
-            subjectsByClass={subjectsByClass}
+            classes={classes}
             studentsByClass={studentsByClass}
+            baseSubjects={SUBJECTS}
+            facultyId={faculty?.id ?? ""}
           />
         </div>
 

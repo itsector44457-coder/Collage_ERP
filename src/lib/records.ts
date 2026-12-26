@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { Faculty, Notice, Student, Subject } from "./types";
 
 /**
@@ -200,6 +200,16 @@ export function deleteNotice(id: string): void {
 }
 
 /* -------------------------------- Subjects ------------------------------- */
+
+/**
+ * Base subjects merged with anything added / edited / deleted on the Courses &
+ * Subjects screen — so new subjects immediately reach attendance, marks entry
+ * and any other screen that reads the subject list.
+ */
+export function useSubjects(base: Subject[]): Subject[] {
+  const state = useRecords();
+  return useMemo(() => mergeList<Subject>(base, state.subjects), [base, state.subjects]);
+}
 
 export function addSubject(record: Subject): void {
   const state = getRecordsSnapshot();

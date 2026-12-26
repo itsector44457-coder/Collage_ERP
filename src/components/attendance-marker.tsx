@@ -7,11 +7,15 @@ import {
   saveAttendance,
   type SavedAttendance,
 } from "@/lib/demo-store";
+import { useSubjects } from "@/lib/records";
+import type { Subject } from "@/lib/types";
 import { cn } from "./ui";
 
 export interface ClassOption {
   id: string;
   label: string;
+  deptId: string;
+  year: number;
 }
 
 export interface StudentOption {
@@ -27,19 +31,41 @@ function todayIso(): string {
 export function AttendanceMarker({
   classes,
   studentsByClass,
+  baseSubjects,
+  facultyId,
 }: {
   classes: ClassOption[];
   studentsByClass: Record<string, StudentOption[]>;
+  baseSubjects: Subject[];
+  facultyId: string;
 }) {
-  const [classId, setClassId] = useState(classes[0]?.id ?? "");
+  const subjects = useSubjects(baseSubjects);
+
+  // Sections come from the (seeded + locally added) subject allotment, so a
+  // subject added on Courses & Subjects unlocks its section here immediately.
+  const allotted = useMemo(() => {
+    const mine = subjects.filter((subject) => subject.facultyId === facultyId);
+    return classes.filter((cls) =>
+      mine.some((subject) => subject.deptId === cls.deptId && subject.year === cls.year),
+    );
+  }, [classes, subjects, facultyId]);
+
+  const [classId, setClassId] = useState(allotted[0]?.id ?? "");
   const [date, setDate] = useState(todayIso);
   const [present, setPresent] = useState<Set<string>>(
-    () => new Set((studentsByClass[classes[0]?.id ?? ""] ?? []).map((student) => student.id)),
+    () => new Set((studentsByClass[allotted[0]?.id ?? ""] ?? []).map((student) => student.id)),
   );
   const [flash, setFlash] = useState<string | null>(null);
   const [history, setHistory] = useState<SavedAttendance[]>([]);
 
   const students = useMemo(() => studentsByClass[classId] ?? [], [studentsByClass, classId]);
+
+  useEffect(() => {
+    if (!allotted.some((option) => option.id === classId)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setClassId(allotted[0]?.id ?? "");
+    }
+  }, [allotted, classId]);
 
   // The register lives in localStorage, so the draft is re-hydrated whenever the
   // faculty member switches class or date.
@@ -87,6 +113,18 @@ export function AttendanceMarker({
   const percent =
     students.length === 0 ? 0 : Math.round((present.size / students.length) * 100);
 
+  if (allotted.length === 0) {
+    return (
+      <div className="rounded-md border border-line bg-surface px-4 py-8 text-center">
+        <p className="text-sm font-semibold text-ink">No section is allotted to you yet</p>
+        <p className="mx-auto mt-1 max-w-md text-xs text-muted">
+          Sections appear once a subject in that programme and year is allotted to your faculty
+          record. The Principal can allot subjects from Courses &amp; Subjects.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-md border border-line bg-surface">
       <div className="border-b border-line bg-page px-4 py-3 sm:px-5">
@@ -100,7 +138,7 @@ export function AttendanceMarker({
               onChange={(event) => setClassId(event.target.value)}
               className="h-9 rounded border border-line bg-surface px-2 text-sm text-ink focus:border-navy focus:ring-1 focus:ring-navy focus:outline-none"
             >
-              {classes.map((option) => (
+              {allotted.map((option) => (
                 <option key={option.id} value={option.id}>
                   {option.label}
                 </option>

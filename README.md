@@ -161,6 +161,12 @@ faculty allotment; duplicate codes are rejected and any subject can be edited or
 subjects carry a **New** badge and are listed in the subject register with the live
 listed/credits/programme counters.
 
+The same overlay feeds the faculty screens through the `useSubjects()` hook: a subject allotted to
+a faculty member instantly appears in **My Classes** (the section unlocks), **Mark Attendance**
+(section selector) and **Marks Entry** (subject selector). The weekly **Time Table** grid is still
+generated deterministically from the seeded curriculum per class, and its PDF download matches that
+grid.
+
 Admission enquiries from the public form are saved under `esg.enquiries.v1` and show up in
 **Administration → Admission enquiries**.
 
