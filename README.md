@@ -81,7 +81,7 @@ Public pages beyond the homepage:
 | Courses & Subjects | 26 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
 | **Labs & Classrooms** | Room register seeded with 25 rooms (classrooms, computer labs, Tally lab, project lab, library, seminar hall, server room). **Add / edit / delete** rooms, **allot or release** a lab or classroom to any section, put a room under **maintenance**, and filter by type, programme or status. Allotment is persisted (`esg.rooms.v1`) and the class **time table + its PDF follow the allotted room**; the student report shows the same lab. Capacity, machine count and section-wise allotment status are summarised as stat cards |
 | **Alumni & Certificates** | Pass-out register: every passed-out student keeps their roll number, programme, admission year, the **session they left in**, contact and fee position — nothing is deleted when a session closes. Search / programme / pass-out-session filters, four counters (alumni, certificates issued, programmes, dues left at leaving) and a **certificate register**. Issue printable **Transfer, Character, Migration and Bonafide** certificates with an automatic serial (`GIG/TC/2026-27/001`), purpose line and director signature; any certificate can be reprinted or removed from the register |
-| **Session & Promotion** | One-click promotion. Every student on roll is pre-selected; untick anyone who should stay, narrow by programme or semester, then press **Promote N students**. Two clear modes — **Semester-wise** (Sem 1 → 2 stays in the same session, Sem 2 → 3 opens the next session, BCA stops after Sem 6) and **Year-wise** (Sem 1 → 3, Sem 3 → 5, final year passes out). Optional attendance / fee-due checks sit in a collapsed panel and are off by default. A confirmation dialog shows exactly what will happen, and the history keeps the last 25 runs with promoted / passed-out counts. Roll numbers, attendance, marks and receipts stay on the same student record |
+| **Session & Promotion** | One-click promotion. Every student on roll is pre-selected; untick anyone who should stay, narrow by programme or semester, then press **Promote N students**. Two clear modes — **Semester-wise** (Sem 1 → 2, Sem 2 → 3, BCA stops after Sem 6) and **Year-wise** (Sem 1 → 3, Sem 3 → 5, final year passes out). Promotion only moves students: the **academic session changes in one place only** — the session card's *Close 2026–27 → open 2027–28* button, which is allowed once per year (a second click is refused until a promotion has run in the newly opened session, or the office uses *Close anyway*). The card also keeps a session log, a manual label correction and **Undo last promotion** so a wrong run can be rolled back student by student. Optional attendance / fee-due checks sit in a collapsed panel and are off by default. A confirmation dialog shows exactly what will happen, and the history keeps the last 25 runs with promoted / passed-out counts. Roll numbers, attendance, marks and receipts stay on the same student record |
 | Time Table | Period-wise weekly grid for any programme + year + section, generated in the browser from the live subject list. **Editable**: click any period to change subject, faculty, room or type, keep the period free, or undo the edit — saved in this browser (`esg.timetable.v1`) and shown on the student and faculty views too. The PDF and print use the same edited rows |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
 | **Faculty Leave** | Leave register: pending / approved counted as stat cards, who is away today, new application (type, dates with auto day count, reason), approve / reject / delete, and per-row decision record |
@@ -197,13 +197,16 @@ payment lands in that session's ledger with its own receipt number.
 
 Promotion writes the same records. Every programme is semester-based — BCA 6 semesters over 3 years,
 PGDCA 2 semesters, DCA 1 semester — so a student's position is `Sem 3 · Year 2 · Sec A`. Semester-wise
-promotion steps one semester at a time (Sem 1 → 2 inside the same session, Sem 2 → 3 with the next
-session label), year-wise promotion jumps a full year (Sem 1 → 3), and the last semester becomes
-**Passed out**. Students held by the optional attendance / fee checks are marked **Detained**. Every pass-out is
+promotion steps one semester at a time (Sem 1 → 2, Sem 2 → 3 …), year-wise promotion jumps a full
+year (Sem 1 → 3), and the last semester becomes **Passed out**. The session label is never a
+side-effect of a promotion: it moves once, when the office closes the year, so running the same
+promotion again and again cannot push 2026–27 to 2028–29. Students held by the optional attendance / fee checks are marked **Detained**. Every pass-out is
 stamped with the session they left in (`passOutSession`) and moves to **Alumni & Certificates**, so
 no record is lost when a session closes — and alumni are dropped from the live attendance sheets and
 the fee demand, keeping their old receipts and marks on file. Roll numbers, attendance, marks and receipts stay on the same student id, and every
-run is listed in the promotion history with its counts.
+run is listed in the promotion history with its counts, and the newest five runs keep a per-student
+snapshot so **Undo last promotion** puts every student back a semester and **Reset session** restores
+the whole sheet to the seeded year.
 
 Every student field is editable: programme (branch), year, section, roll number — with an **Auto**
 button that suggests the next free roll for that programme and admission year — plus email, phone,

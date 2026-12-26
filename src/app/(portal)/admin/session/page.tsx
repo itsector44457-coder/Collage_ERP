@@ -15,7 +15,7 @@ export default function AdminSessionPage() {
     <>
       <PageHeader
         title="Session & Promotion"
-        subtitle="One screen, one button: pick the students and move them to the next semester (or year). Semester-wise BCA runs Sem 1 → 6, then passes out."
+        subtitle="One screen, one button: pick the students and move them to the next semester (or year). Promotion only moves students — the academic session changes once, when you close the year."
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Session & Promotion" }]}
       />
       <PromotionConsole
