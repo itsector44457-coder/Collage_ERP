@@ -1,4 +1,5 @@
 import { FilterBar } from "@/components/filter-bar";
+import { TimetableButton } from "@/components/download-buttons";
 import { PrintButton } from "@/components/print-button";
 import { TimetableGrid } from "@/components/timetable-grid";
 import { KeyValue, PageHeader, SectionCard } from "@/components/ui";
@@ -32,7 +33,18 @@ export default async function AdminTimetablePage({
         title="Time Table"
         subtitle={`Weekly period-wise schedule · ${INSTITUTION.term} ${INSTITUTION.academicYear}`}
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Time Table" }]}
-        actions={<PrintButton label="Print time table" />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <PrintButton label="Print time table" />
+            <TimetableButton
+              className={`${cls.deptCode} · Year ${cls.year} · Section ${cls.section}`}
+              classTeacher={cls.classTeacher}
+              room={cls.room}
+              strength={Number(cls.strength)}
+              rows={rows}
+            />
+          </div>
+        }
       />
 
       <FilterBar

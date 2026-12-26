@@ -1,3 +1,4 @@
+import { TimetableButton } from "@/components/download-buttons";
 import { PrintButton } from "@/components/print-button";
 import { TimetableGrid } from "@/components/timetable-grid";
 import { KeyValue, PageHeader, SectionCard } from "@/components/ui";
@@ -17,7 +18,18 @@ export default async function StudentTimetablePage() {
         title="Time Table"
         subtitle={`${cls.deptCode} · Year ${cls.year} · Section ${cls.section} · ${INSTITUTION.term} ${INSTITUTION.academicYear}`}
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "Time Table" }]}
-        actions={<PrintButton label="Print" />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <PrintButton label="Print" />
+            <TimetableButton
+              className={`${cls.deptCode} · Year ${cls.year} · Section ${cls.section}`}
+              classTeacher={cls.classTeacher}
+              room={cls.room}
+              strength={Number(cls.strength)}
+              rows={rows}
+            />
+          </div>
+        }
       />
 
       <SectionCard
