@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Badge, DataTable, Progress, cn, statusTone } from "@/components/ui";
 import { attendanceTone, number } from "@/lib/format";
@@ -396,6 +397,9 @@ export function StudentsManager({
               {student.status}
             </Badge>,
             <div key={`${student.id}-actions`} className="flex justify-end gap-1">
+              <Link href={`/admin/students/${student.id}`} className={LINK_BUTTON}>
+                View
+              </Link>
               <button type="button" onClick={() => openEdit(student)} className={LINK_BUTTON}>
                 Edit
               </button>

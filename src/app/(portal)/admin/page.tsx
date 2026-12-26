@@ -178,7 +178,13 @@ export default function AdminDashboard() {
               ]}
               rows={defaulters.map((row) => [
                 <span key={row.student.id} className="font-mono text-xs">{row.student.roll}</span>,
-                row.student.name,
+                <Link
+                  key={`${row.student.id}-name`}
+                  href={`/admin/students/${row.student.id}`}
+                  className="font-medium text-navy hover:underline"
+                >
+                  {row.student.name}
+                </Link>,
                 classLabel(row.student.classId),
                 `${row.percent}%`,
                 <Badge key={`${row.student.id}-badge`} tone={attendanceTone(row.percent)}>

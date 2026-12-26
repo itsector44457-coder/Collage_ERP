@@ -63,7 +63,7 @@ Public pages beyond the homepage:
 | Page | What you can do |
 | ---- | --------------- |
 | Dashboard | Enrolment, faculty, fee collection, attendance KPIs, weekly trend, programme-wise table, low-attendance cases, notices |
-| **Students** | Search/filter, **add**, **edit**, **delete** (384 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status |
+| **Students** | Search/filter, **add**, **edit**, **delete**, **view** (384 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status. **View** opens the student’s full report: profile, guardian, attendance with subject-wise register, semester grade sheets, fee account with receipts, class time table and student circulars — all printable and with the PDF buttons in one place |
 | **Faculty & Staff** | Search/filter, **add**, **edit**, **delete** (16 sample records) |
 | **Notices** | **Publish**, **edit**, **delete** and pin circulars |
 | Programmes & Sections | 4 programmes × 4 years × 2 sections, class teacher, studio and attendance |
@@ -205,6 +205,7 @@ src/
 │   └── (portal)/
 │       ├── layout.tsx          # authenticated shell (sidebar, top bar)
 │       ├── admin/…             # 12 principal pages
+│       ├── admin/students/[id] # full student report (profile → attendance, results, fees, time table)
 │       ├── staff/…             # 6 faculty pages
 │       └── student/…           # 7 student pages
 ├── components/
