@@ -18,11 +18,11 @@ export default async function AdminTimetablePage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
-  const deptId = first(params.dept, "cse");
+  const deptId = first(params.dept, "gd");
   const year = first(params.year, "3");
   const section = first(params.section, "A");
   const classId = `${deptId}-${year}-${section}`;
-  const cls = getClass(classId) ?? getClass("cse-3-A")!;
+  const cls = getClass(classId) ?? getClass("gd-3-A")!;
   const rows = getTimetable(cls.id);
   const attendance = classAttendance(cls.id);
 
@@ -40,7 +40,7 @@ export default async function AdminTimetablePage({
         fields={[
           {
             name: "dept",
-            label: "Branch",
+            label: "Programme",
             kind: "select",
             options: DEPARTMENTS.map((d) => ({ value: d.id, label: `${d.code} — ${d.shortName}` })),
           },
@@ -85,7 +85,7 @@ export default async function AdminTimetablePage({
               { label: "Department", value: cls.deptName },
               { label: "Class", value: `${cls.deptCode}-${cls.year}0${cls.section === "A" ? "1" : "2"}` },
               { label: "Class Teacher", value: cls.classTeacher },
-              { label: "Room", value: cls.room },
+              { label: "Studio", value: cls.room },
               { label: "Strength", value: number(cls.strength) },
               { label: "Academic Year", value: `${INSTITUTION.academicYear} (${INSTITUTION.term})` },
             ]}
@@ -95,14 +95,14 @@ export default async function AdminTimetablePage({
         <SectionCard title="Period timings" description="Institute-wide bell schedule">
           <ul className="space-y-1.5 text-sm">
             {[
-              ["1st Period", "09:00 – 09:55"],
-              ["2nd Period", "09:55 – 10:50"],
-              ["Short Break", "10:50 – 11:00"],
-              ["3rd Period", "11:00 – 11:55"],
-              ["4th Period", "11:55 – 12:50"],
-              ["Lunch Break", "12:50 – 13:30"],
-              ["5th Period", "13:30 – 14:25"],
-              ["6th Period", "14:25 – 15:20"],
+              ["1st Period", "09:30 – 10:25"],
+              ["2nd Period", "10:25 – 11:20"],
+              ["Short Break", "11:20 – 11:30"],
+              ["3rd Period", "11:30 – 12:25"],
+              ["4th Period", "12:25 – 13:20"],
+              ["Lunch Break", "13:20 – 14:00"],
+              ["5th Period", "14:00 – 14:55"],
+              ["6th Period", "14:55 – 15:50"],
             ].map(([label, time]) => (
               <li key={label} className="flex items-center justify-between border-b border-line/60 pb-1 last:border-0">
                 <span className="text-ink">{label}</span>
@@ -111,7 +111,7 @@ export default async function AdminTimetablePage({
             ))}
           </ul>
           <p className="mt-3 text-xs text-muted">
-            Saturday: periods 1 to 3 only. Laboratories run as two consecutive periods and are
+            Saturday: periods 1 to 3 only. Studio sessions run as two consecutive periods and are
             marked in the grid.
           </p>
         </SectionCard>

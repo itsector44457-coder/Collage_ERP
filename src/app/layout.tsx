@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "College ERP",
+  title: "ES Graphics Institute · College ERP",
   description:
-    "College ERP — students, faculty, courses, attendance, exams, and fees in one place.",
+    "ES Graphics Institute — design, animation and digital media campus. Student, faculty and Principal portal with admissions, attendance, fees, examinations and notices.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-white text-zinc-900 dark:bg-black dark:text-zinc-100">
+      <body className="flex min-h-full flex-col bg-page text-ink">
         {children}
       </body>
     </html>

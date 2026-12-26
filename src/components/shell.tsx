@@ -18,7 +18,7 @@ function Seal({ small = false }: { small?: boolean }) {
       )}
       style={{ outline: "2px solid rgba(224,122,31,0.9)", outlineOffset: "2px" }}
     >
-      GCET
+      ESG
     </span>
   );
 }
@@ -70,7 +70,7 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-page">
-      <div className="tricolour h-1.5 w-full" aria-hidden />
+      <div className="brand-strip h-1.5 w-full" aria-hidden />
 
       <header className="sticky top-0 z-30 bg-navy text-white shadow-sm">
         <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
@@ -144,8 +144,8 @@ export function PortalShell({
             </p>
             <p>
               This is a demo application built for presentation purposes. The institute name,
-              staff, students and all records are sample data and do not represent any real
-              institution or government body.
+              faculty, students and all records are sample data and do not represent any real
+              design institute.
             </p>
           </footer>
         </main>

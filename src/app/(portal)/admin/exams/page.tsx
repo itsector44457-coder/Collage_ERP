@@ -45,7 +45,7 @@ export default async function AdminExamsPage({
       <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Ongoing examinations" value={number(ongoing)} hint="End semester theory papers" />
         <StatCard label="Completed" value={number(completed)} accent="green" hint="Mid semester examinations" />
-        <StatCard label="Scheduled" value={number(scheduled)} accent="saffron" hint="Practical / viva-voce" />
+        <StatCard label="Scheduled" value={number(scheduled)} accent="saffron" hint="Portfolio review & studio viva" />
         <StatCard label="Hall ticket eligible" value={number(eligible)} hint={`${shortAttendance} shortage · ${feeDefaulters} fee dues`} />
       </div>
 
@@ -54,10 +54,10 @@ export default async function AdminExamsPage({
         fields={[
           {
             name: "dept",
-            label: "Branch",
+            label: "Programme",
             kind: "select",
             options: [
-              { value: "", label: "All branches" },
+              { value: "", label: "All programmes" },
               ...DEPARTMENTS.map((d) => ({ value: d.id, label: d.code })),
             ],
           },
@@ -69,7 +69,7 @@ export default async function AdminExamsPage({
               { value: "", label: "All types" },
               { value: "Mid Semester", label: "Mid Semester" },
               { value: "End Semester", label: "End Semester" },
-              { value: "Practical", label: "Practical / Viva" },
+              { value: "Portfolio Jury", label: "Portfolio Jury / Viva" },
             ],
           },
         ]}
@@ -85,7 +85,7 @@ export default async function AdminExamsPage({
             <DataTable
               columns={[
                 { label: "Examination" },
-                { label: "Branch" },
+                { label: "Programme" },
                 { label: "Year", align: "center" },
                 { label: "From", align: "right" },
                 { label: "To", align: "right" },

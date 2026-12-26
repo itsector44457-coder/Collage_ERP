@@ -1,14 +1,14 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { FACULTY, STUDENTS } from "./data";
+import { FACULTY, getDepartment, STUDENTS } from "./data";
 import type { Role, Session } from "./types";
 
-const COOKIE_NAME = "gcet_session";
+const COOKIE_NAME = "esg_session";
 
 const staffUser = FACULTY.find((f) => f.name === "Mr. Amit Khare") ?? FACULTY[2];
 const studentUser =
-  STUDENTS.find((s) => s.classId === "cse-3-A" && s.gender === "Female") ??
-  STUDENTS.find((s) => s.classId === "cse-3-A") ??
+  STUDENTS.find((s) => s.classId === "gd-3-A" && s.gender === "Female") ??
+  STUDENTS.find((s) => s.classId === "gd-3-A") ??
   STUDENTS[0];
 
 export const DEMO_ACCOUNTS: {
@@ -23,7 +23,7 @@ export const DEMO_ACCOUNTS: {
   {
     role: "admin",
     id: "principal",
-    email: "principal@gcetbhopal.ac.in",
+    email: "principal@esgraphics.in",
     password: "demo123",
     name: "Dr. R. K. Shrivastava",
     designation: "Principal",
@@ -35,7 +35,7 @@ export const DEMO_ACCOUNTS: {
     email: staffUser.email,
     password: "demo123",
     name: staffUser.name,
-    designation: `${staffUser.designation}, CSE`,
+    designation: `${staffUser.designation}, ${getDepartment(staffUser.deptId)?.code ?? ""}`,
     summary: "Class attendance, timetable, marks entry and student lists.",
   },
   {

@@ -110,7 +110,7 @@ export interface ExamSchedule {
   year: number;
   startDate: string;
   endDate: string;
-  type: "Mid Semester" | "End Semester" | "Practical";
+  type: "Mid Semester" | "End Semester" | "Portfolio Jury";
   status: "Scheduled" | "Ongoing" | "Completed";
 }
 

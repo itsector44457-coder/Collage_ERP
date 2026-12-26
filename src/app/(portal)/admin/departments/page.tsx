@@ -28,16 +28,16 @@ export default async function AdminDepartmentsPage({
   return (
     <>
       <PageHeader
-        title="Departments, Branches & Sections"
-        subtitle="Each branch is organised into four academic years with two sections per year. Class teachers and rooms are allotted by the department."
-        breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Departments" }]}
+        title="Programmes & Sections"
+        subtitle="Each programme runs four academic years with two sections per year. Studio allotment and class teachers are managed by the programme head."
+        breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Programmes" }]}
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Departments" value={number(DEPARTMENTS.length)} hint="Engineering branches" />
-        <StatCard label="Sanctioned intake" value={number(totalIntake)} hint="Seats approved by AICTE" accent="saffron" />
-        <StatCard label="Sections running" value={number(totalSections)} hint="4 years × 2 sections per branch" accent="green" />
-        <StatCard label="Subjects offered" value={number(DEPARTMENTS.length * 20)} hint="Current semester" />
+        <StatCard label="Programmes" value={number(DEPARTMENTS.length)} hint="Design programmes" />
+        <StatCard label="Sanctioned intake" value={number(totalIntake)} hint="Seats approved by the academic council" accent="saffron" />
+        <StatCard label="Sections running" value={number(totalSections)} hint="4 years × 2 sections per programme" accent="green" />
+        <StatCard label="Subjects offered" value={number(DEPARTMENTS.length * 20)} hint="Across all four years" />
       </div>
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -95,10 +95,10 @@ export default async function AdminDepartmentsPage({
           fields={[
             {
               name: "dept",
-              label: "Filter sections by branch",
+              label: "Filter sections by programme",
               kind: "select",
               options: [
-                { value: "", label: "All branches" },
+                { value: "", label: "All programmes" },
                 ...DEPARTMENTS.map((d) => ({ value: d.id, label: `${d.code} — ${d.shortName}` })),
               ],
             },
@@ -107,17 +107,17 @@ export default async function AdminDepartmentsPage({
 
         <SectionCard
           title={`Sections (${classes.length})`}
-          description="Class teacher, allotted room and live attendance for every section."
+          description="Class teacher, allotted studio and live attendance for every section."
           bodyClassName="px-0 py-0"
         >
           <DataTable
             columns={[
               { label: "Class" },
-              { label: "Branch" },
+              { label: "Programme" },
               { label: "Year" },
               { label: "Section", align: "center" },
               { label: "Class Teacher" },
-              { label: "Room" },
+              { label: "Studio" },
               { label: "Strength", align: "right" },
               { label: "Attendance" },
             ]}

@@ -13,6 +13,7 @@ import {
   classLabel,
   FACULTY,
   facultySchedule,
+  getDepartment,
   getFaculty,
   STUDENTS,
   SUBJECTS,
@@ -54,7 +55,7 @@ export default async function StaffDashboard() {
     <>
       <PageHeader
         title="Faculty Dashboard"
-        subtitle={`${faculty.designation} · ${getDepartmentName(faculty.deptId)} · Employee ID ${faculty.id.toUpperCase()}`}
+        subtitle={`${faculty.designation} · ${getDepartment(faculty.deptId)?.name ?? ""} · Employee ID ${faculty.id.toUpperCase()}`}
         breadcrumbs={[{ label: "Home", href: "/staff" }, { label: "Dashboard" }]}
         actions={
           <Link
@@ -128,14 +129,14 @@ export default async function StaffDashboard() {
               columns={[
                 { label: "Code" },
                 { label: "Subject" },
-                { label: "Branch" },
+                { label: "Programme" },
                 { label: "Year", align: "center" },
                 { label: "Credits", align: "center" },
               ]}
               rows={subjects.map((subject) => [
                 <span key={`${subject.id}-code`} className="font-mono text-xs">{subject.code}</span>,
                 subject.name,
-                getDepartmentName(subject.deptId),
+                getDepartment(subject.deptId)?.code ?? subject.deptId,
                 subject.year,
                 subject.credits,
               ])}
@@ -207,15 +208,3 @@ export default async function StaffDashboard() {
   );
 }
 
-function getDepartmentName(deptId: string): string {
-  return (
-    {
-      cse: "Computer Science & Engineering",
-      it: "Information Technology",
-      ece: "Electronics & Communication Engineering",
-      me: "Mechanical Engineering",
-      ce: "Civil Engineering",
-      ee: "Electrical Engineering",
-    }[deptId] ?? deptId
-  );
-}

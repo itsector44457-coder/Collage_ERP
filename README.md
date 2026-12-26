@@ -1,115 +1,120 @@
-# College ERP — Demo
+# ES Graphics Institute — College ERP
 
-A complete college management (ERP) demonstration built with **Next.js 16** (App Router),
-**TypeScript** and **Tailwind CSS v4**. It covers the processes a college runs every day —
-branches and sections, students, faculty, classrooms, time tables, attendance, fees,
-examinations, results and notices — through three separate logins.
+A working college ERP demo for a design institute, built with **Next.js 16** (App Router),
+**TypeScript** and **Tailwind CSS v4**. Three logins (Principal, Faculty, Student) share one
+data layer, and the Principal can **add, edit and delete** students, faculty and notices
+right from the browser.
 
-> **Demo data only.** The institute, staff, students and every record are generated sample
-> data. Nothing here represents a real institution or government body.
+> **Demo only.** ES Graphics Institute is a fictional institute. All students, faculty, fees
+> and notices are generated sample data.
 
-## Running locally
+## Run it
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. The public landing page links to the portal login.
+Open <http://localhost:3000>. No database, `.env` or API key is needed.
 
 ## Demo accounts
 
 | Role | Email | Password |
 | ---- | ----- | -------- |
-| Principal / Administration | `principal@gcetbhopal.ac.in` | `demo123` |
-| Faculty | `amit.khare@gcetbhopal.ac.in` | `demo123` |
-| Student | `shreya.patel50@student.gcetbhopal.ac.in` | `demo123` |
+| Principal | `principal@esgraphics.in` | `demo123` |
+| Faculty | `rhea.kapoor@esgraphics.in` | `demo123` |
+| Student | `meera.mishra51@student.esgraphics.in` | `demo123` |
 
-The login screen also has one-click buttons for each role, and the landing page carries a
-suggested 3-minute walkthrough for presenting the demo.
+The login screen has one-click buttons for all three accounts. Demo emails are also listed on
+the public website.
 
-## What is included
+## What the demo covers
 
-### Principal / Administration (`/admin`)
+### Public website (`/`)
 
-| Page | Highlights |
-| ---- | ---------- |
-| Dashboard | Enrolment, faculty, fee collection and attendance KPIs; weekly attendance bars; department-wise fee and attendance table; low-attendance cases; notices |
-| Departments & Sections | Six branches, sanctioned intake, HOD, 48 sections with class teacher, room and live attendance |
-| Students | 576 student records, searchable by name/roll/email, filtered by branch, year, section and status, paginated |
-| Faculty & Staff | 30 faculty members with designation, qualification, allotted subjects, experience and duty status |
-| Courses & Subjects | 120 subjects across branches and years with credits and faculty allotment |
-| Classrooms | Lecture halls, laboratories, seminar/library/examination halls with capacity and allotment |
-| Time Table | Period-wise weekly grid for any branch + year + section, printable |
-| Attendance | Section-wise averages, weekly trend, shortage list with guardian contacts, ordinance notes |
-| Fees & Accounts | Demand vs collection, fee structure, per-student ledger, overdue accounts, recent receipts |
-| Examinations | Mid-semester / end-semester / practical schedules, hall-ticket eligibility, result processing checklist |
-| Notices | Circuited notices filtered by category and audience |
+Hero illustration, four programme cards, why-us section, student work gallery (generated
+artwork), campus/facilities, live notices and a demo-access panel.
 
-### Faculty (`/staff`)
+### Principal portal (`/admin`)
 
-- Dashboard with today's periods, allotted subjects and section attendance
-- My Classes — sections with subject list, room, strength and attendance
-- **Mark Attendance** — pick a section and date, toggle present/absent, submit (saved in the browser so the student portal reflects it)
-- My Time Table — weekly schedule across all allotted sections
-- **Marks Entry** — subject-wise marks with automatic grades and pass/fail
-- My Students — attendance and fee status of allotted sections
+| Page | What you can do |
+| ---- | --------------- |
+| Dashboard | Enrolment, faculty, fee collection, attendance KPIs, weekly trend, programme-wise table, low-attendance cases, notices |
+| **Students** | Search/filter, **add**, **edit**, **delete** (384 sample records) |
+| **Faculty & Staff** | Search/filter, **add**, **edit**, **delete** (16 sample records) |
+| **Notices** | **Publish**, **edit**, **delete** and pin circulars |
+| Programmes & Sections | 4 programmes × 4 years × 2 sections, class teacher, studio and attendance |
+| Courses & Subjects | 80 subjects with credits and faculty allotment |
+| Studios & Labs | Design studios, animation/VFX labs, sound studio, edit suite, gallery, auditorium |
+| Time Table | Period-wise weekly grid for any programme + year + section, printable |
+| Attendance | Section averages, weekly trend, shortage list with guardian contacts |
+| Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts |
+| Examinations | Mid/end semester + **portfolio jury** schedules, hall-ticket eligibility |
 
-### Student (`/student`)
+### Faculty portal (`/staff`)
 
-- Dashboard with attendance, fee status, CGPA, next examination and today's classes
-- Time table for the student's own section
-- Attendance — subject-wise percentages, eligibility, and period attendance submitted by faculty
-- Results — semester grade sheets with SGPA/CGPA and the grading scheme
-- Fees — fee structure, receipts and a simulated online payment flow
-- Notices and a full personal/academic profile with verified documents
+Today's periods · allotted sections · **mark attendance** (present/absent, saved and shown to
+the student) · weekly schedule · **marks entry** with automatic grades · student lists.
+
+### Student portal (`/student`)
+
+Attendance (subject-wise + periods submitted by faculty) · grade sheets with SGPA/CGPA ·
+**simulated fee payment** with receipt · own time table · notices · profile.
+
+## How add / edit works (on purpose, simple)
+
+1. Open **Students**, **Faculty & Staff** or **Notices** from the sidebar.
+2. Use **+ Add**, **Edit** or **Delete** — a small form opens in a dialog.
+3. The change appears in the table immediately and is stored in this browser
+   (`localStorage`, key `esg.records.v2`).
+4. The seeded sample data is never modified. The dashboard banner has a
+   **Reset local data** button before your next demo.
+
+Newly added students and notices are marked with a **New** badge. Everything works offline and
+per browser — handy for a principal demo, no server setup required.
 
 ## Project structure
 
 ```
 src/
 ├── app/
-│   ├── page.tsx              # public landing page + demo walkthrough
-│   ├── login/                # login screen and server action
-│   ├── logout/route.ts       # clears the session cookie
+│   ├── page.tsx                # public website (graphics-rich landing page)
+│   ├── login/                  # login screen + server action
+│   ├── logout/route.ts         # clears the session cookie
 │   └── (portal)/
-│       ├── layout.tsx        # authenticated shell (sidebar, top bar, footer)
-│       ├── admin/…           # 11 principal pages
-│       ├── staff/…           # 6 faculty pages
-│       └── student/…         # 7 student pages
+│       ├── layout.tsx          # authenticated shell (sidebar, top bar)
+│       ├── admin/…             # 11 principal pages
+│       ├── staff/…             # 6 faculty pages
+│       └── student/…           # 7 student pages
 ├── components/
-│   ├── ui.tsx                # cards, stat cards, badges, tables, pagination
-│   ├── shell.tsx             # responsive portal navigation (mobile drawer)
-│   ├── filter-bar.tsx        # query-parameter filters for list pages
-│   ├── timetable-grid.tsx    # shared weekly timetable
-│   ├── attendance-marker.tsx # faculty attendance entry
-│   ├── marks-entry.tsx       # faculty marks entry
-│   ├── fee-payment.tsx       # student payment simulation
-│   └── …
+│   ├── records/                # add / edit / delete managers + form kit
+│   ├── ui.tsx                  # cards, stat cards, badges, tables
+│   ├── shell.tsx               # responsive portal navigation
+│   ├── timetable-grid.tsx      # shared weekly timetable
+│   ├── attendance-marker.tsx   # faculty attendance entry
+│   ├── marks-entry.tsx         # faculty marks entry
+│   └── fee-payment.tsx         # student payment simulation
 └── lib/
-    ├── data.ts               # deterministic demo dataset + aggregates
-    ├── auth.ts               # demo accounts, session cookie helpers, role guards
-    ├── demo-store.ts         # localStorage persistence for attendance and marks
-    ├── format.ts             # INR, date and attendance helpers
-    └── query.ts              # filtering, pagination helpers
+    ├── data.ts                 # deterministic demo dataset + aggregates
+    ├── records.ts              # localStorage overlay for added/edited/deleted records
+    ├── auth.ts                 # demo accounts, session cookie, role guards
+    ├── demo-store.ts           # attendance + marks persistence
+    ├── format.ts               # INR, date and attendance helpers
+    └── query.ts                # filtering and pagination helpers
 ```
 
-## How the demo behaves
+## Design notes
 
-- **Authentication** is a demo-only session cookie (HTTP-only, 8 hours) with three seeded
-  accounts. Role guards live in the route-group layouts, so a student cannot open admin pages.
-- **Filtering** on list pages is driven by URL query parameters, so every view is shareable and
-  works without JavaScript.
-- **Attendance and marks** submitted by faculty are stored in `localStorage` (`gcet.attendance.v1`,
-  `gcet.marks.v1`) so the workflow can be demonstrated end to end without a database.
-- **Sample data** is generated deterministically (seeded PRNG) at module load, so numbers are
-  stable across reloads and builds.
+- Palette: deep violet → fuchsia → amber brand gradient; the portal itself uses a calm
+  violet-on-white institutional theme with clear tables.
+- Responsive: sidebar collapses into a drawer under `lg`; every table scrolls horizontally on
+  phones; forms are single-column on small screens.
+- Printed time tables and grade sheets use a `print` stylesheet.
 
 ## Production path
 
-The data layer is isolated in `src/lib/data.ts`, so replacing the in-memory dataset with a
-database (PostgreSQL + Prisma) and swapping the demo cookie for real authentication
-(NextAuth/Auth.js with hashed credentials, or institute SSO) does not require touching the UI.
+The seed data lives in `src/lib/data.ts` and local edits in `src/lib/records.ts`. Swapping both
+for PostgreSQL + Prisma, and the demo cookie for Auth.js, leaves the UI untouched.
 
 ## Scripts
 
@@ -119,10 +124,3 @@ npm run build   # production build
 npm start       # serve the production build
 npm run lint    # eslint
 ```
-
-## Notes
-
-- Google Fonts is not used because the build environment has no network access to it; the portal
-  uses a system font stack. A self-hosted font can be added later via `next/font/local`.
-- Cache Components is disabled in `next.config.ts` because the portal is fully dynamic (per-request
-  role sessions).
