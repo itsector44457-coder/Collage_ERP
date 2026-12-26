@@ -1,3 +1,4 @@
+import { getLiveSession } from "@/lib/session-server";
 import Link from "next/link";
 import {
   BonafideButton,
@@ -29,7 +30,6 @@ import {
   getStudent,
   getStudentAttendance,
   getTimetable,
-  INSTITUTION,
   NOTICES,
   subjectsFor,
 } from "@/lib/data";
@@ -42,6 +42,7 @@ export default async function AdminStudentReportPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const session = await getLiveSession();
   const student = getStudent(id);
 
   if (!student) {
@@ -299,7 +300,7 @@ export default async function AdminStudentReportPage({
               { label: "Guardian", value: student.guardian },
               { label: "Guardian phone", value: student.guardianPhone },
               { label: "Programme", value: student.deptName },
-              { label: "Academic year", value: `${INSTITUTION.academicYear} (${INSTITUTION.term})` },
+              { label: "Academic year", value: `${session.label} (${session.term})` },
               { label: "Semester / year", value: `Sem ${student.semester ?? 1} · Year ${student.year} · Sec ${student.section}` },
               { label: "Class", value: cls ? `${cls.deptCode}-${cls.year}0${cls.section === "A" ? "1" : "2"}` : student.classId },
               { label: "Class teacher", value: cls?.classTeacher ?? "—" },
@@ -488,7 +489,7 @@ export default async function AdminStudentReportPage({
           ← Back to the student register
         </Link>
         <span className="text-xs text-muted">
-          Report generated from the live demo register · {INSTITUTION.academicYear}
+          Report generated from the live demo register · {session.label}
         </span>
       </div>
     </>

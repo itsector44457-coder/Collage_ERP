@@ -1,3 +1,4 @@
+import { getLiveSession } from "@/lib/session-server";
 import { ExamPapersBoard } from "@/components/exam-papers-board";
 import { FilterBar } from "@/components/filter-bar";
 import { Badge, DataTable, PageHeader, SectionCard, StatCard, statusTone } from "@/components/ui";
@@ -6,7 +7,6 @@ import {
   EXAMS,
   FEES,
   getStudentAttendance,
-  INSTITUTION,
   STUDENTS,
   SUBJECTS,
 } from "@/lib/data";
@@ -19,6 +19,7 @@ export default async function AdminExamsPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
+  const session = await getLiveSession();
   const dept = first(params.dept);
   const type = first(params.type);
 
@@ -40,7 +41,7 @@ export default async function AdminExamsPage({
     <>
       <PageHeader
         title="Examinations & Results"
-        subtitle={`Examination schedule for ${INSTITUTION.term} ${INSTITUTION.academicYear}, conducted by the examination cell.`}
+        subtitle={`Examination schedule for ${session.term}, conducted by the examination cell.`}
         breadcrumbs={[{ label: "Home", href: "/admin" }, { label: "Examinations" }]}
       />
 

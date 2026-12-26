@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Badge, SectionCard, StatCard, cn } from "@/components/ui";
 import {
@@ -326,7 +327,12 @@ export function PromotionConsole({
               {result.toSession !== result.fromSession ? ` → ${result.toSession}` : " continues"}.
             </p>
             <p className="mt-1 text-[12.5px]">
-              Students list, class allotment and fee demand already read the new semester. The fee
+              Students list, class allotment and fee demand already read the new semester. Passed-out
+              students are in the{" "}
+              <Link href="/admin/alumni" className="font-semibold underline">
+                Alumni &amp; Certificates
+              </Link>{" "}
+              register with the session they left in, ready for TC / character certificates. The fee
               desk opens a fresh demand when a new session starts.
             </p>
           </div>
@@ -506,7 +512,15 @@ export function PromotionConsole({
       <div className="grid gap-4 lg:grid-cols-2">
         <SectionCard
           title={`Alumni register (${number(alumni)})`}
-          description="Students marked passed out keep their roll number, marks and receipts."
+          description="Passed-out students keep their roll number, marks and receipts — and are listed in Alumni & Certificates."
+          action={
+            <Link
+              href="/admin/alumni"
+              className="rounded border border-line bg-surface px-2 py-1 text-[11px] font-semibold text-navy hover:bg-page"
+            >
+              Open register
+            </Link>
+          }
         >
           {alumni === 0 ? (
             <p className="text-sm text-muted">
@@ -521,7 +535,8 @@ export function PromotionConsole({
                   <li key={student.id} className="flex items-center justify-between gap-2 py-1.5">
                     <span className="text-ink">{student.name}</span>
                     <span className="font-mono text-[11px] text-muted">
-                      {student.roll} · {student.deptCode}
+                      {student.roll} · {student.deptCode} ·{" "}
+                      {student.passOutSession ? `left ${student.passOutSession}` : "left in this session"}
                     </span>
                   </li>
                 ))}

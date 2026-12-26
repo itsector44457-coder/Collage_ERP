@@ -27,10 +27,13 @@ function Seal({ small = false }: { small?: boolean }) {
 export function PortalShell({
   session,
   nav,
+  academicTerm,
   children,
 }: {
   session: Session;
   nav: NavGroup[];
+  /** Live academic term label, e.g. "Odd Semester 2027–28". */
+  academicTerm: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -102,7 +105,7 @@ export function PortalShell({
               {INSTITUTION.name}
             </p>
             <p className="truncate text-[11px] text-white/70 sm:text-xs">
-              {INSTITUTION.city}, {INSTITUTION.state} · College ERP Portal · {INSTITUTION.academicYear}
+              {INSTITUTION.city}, {INSTITUTION.state} · College ERP Portal · {academicTerm}
             </p>
           </div>
 
@@ -151,8 +154,8 @@ export function PortalShell({
               {INSTITUTION.address} · {INSTITUTION.affiliation}
             </p>
             <p className="text-[10px] text-black">
-              {INSTITUTION.phone} · {INSTITUTION.email} · Academic year {INSTITUTION.academicYear} (
-              {INSTITUTION.term}) · {session.designation}: {session.name}
+              {INSTITUTION.phone} · {INSTITUTION.email} · {academicTerm} · {session.designation}:{" "}
+              {session.name}
             </p>
           </div>
           {children}

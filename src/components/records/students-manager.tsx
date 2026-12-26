@@ -112,6 +112,7 @@ export function StudentsManager({
   const [dept, setDept] = useState("");
   const [year, setYear] = useState("");
   const [section, setSection] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
   const [form, setForm] = useState<FormState | null>(null);
   const [error, setError] = useState("");
@@ -126,10 +127,11 @@ export function StudentsManager({
         if (dept && student.deptId !== dept) return false;
         if (year && String(student.year) !== year) return false;
         if (section && student.section !== section) return false;
+        if (statusFilter && student.status !== statusFilter) return false;
         return true;
       })
       .sort((a, b) => a.roll.localeCompare(b.roll));
-  }, [students, query, dept, year, section]);
+  }, [students, query, dept, year, section, statusFilter]);
 
   const semesterOptions = (() => {
     const dept = departments.find((item) => item.id === form?.deptId);
@@ -335,6 +337,24 @@ export function StudentsManager({
                 {item.label}
               </option>
             ))}
+          </SelectInput>
+        </label>
+
+        <label className="flex flex-col gap-1">
+          <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">
+            Status
+          </span>
+          <SelectInput
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">Active · detained · alumni</option>
+            <option value="Active">Active</option>
+            <option value="Detained">Detained</option>
+            <option value="Passed out">Passed out (alumni)</option>
           </SelectInput>
         </label>
 

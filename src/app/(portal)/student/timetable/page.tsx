@@ -1,10 +1,12 @@
+import { getLiveSession } from "@/lib/session-server";
 import { TimetableBoard } from "@/components/timetable-board";
 import { PageHeader, SectionCard } from "@/components/ui";
 import { currentStudent } from "@/lib/current-student";
-import { CLASSES, classAttendance, getDepartment, INSTITUTION, SUBJECTS } from "@/lib/data";
+import { CLASSES, classAttendance, getDepartment, SUBJECTS } from "@/lib/data";
 
 export default async function StudentTimetablePage() {
   const { student } = await currentStudent();
+  const session = await getLiveSession();
 
   const classes = CLASSES.map((cls) => ({
     id: cls.id,
@@ -26,7 +28,7 @@ export default async function StudentTimetablePage() {
     <>
       <PageHeader
         title="Time Table"
-        subtitle={`${mine?.label ?? student.classId} · ${INSTITUTION.term} ${INSTITUTION.academicYear}`}
+        subtitle={`${mine?.label ?? student.classId} · ${session.term}`}
         breadcrumbs={[{ label: "Home", href: "/student" }, { label: "Time Table" }]}
       />
 
@@ -35,7 +37,7 @@ export default async function StudentTimetablePage() {
         baseSubjects={SUBJECTS}
         initialClassId={student.classId}
         lockClass
-        academicTerm={`${INSTITUTION.term} ${INSTITUTION.academicYear}`}
+        academicTerm={session.term}
       />
 
       <div className="mt-4">

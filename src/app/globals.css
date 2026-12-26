@@ -129,6 +129,20 @@ table {
     display: none !important;
   }
 
+  /* Certificate preview: print only the certificate sheet */
+  .print-certificate {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .print-certificate ~ * {
+    display: none !important;
+  }
+
   header,
   aside,
   .sticky,

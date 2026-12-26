@@ -93,6 +93,11 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/** Drop every saved time-table edit. */
+export function resetTimetableStore(): void {
+  persist(EMPTY);
+}
+
 export function useTimetable() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 

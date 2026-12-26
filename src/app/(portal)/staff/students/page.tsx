@@ -36,6 +36,8 @@ export default async function StaffStudentsPage({
   const q = first(params.q).trim().toLowerCase();
 
   const students = STUDENTS.filter((student) => {
+    // Alumni stay in the register but are no longer on a class attendance list.
+    if (student.status === "Passed out") return false;
     if (!classes.some((cls) => cls.id === student.classId)) return false;
     if (classId && student.classId !== classId) return false;
     if (q && !`${student.name} ${student.roll}`.toLowerCase().includes(q)) return false;

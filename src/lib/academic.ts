@@ -44,6 +44,13 @@ export interface AcademicState {
 const STORAGE_KEY = "esg.academic.v1";
 export const DEFAULT_SESSION = INSTITUTION.academicYear;
 
+/**
+ * The live session label is mirrored into a cookie so server-rendered pages
+ * (page headers, dashboard, print letterhead) show the same academic year as
+ * the client-side promotion console.
+ */
+export const ACADEMIC_SESSION_COOKIE = "esg_academic_session";
+
 const EMPTY: AcademicState = { currentSession: DEFAULT_SESSION, history: [] };
 const listeners = new Set<() => void>();
 let current: AcademicState | null = null;
@@ -70,16 +77,31 @@ function read(): AcademicState {
   }
 }
 
+function syncCookie(label: string): void {
+  if (typeof document === "undefined") return;
+  try {
+    document.cookie = `${ACADEMIC_SESSION_COOKIE}=${encodeURIComponent(label)}; path=/; max-age=${60 * 60 * 24 * 300}; samesite=lax`;
+  } catch {
+    /* cookies blocked — localStorage still holds the session */
+  }
+}
+
 function persist(next: AcademicState): void {
   current = next;
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      syncCookie(next.currentSession);
     } catch {
       /* storage blocked — promotion still applies for this visit */
     }
   }
   listeners.forEach((listener) => listener());
+}
+
+/** Reset the session and promotion history (used by "Reset local data"). */
+export function resetAcademicStore(): void {
+  persist(EMPTY);
 }
 
 function getSnapshot(): AcademicState {
@@ -334,9 +356,17 @@ export function applyPromotion({
   const advance = advanceSession ?? autoAdvance;
   const toSession = advance ? nextSessionLabel(fromSession) : fromSession;
 
+  const today = new Date().toISOString().slice(0, 10);
   updateStudents([
     ...applied.filter((step) => step.action === "promote").map(promotedStudent),
-    ...applied.filter((step) => step.action === "graduate").map(promotedStudent),
+    ...applied
+      .filter((step) => step.action === "graduate")
+      .map((step) => ({
+        ...promotedStudent(step),
+        // Alumni register: every pass-out is stamped with the session they left in.
+        passOutSession: fromSession,
+        passOutDate: today,
+      })),
     // Students held by the attendance / fee check stay in the same class.
     ...steps
       .filter((step) => step.action === "keep" && step.notes.length > 0)

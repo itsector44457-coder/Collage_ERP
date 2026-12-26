@@ -17,6 +17,9 @@ export interface EnquiryDocument {
   dataUrl: string;
 }
 
+export const ENQUIRY_STATUSES = ["New", "Contacted", "Admitted", "Closed"] as const;
+export type EnquiryStatus = (typeof ENQUIRY_STATUSES)[number];
+
 export interface Enquiry {
   id: string;
   reference: string;
@@ -28,6 +31,13 @@ export interface Enquiry {
   message: string;
   createdAt: string;
   documents: EnquiryDocument[];
+  /** Admission follow-up: New → Contacted → Admitted / Closed. */
+  status: EnquiryStatus;
+  /** Set when the enquiry was converted into a student record. */
+  studentId?: string;
+  /** Admission note written by the office. */
+  note?: string;
+  updatedAt?: string;
 }
 
 export interface EnquiryInput {
@@ -60,6 +70,12 @@ function normalise(raw: unknown): Enquiry[] {
       entryYear: String(row.entryYear ?? ""),
       message: String(row.message ?? ""),
       createdAt: String(row.createdAt ?? ""),
+      status: ENQUIRY_STATUSES.includes(row.status as EnquiryStatus)
+        ? (row.status as EnquiryStatus)
+        : "New",
+      studentId: typeof row.studentId === "string" ? row.studentId : undefined,
+      note: typeof row.note === "string" ? row.note : undefined,
+      updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : undefined,
       documents: Array.isArray(row.documents)
         ? (row.documents as EnquiryDocument[])
             .filter((document) => Boolean(document) && typeof document === "object")
@@ -132,9 +148,25 @@ export function addEnquiry(input: EnquiryInput): Enquiry {
     message: input.message.trim(),
     createdAt: new Date().toISOString(),
     documents: input.documents ?? [],
+    status: "New",
+    updatedAt: new Date().toISOString(),
   };
   commit([enquiry, ...list]);
   return enquiry;
+}
+
+/** Move an enquiry along the admission pipeline (or attach the admitted student). */
+export function updateEnquiry(
+  id: string,
+  patch: Partial<Pick<Enquiry, "status" | "studentId" | "note">>,
+): void {
+  commit(
+    getEnquiriesSnapshot().map((row) =>
+      row.id === id
+        ? { ...row, ...patch, updatedAt: new Date().toISOString() }
+        : row,
+    ),
+  );
 }
 
 export function deleteEnquiry(id: string): void {

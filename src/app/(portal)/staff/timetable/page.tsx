@@ -1,11 +1,13 @@
+import { getLiveSession } from "@/lib/session-server";
 import { FacultyScheduleBoard } from "@/components/faculty-schedule-board";
 import { PageHeader } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
-import { CLASSES, classAttendance, FACULTY, getDepartment, getFaculty, INSTITUTION, SUBJECTS } from "@/lib/data";
+import { CLASSES, classAttendance, FACULTY, getDepartment, getFaculty, SUBJECTS } from "@/lib/data";
 
 export default async function StaffTimetablePage() {
-  const session = await requireRole("staff");
-  const faculty = getFaculty(session.id) ?? FACULTY[0];
+  const auth = await requireRole("staff");
+  const session = await getLiveSession();
+  const faculty = getFaculty(auth.id) ?? FACULTY[0];
 
   const classes = CLASSES.map((cls) => ({
     id: cls.id,
@@ -25,7 +27,7 @@ export default async function StaffTimetablePage() {
     <>
       <PageHeader
         title="My Time Table"
-        subtitle={`${faculty.name} · ${faculty.designation} · ${INSTITUTION.term} ${INSTITUTION.academicYear}`}
+        subtitle={`${faculty.name} · ${faculty.designation} · ${session.term}`}
         breadcrumbs={[{ label: "Home", href: "/staff" }, { label: "My Time Table" }]}
       />
 
@@ -35,7 +37,7 @@ export default async function StaffTimetablePage() {
         facultyId={faculty.id}
         facultyName={faculty.name}
         designation={faculty.designation}
-        academicTerm={`${INSTITUTION.term} ${INSTITUTION.academicYear}`}
+        academicTerm={session.term}
       />
     </>
   );

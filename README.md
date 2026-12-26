@@ -80,6 +80,7 @@ Public pages beyond the homepage:
 | Programmes & Sections | 3 programmes (BCA 3y, PGDCA 1y, DCA 6 months) × 2 sections, class teacher, lab and attendance |
 | Courses & Subjects | 26 subjects with credits and faculty allotment — **add**, **edit**, **delete** subjects with an auto-suggested code and faculty allotment |
 | **Labs & Classrooms** | Room register seeded with 25 rooms (classrooms, computer labs, Tally lab, project lab, library, seminar hall, server room). **Add / edit / delete** rooms, **allot or release** a lab or classroom to any section, put a room under **maintenance**, and filter by type, programme or status. Allotment is persisted (`esg.rooms.v1`) and the class **time table + its PDF follow the allotted room**; the student report shows the same lab. Capacity, machine count and section-wise allotment status are summarised as stat cards |
+| **Alumni & Certificates** | Pass-out register: every passed-out student keeps their roll number, programme, admission year, the **session they left in**, contact and fee position — nothing is deleted when a session closes. Search / programme / pass-out-session filters, four counters (alumni, certificates issued, programmes, dues left at leaving) and a **certificate register**. Issue printable **Transfer, Character, Migration and Bonafide** certificates with an automatic serial (`GIG/TC/2026-27/001`), purpose line and director signature; any certificate can be reprinted or removed from the register |
 | **Session & Promotion** | One-click promotion. Every student on roll is pre-selected; untick anyone who should stay, narrow by programme or semester, then press **Promote N students**. Two clear modes — **Semester-wise** (Sem 1 → 2 stays in the same session, Sem 2 → 3 opens the next session, BCA stops after Sem 6) and **Year-wise** (Sem 1 → 3, Sem 3 → 5, final year passes out). Optional attendance / fee-due checks sit in a collapsed panel and are off by default. A confirmation dialog shows exactly what will happen, and the history keeps the last 25 runs with promoted / passed-out counts. Roll numbers, attendance, marks and receipts stay on the same student record |
 | Time Table | Period-wise weekly grid for any programme + year + section, generated in the browser from the live subject list. **Editable**: click any period to change subject, faculty, room or type, keep the period free, or undo the edit — saved in this browser (`esg.timetable.v1`) and shown on the student and faculty views too. The PDF and print use the same edited rows |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
@@ -179,7 +180,10 @@ Printing uses the web page itself — no separate document layout, no export ste
 3. The change appears in the table immediately and is stored in this browser
    (`localStorage`, key `esg.records.v2`; rooms use `esg.rooms.v1`, sessions and
    promotion history use `esg.academic.v1`, fee collections use `esg.fees.v1`, time-table
-   edits use `esg.timetable.v1`).
+   edits use `esg.timetable.v1`, issued certificates use `esg.certificates.v1`). The live session
+   label is also mirrored into the `esg_academic_session` cookie so server-rendered headers and
+   print letterheads show the promoted session. **Reset local data** clears all of these stores in
+   one click.
 4. The seeded sample data is never modified. The dashboard banner has a
    **Reset local data** button before your next demo.
 
@@ -191,7 +195,10 @@ Promotion writes the same records. Every programme is semester-based — BCA 6 s
 PGDCA 2 semesters, DCA 1 semester — so a student's position is `Sem 3 · Year 2 · Sec A`. Semester-wise
 promotion steps one semester at a time (Sem 1 → 2 inside the same session, Sem 2 → 3 with the next
 session label), year-wise promotion jumps a full year (Sem 1 → 3), and the last semester becomes
-**Passed out**. Students held by the optional attendance / fee checks are marked **Detained**. Roll numbers, attendance, marks and receipts stay on the same student id, and every
+**Passed out**. Students held by the optional attendance / fee checks are marked **Detained**. Every pass-out is
+stamped with the session they left in (`passOutSession`) and moves to **Alumni & Certificates**, so
+no record is lost when a session closes — and alumni are dropped from the live attendance sheets and
+the fee demand, keeping their old receipts and marks on file. Roll numbers, attendance, marks and receipts stay on the same student id, and every
 run is listed in the promotion history with its counts.
 
 Every student field is editable: programme (branch), year, section, roll number — with an **Auto**
@@ -213,7 +220,9 @@ a faculty member instantly appears in **My Classes** (the section unlocks), **Ma
 download together.
 
 Admission enquiries from the public form are saved under `esg.enquiries.v1` and show up in
-**Administration → Admission enquiries**. Applicants can attach up to two files (portfolio PDF or
+**Administration → Admission enquiries**. Each enquiry moves through **New → Contacted → Admitted /
+Closed**, and **Admit** turns it into a real student record (programme, section, auto roll number,
+Semester 1) — the student then appears on Students, Fees, Attendance and Time Table immediately. Applicants can attach up to two files (portfolio PDF or
 JPG/PNG marksheet, 1.5 MB each); the files are stored as data URLs with the enquiry, listed in the
 admin inbox and downloadable with one click. Older enquiries without attachments still load.
 
@@ -246,6 +255,7 @@ src/
 │   ├── timetable-grid.tsx      # shared weekly timetable grid
 │   ├── timetable-board.tsx     # browser-generated time table, period editor, print/PDF toolbar
 │   ├── faculty-schedule-board.tsx # faculty weekly schedule from the live subject list
+│   ├── alumni-register.tsx     # pass-out register + printable certificates
 │   ├── attendance-marker.tsx   # faculty attendance entry
 │   ├── marks-entry.tsx         # faculty marks entry
 │   ├── fee-payment.tsx         # student portal payment (writes a real receipt)
@@ -263,7 +273,9 @@ src/
     ├── auth.ts                 # demo accounts, session cookie, role guards
     ├── pdf.ts                  # jsPDF letterhead, tables, receipts, time tables, certificate, ID card
     ├── gallery.ts              # student-work gallery catalogue
-    ├── enquiries.ts            # public admission enquiries (localStorage)
+    ├── enquiries.ts            # public admission enquiries + admission stages (localStorage)
+    ├── certificates.ts         # alumni certificate register + serial numbers (esg.certificates.v1)
+    ├── session-server.ts       # live academic session for server components (cookie-backed)
     ├── excel.ts                # master workbook: one sheet per data set
     ├── xlsx.ts                 # tiny OOXML writer (styled headers, filters, formats)
     ├── demo-store.ts           # attendance + marks persistence

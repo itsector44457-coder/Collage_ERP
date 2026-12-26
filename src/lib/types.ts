@@ -75,6 +75,10 @@ export interface Student {
   address: string;
   admissionYear: number;
   status: "Active" | "Detained" | "Passed out";
+  /** Session the student left in ("2026–27"). Set when they pass out. */
+  passOutSession?: string;
+  /** Date the pass-out was recorded. */
+  passOutDate?: string;
 }
 
 export interface FeeTxn {
