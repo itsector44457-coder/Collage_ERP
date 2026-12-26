@@ -40,7 +40,11 @@ export const INSTITUTION = {
   hours: "9:00 AM – 5:00 PM (Monday to Saturday)",
   batches: "Morning batches from 7:30 AM",
   rating: "4.6 / 5 on Google (103 reviews)",
-  tagline: "Computer Education · BCA · PGDCA · DCA",
+  tagline: "Empowering the Future of Computer Education in Guna",
+  contactPersons: [
+    { name: "Kapil Jain", role: "Director", phone: "+91 98272 76543" },
+    { name: "Rohit Jain", role: "Admissions & Counselling", phone: "+91 98272 58203" },
+  ],
 };
 
 export const ACADEMIC_YEAR = INSTITUTION.academicYear;
@@ -93,16 +97,7 @@ export const DEPARTMENTS: Department[] = [
     intake: 120,
     hod: "Prof. Rajesh Tiwari",
     years: 3,
-  },
-  {
-    id: "bsc",
-    code: "BSC",
-    name: "B.Sc. Computer Science",
-    shortName: "B.Sc. CS",
-    established: 2008,
-    intake: 120,
-    hod: "Prof. Sunita Agrawal",
-    years: 3,
+    duration: "3 Years (6 Semesters)",
   },
   {
     id: "pgd",
@@ -113,6 +108,7 @@ export const DEPARTMENTS: Department[] = [
     intake: 60,
     hod: "Prof. Deepak Jain",
     years: 1,
+    duration: "1 Year (2 Semesters)",
   },
   {
     id: "dca",
@@ -123,6 +119,7 @@ export const DEPARTMENTS: Department[] = [
     intake: 60,
     hod: "Prof. Neha Saxena",
     years: 1,
+    duration: "6 Months (1 Semester)",
   },
 ];
 
@@ -144,10 +141,6 @@ const FACULTY_SEED: {
   { deptId: "bca", name: "Prof. Kavita Mishra", designation: "Associate Professor", qualification: "MCA (Software Engineering)" },
   { deptId: "bca", name: "Mr. Amit Khare", designation: "Assistant Professor", qualification: "M.Tech (Computer Science)" },
   { deptId: "bca", name: "Ms. Rhea Kapoor", designation: "Assistant Professor", qualification: "MCA (Web Technologies)" },
-  { deptId: "bsc", name: "Prof. Sunita Agrawal", designation: "Professor & Head", qualification: "M.Sc., Ph.D. (Computer Science)" },
-  { deptId: "bsc", name: "Prof. Manish Dubey", designation: "Associate Professor", qualification: "M.Sc. (Mathematics & Computing)" },
-  { deptId: "bsc", name: "Ms. Poonam Yadav", designation: "Assistant Professor", qualification: "M.Sc. (Computer Science)" },
-  { deptId: "bsc", name: "Mr. Saurabh Rathore", designation: "Assistant Professor", qualification: "MCA (Data Science)" },
   { deptId: "pgd", name: "Prof. Deepak Jain", designation: "Professor & Head", qualification: "MCA (Database Systems)" },
   { deptId: "pgd", name: "Ms. Ankita Sharma", designation: "Associate Professor", qualification: "MCA (Java & Web)" },
   { deptId: "pgd", name: "Mr. Vivek Soni", designation: "Assistant Professor", qualification: "M.Tech (Software Systems)" },
@@ -197,16 +190,11 @@ const SUBJECT_NAMES: Record<string, string[][]> = {
     ["Data Structures", "DBMS & SQL", "Object Oriented Programming (Java)", "Web Technologies (HTML/CSS/JS)", "Operating Systems"],
     ["Software Engineering", "Python Programming", "Computer Networks", "Web Development (PHP/MySQL)", "Major Project & Seminar"],
   ],
-  bsc: [
-    ["Computer Fundamentals", "Programming in C", "Physics for Computing", "Mathematics I", "Communication Skills"],
-    ["Data Structures", "Database Systems", "OOP with C++", "Computer Organisation", "Web Designing"],
-    ["Operating Systems", "Python & Data Science Basics", "Computer Networks", "Cloud & Cyber Security", "Project Work"],
-  ],
   pgd: [
     ["Advanced Java", "Database Management (Oracle)", "Web Application Development", "Software Project Management", "Practical Lab & Viva"],
   ],
   dca: [
-    ["Computer Fundamentals & Windows", "MS Office (Word / Excel / PowerPoint)", "Internet & E-mail", "Tally with GST", "Practical Lab"],
+    ["Computer Fundamentals & Windows", "MS Office (Word / Excel / PowerPoint)", "Internet, E-mail & Digital Payments", "Tally ERP & GST Basics", "HTML & CSS Basics", "Practical Lab & Typing"],
   ],
 };
 
@@ -401,11 +389,11 @@ export function lowAttendanceStudents(limit = 10): { student: Student; percent: 
 /* ------------------------------------------------------------------ */
 
 export const FEE_STRUCTURE = [
-  { head: "Tuition Fee", amount: 12000 },
-  { head: "Computer Lab Fee", amount: 3000 },
-  { head: "Library & Internet Fee", amount: 1500 },
-  { head: "University / Examination Fee", amount: 2000 },
-  { head: "Student Activity Fee", amount: 800 },
+  { head: "Tuition Fee", amount: 8000 },
+  { head: "Computer Lab Fee", amount: 2500 },
+  { head: "Library & Internet Fee", amount: 1000 },
+  { head: "University / Examination Fee", amount: 1500 },
+  { head: "Student Activity Fee", amount: 1000 },
   { head: "Caution Deposit (refundable)", amount: 1000 },
 ];
 
@@ -525,7 +513,7 @@ export const NOTICES: Notice[] = [
   {
     id: "notice-02",
     title: "MCU Examination Form — Last Date 10 January 2027",
-    body: "Students of BCA, B.Sc. (Computer Science), PGDCA and DCA must fill the Makhanlal Chaturvedi National University examination form online and submit the printed copy at the office with the university examination fee before 10 January 2027.",
+    body: "Students of BCA, PGDCA and DCA must fill the Makhanlal Chaturvedi National University examination form online and submit the printed copy at the office with the university examination fee before 10 January 2027.",
     date: "2026-12-20",
     category: "Examination",
     audience: "Students",
