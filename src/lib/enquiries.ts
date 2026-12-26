@@ -9,6 +9,14 @@
 
 import { useSyncExternalStore } from "react";
 
+export interface EnquiryDocument {
+  name: string;
+  type: string;
+  size: number;
+  /** Base64 data URL kept in localStorage for the demo. */
+  dataUrl: string;
+}
+
 export interface Enquiry {
   id: string;
   reference: string;
@@ -19,6 +27,7 @@ export interface Enquiry {
   entryYear: string;
   message: string;
   createdAt: string;
+  documents: EnquiryDocument[];
 }
 
 export interface EnquiryInput {
@@ -28,6 +37,7 @@ export interface EnquiryInput {
   programme: string;
   entryYear: string;
   message: string;
+  documents?: EnquiryDocument[];
 }
 
 const STORAGE_KEY = "esg.enquiries.v1";
@@ -50,6 +60,16 @@ function normalise(raw: unknown): Enquiry[] {
       entryYear: String(row.entryYear ?? ""),
       message: String(row.message ?? ""),
       createdAt: String(row.createdAt ?? ""),
+      documents: Array.isArray(row.documents)
+        ? (row.documents as EnquiryDocument[])
+            .filter((document) => Boolean(document) && typeof document === "object")
+            .map((document) => ({
+              name: String(document.name ?? "document"),
+              type: String(document.type ?? ""),
+              size: Number(document.size) || 0,
+              dataUrl: String(document.dataUrl ?? ""),
+            }))
+        : [],
     }));
 }
 
@@ -111,6 +131,7 @@ export function addEnquiry(input: EnquiryInput): Enquiry {
     entryYear: String(year),
     message: input.message.trim(),
     createdAt: new Date().toISOString(),
+    documents: input.documents ?? [],
   };
   commit([enquiry, ...list]);
   return enquiry;

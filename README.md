@@ -62,7 +62,7 @@ Public pages beyond the homepage:
 
 | Page | What you can do |
 | ---- | --------------- |
-| Dashboard | Enrolment, faculty, fee collection, attendance KPIs, weekly trend, programme-wise table, low-attendance cases, notices |
+| Dashboard | Enrolment, faculty, fee collection and attendance KPIs, an SVG attendance trend, a fee-status donut, programme attendance bars, department table, low-attendance cases and notices |
 | **Students** | Search/filter, **add**, **edit**, **delete**, **view** (384 sample records) — the form covers programme, year, section, roll number (auto-generated), guardian, gender, category, DOB, blood group, address, admission year and status. **View** opens the student’s full report: initials avatar, profile, guardian, attendance with subject-wise register, semester grade sheets, fee account with receipts, class time table and student circulars — printable, and with **Download full report (PDF)** plus the ID card, bonafide, marksheet, fee statement and hall ticket buttons in one place |
 | **Faculty & Staff** | Search/filter, **add**, **edit**, **delete** (16 sample records) |
 | **Notices** | **Publish**, **edit**, **delete** and pin circulars |
@@ -72,7 +72,7 @@ Public pages beyond the homepage:
 | Time Table | Period-wise weekly grid for any programme + year + section — generated in the browser from the live subject list, so it is always in sync with the PDF and the printed page |
 | Attendance | Section averages, weekly trend, shortage list with guardian contacts |
 | Fees & Accounts | Demand vs collection, fee structure, student ledger, overdue accounts, receipts, per-student fee statement PDF, plus a printable **Fee defaulters & reminder list** (highest dues first, with guardian contacts) |
-| Examinations | Mid/end semester + **portfolio jury** schedules, hall-ticket eligibility |
+| Examinations | Mid/end semester + **portfolio jury** schedules, hall-ticket eligibility, and paper-wise dates generated from the live subject list (new subjects appear with a **New** badge) |
 
 ### Faculty portal (`/staff`)
 
@@ -187,7 +187,9 @@ a faculty member instantly appears in **My Classes** (the section unlocks), **Ma
 download together.
 
 Admission enquiries from the public form are saved under `esg.enquiries.v1` and show up in
-**Administration → Admission enquiries**.
+**Administration → Admission enquiries**. Applicants can attach up to two files (portfolio PDF or
+JPG/PNG marksheet, 1.5 MB each); the files are stored as data URLs with the enquiry, listed in the
+admin inbox and downloadable with one click. Older enquiries without attachments still load.
 
 Newly added students and notices are marked with a **New** badge. Everything works offline and
 per browser — handy for a principal demo, no server setup required.
@@ -213,6 +215,8 @@ src/
 │   ├── records/                # add / edit / delete managers + form kit
 │   ├── ui.tsx                  # cards, stat cards, badges, tables
 │   ├── shell.tsx               # responsive portal navigation
+│   ├── charts.tsx              # dependency-free SVG trend / donut / bar charts
+│   ├── exam-papers-board.tsx   # paper-wise exam dates from the live subject list
 │   ├── timetable-grid.tsx      # shared weekly timetable grid
 │   ├── timetable-board.tsx     # browser-generated time table + print/PDF toolbar
 │   ├── faculty-schedule-board.tsx # faculty weekly schedule from the live subject list

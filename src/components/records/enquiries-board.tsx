@@ -26,7 +26,9 @@ export function EnquiriesBoard() {
     const q = query.trim().toLowerCase();
     if (!q) return enquiries;
     return enquiries.filter((row) =>
-      `${row.name} ${row.email} ${row.phone} ${row.programme} ${row.reference}`
+      `${row.name} ${row.email} ${row.phone} ${row.programme} ${row.reference} ${row.documents
+        .map((document) => document.name)
+        .join(" ")}`
         .toLowerCase()
         .includes(q),
     );
@@ -88,6 +90,7 @@ export function EnquiriesBoard() {
             { label: "Contact" },
             { label: "Programme" },
             { label: "Message" },
+            { label: "Documents" },
             { label: "Received" },
             { label: "Actions", align: "right" },
           ]}
@@ -109,6 +112,26 @@ export function EnquiriesBoard() {
             <p key={`${row.id}-message`} className="max-w-56 text-xs leading-5 text-muted">
               {row.message ? row.message : "—"}
             </p>,
+            <div key={`${row.id}-documents`} className="space-y-1">
+              {row.documents.length === 0 ? (
+                <span className="text-xs text-muted">—</span>
+              ) : (
+                row.documents.map((document) => (
+                  <a
+                    key={`${row.id}-${document.name}`}
+                    href={document.dataUrl}
+                    download={document.name}
+                    className="block max-w-40 truncate text-xs font-semibold text-navy hover:underline"
+                    title={`Open ${document.name}`}
+                  >
+                    {document.name}
+                    <span className="ml-1 font-normal text-muted">
+                      · {Math.max(1, Math.round(document.size / 1024))} KB
+                    </span>
+                  </a>
+                ))
+              )}
+            </div>,
             <span key={`${row.id}-date`} className="text-xs text-muted">
               {received(row.createdAt)}
             </span>,

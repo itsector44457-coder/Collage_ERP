@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { addEnquiry, type Enquiry } from "@/lib/enquiries";
+import { addEnquiry, type Enquiry, type EnquiryDocument } from "@/lib/enquiries";
 
 export interface ProgrammeOption {
   id: string;
@@ -12,6 +12,16 @@ export interface ProgrammeOption {
 
 const ENTRY_YEARS = ["2027", "2026"];
 
+const MAX_FILE_BYTES = 1.5 * 1024 * 1024;
+const MAX_FILES = 2;
+const ALLOWED = ["application/pdf", "image/jpeg", "image/png"];
+
+function prettySize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -19,12 +29,59 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
   const [programme, setProgramme] = useState(programmes[0]?.id ?? "gd");
   const [entryYear, setEntryYear] = useState(ENTRY_YEARS[0]);
   const [message, setMessage] = useState("");
+  const [documents, setDocuments] = useState<EnquiryDocument[]>([]);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState<Enquiry | null>(null);
 
   const input =
     "h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted/70 focus:border-navy focus:ring-1 focus:ring-navy focus:outline-none";
   const label = "text-[11px] font-semibold uppercase tracking-wide text-muted";
+
+  async function pickFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return;
+    setError("");
+    const incoming = Array.from(fileList);
+
+    if (documents.length + incoming.length > MAX_FILES) {
+      setError(`You can attach up to ${MAX_FILES} files (portfolio PDF or marksheet images).`);
+      return;
+    }
+
+    for (const file of incoming) {
+      if (!ALLOWED.includes(file.type)) {
+        setError(`${file.name}: only PDF, JPG or PNG files are accepted.`);
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        setError(`${file.name} is ${prettySize(file.size)} — please keep each file under 1.5 MB.`);
+        return;
+      }
+    }
+
+    const read = await Promise.all(
+      incoming.map(
+        (file) =>
+          new Promise<EnquiryDocument>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () =>
+              resolve({
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                dataUrl: String(reader.result ?? ""),
+              });
+            reader.onerror = () => reject(new Error("read failed"));
+            reader.readAsDataURL(file);
+          }),
+      ),
+    ).catch(() => []);
+
+    if (read.length === 0) {
+      setError("Could not read that file — please try another one.");
+      return;
+    }
+    setDocuments((current) => [...current, ...read]);
+  }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,6 +107,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
       programme: programmes.find((item) => item.id === programme)?.name ?? programme,
       entryYear,
       message,
+      documents,
     });
     setSubmitted(enquiry);
   }
@@ -96,6 +154,7 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
               setEmail("");
               setPhone("");
               setMessage("");
+              setDocuments([]);
             }}
             className="rounded-full bg-navy px-4 py-2 text-xs font-semibold text-white hover:bg-navy-dark"
           >
@@ -108,6 +167,13 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
             Back to programmes
           </Link>
         </div>
+        {submitted.documents.length > 0 ? (
+          <p className="mt-3 rounded border border-emerald-200 bg-white px-3 py-2 text-[11px] text-emerald-800">
+            {submitted.documents.length} document
+            {submitted.documents.length > 1 ? "s" : ""} attached:{" "}
+            {submitted.documents.map((document) => document.name).join(", ")}
+          </p>
+        ) : null}
         <p className="mt-3 text-[11px] text-emerald-800/70">
           Principal can see this enquiry under Administration → Admission enquiries.
         </p>
@@ -206,6 +272,51 @@ export function AdmissionForm({ programmes }: { programmes: ProgrammeOption[] })
           placeholder="Portfolio, eligibility or campus visit questions"
         />
       </label>
+
+      <div className="flex flex-col gap-2 sm:col-span-2">
+        <span className={label}>Portfolio / documents (optional)</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-navy/30 bg-page/60 px-3 py-2 text-xs font-semibold text-navy hover:border-navy/60">
+            Attach files
+            <input
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png"
+              multiple
+              className="sr-only"
+              onChange={(event) => {
+                void pickFiles(event.target.files);
+                event.target.value = "";
+              }}
+            />
+          </label>
+          <span className="text-[11px] text-muted">
+            Up to {MAX_FILES} files · PDF, JPG or PNG · max 1.5 MB each
+          </span>
+        </div>
+        {documents.length > 0 ? (
+          <ul className="flex flex-wrap gap-2">
+            {documents.map((document) => (
+              <li
+                key={`${document.name}-${document.size}`}
+                className="flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11px] text-ink"
+              >
+                <span className="max-w-40 truncate font-medium">{document.name}</span>
+                <span className="text-muted">{prettySize(document.size)}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${document.name}`}
+                  onClick={() =>
+                    setDocuments((current) => current.filter((item) => item.name !== document.name))
+                  }
+                  className="text-rose-600 hover:text-rose-800"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
 
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <button

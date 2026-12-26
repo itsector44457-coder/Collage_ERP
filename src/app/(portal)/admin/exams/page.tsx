@@ -1,3 +1,4 @@
+import { ExamPapersBoard } from "@/components/exam-papers-board";
 import { FilterBar } from "@/components/filter-bar";
 import { Badge, DataTable, PageHeader, SectionCard, StatCard, statusTone } from "@/components/ui";
 import {
@@ -7,6 +8,7 @@ import {
   getStudentAttendance,
   INSTITUTION,
   STUDENTS,
+  SUBJECTS,
 } from "@/lib/data";
 import { number, prettyDate } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/query";
@@ -107,6 +109,22 @@ export default async function AdminExamsPage({
               empty="No examination matches the selected filters."
             />
           </SectionCard>
+
+          <div className="mt-5">
+            <ExamPapersBoard
+              exams={filtered.map((exam) => ({
+                id: exam.id,
+                title: exam.title,
+                type: exam.type,
+                deptId: exam.deptId,
+                deptCode: exam.deptCode,
+                year: exam.year,
+                startDate: exam.startDate,
+                endDate: exam.endDate,
+              }))}
+              baseSubjects={SUBJECTS}
+            />
+          </div>
         </div>
 
         <div className="space-y-5">
